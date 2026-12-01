@@ -93,9 +93,9 @@
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.2 · 30 Nov 2026</h2>
-      <p id="version">Lab 06.2 · 30 Nov 2026</p>
-      <p><b>New in 06.2:</b> an in-curve breaks in at the kicker, toward the body (left from the kicker's view, third-base side). An out-curve breaks away (right from the kicker, first-base side).</p>
+      <h2>Lab 06.3 · 30 Nov 2026</h2>
+      <p id="version">Lab 06.3 · 30 Nov 2026</p>
+      <p><b>New in 06.3:</b> you name a curve from your side. When you pitch, an in-curve breaks right on your screen (toward your throwing hand); an out-curve breaks left. When you kick, an in-curve breaks left (toward your body); an out-curve breaks right.</p>
 <p><b>New in 06.1:</b> after you slap your pitch card, you still roll it yourself: hold click, let go to pitch. It goes where you look. Hold too long and it goes wild.</p>
       <p><b>New:</b> the ball is a lively rubber playground ball, and each kick card is a different way of striking it, so each one flies and bounces its own way. Watch the seam for its spin.</p>
       <p>One hand of three kick cards, dealt from a bank of twelve kinds of kick (one from each family: <b style="color:#ff6a3d">power</b>, <b style="color:#f2c230">bend</b>, <b style="color:#8fc7a4">ground</b>). The kick goes where you look, as without cards. The pitcher is dealt three pitch cards from a bank of ten at the same moment; nothing is pitched until both cards are down.</p>
@@ -275,8 +275,8 @@
     { id: 'latehop', word: 'LATE HOP', fam: 'bounce', job: 'lobbed: lands short, hops up' },
     { id: 'stall', word: 'STALL', fam: 'bounce', job: 'backspin: dies short' },
     { id: 'jitter', word: 'JITTER', fam: 'bounce', job: 'spun across: jinks each bounce' },
-    { id: 'incurve', word: 'IN-CURVE', fam: 'bend', job: 'spun: breaks in at the kicker, toward the body (left / third)' },
-    { id: 'outcurve', word: 'OUT-CURVE', fam: 'bend', job: 'spun: breaks away from the kicker (right / first)' },
+    { id: 'incurve', word: 'IN-CURVE', fam: 'bend', job: 'spun: in toward your throwing hand when you pitch, toward your body when you kick' },
+    { id: 'outcurve', word: 'OUT-CURVE', fam: 'bend', job: 'spun: away the other way, named from your side' },
     { id: 'spinner', word: 'SPINNER', fam: 'bend', job: 'spins like a top: kicks off sideways' },
   ].map((c) => Object.assign({}, KB.PITCHES.find((p) => p.id === c.id), c));      // the release's physical record, from ball.js
   const FAMS = { kick: ['power', 'bend', 'ground'], pitch: ['pace', 'bounce', 'bend'] };
@@ -1749,13 +1749,31 @@
     roller: ['M4 31 L35 31', [41, 28, 4.5]], heater: ['M16 18 L46 18 M4 11 L18 11 M4 25 L18 25 M6 18 L11 18'],
     change: ['M4 18 L24 18 M30 18 L34 18 M39 18 L41 18', [45, 18, 2.6]], bouncer: ['M4 33 Q 11 2 18 33 Q 25 2 32 33 Q 39 2 46 33'],
     latehop: ['M4 33 L27 33 Q 36 0 45 33'], stall: ['M4 30 L26 30 M30 30 L32 30 M45 19 L45 35', [38, 27, 4.5]],
-    jitter: ['M4 27 L10 22 L16 30 L22 22 L28 30 L34 22 L40 29 L46 25'], incurve: ['M4 6 C 32 6, 42 12, 43 34'], outcurve: ['M4 30 C 32 30, 42 24, 43 2'],      // Lab 06.2: same marks (flight left to right, first-base toward the top): IN ends down toward third / the kicker; OUT ends up toward first / away. Not flipped: the break already matched the names.
+    jitter: ['M4 27 L10 22 L16 30 L22 22 L28 30 L34 22 L40 29 L46 25'], incurve: ['M24 6 C 24 18, 10 24, 5 32'], outcurve: ['M24 6 C 24 18, 38 24, 43 32'],
     spinner: ['M4 32 L22 32 M31 10 A 11 11 0 1 1 22 15 M31 10 L32 17 M31 10 L25 9', [33, 21, 4.5]],
   };
+  // Lab 06.3: curve marks and captions are drawn from the viewer's side. The 48x36 box is that viewer's screen
+  // (left is their left, right is their right). The pitcher looks out toward the plate (up the card); the kicker
+  // looks out toward the mound (the pitch comes down the card toward them). IN stays the card with bend -1 (world
+  // toward third); OUT stays bend +1 (toward first). Only the label and arrow flip with the viewer.
+  const CURVE_MARKS = {
+    pitch: { incurve: ['M24 34 C 24 18, 38 12, 43 6'], outcurve: ['M24 34 C 24 18, 10 12, 5 6'] },      // away up the card: IN to the pitcher's right (throwing hand), OUT to their left
+    kick: { incurve: ['M24 6 C 24 18, 10 24, 5 32'], outcurve: ['M24 6 C 24 18, 38 24, 43 32'] },      // coming down the card: IN to the kicker's left (body), OUT to their right
+  };
+  const CURVE_CAPTION = {
+    pitch: { incurve: 'breaks right', outcurve: 'breaks left' },
+    kick: { incurve: 'breaks left', outcurve: 'breaks right' },
+  };
+  function viewerSide() {      // seat 0's side this at-bat: they name a pitch curve as it appears on their screen
+    return (!G.kids || !G.kids[0] || G.auto || G.kids[0].team === G.bat) ? 'kick' : 'pitch';
+  }
   const CW = .44, CH = .62, BIG = { kick: 2.4, pitch: 2.5 };      // a card held up; a played card stands this many times bigger, propped, so it reads from far off (the pitch card is seen from the plate, 10 m away)
   const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-  function drawFace(cv, id) {
-    const C = CARD[id], m = MARKS[id] || ['M4 18 L44 18'], g = cv.getContext('2d'), ink = '#17171a';
+  function drawFace(cv, id, view) {
+    const C = CARD[id], side = (view === 'pitch' || view === 'kick') ? view : 'kick';
+    const curve = (id === 'incurve' || id === 'outcurve') ? CURVE_MARKS[side][id] : null;
+    const m = curve || MARKS[id] || ['M4 18 L44 18'], g = cv.getContext('2d'), ink = '#17171a';
+    const caption = curve ? CURVE_CAPTION[side][id] : '';
     g.clearRect(0, 0, 256, 360);
     g.fillStyle = ink; rr(g, 0, 0, 256, 360, 22); g.fill();
     g.fillStyle = '#f7efd2'; rr(g, 10, 10, 236, 340, 16); g.fill();
@@ -1764,17 +1782,19 @@
     g.save(); g.translate(128 - 24 * 4, 84); g.scale(4, 4); g.strokeStyle = ink; g.lineWidth = 4.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(new Path2D(m[0]));
     if (m[1]) { g.fillStyle = ink; g.beginPath(); g.arc(m[1][0], m[1][1], m[1][2], 0, Math.PI * 2); g.fill(); }
     g.restore();
-    const font = (px) => { g.font = '700 ' + px + 'px "Space Grotesk", "Segoe UI", sans-serif'; };
+    const font = (px, w) => { g.font = (w || '700') + ' ' + px + 'px "Space Grotesk", "Segoe UI", sans-serif'; };
     g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
     const words = C.word.split(' ');
     let px = 44; font(px);
+    const nameY = caption ? 276 : 294;
     if (words.length > 1 && g.measureText(C.word).width > 200) {      // two words that do not fit go on two lines
       while (px > 24 && Math.max(...words.map((w) => g.measureText(w).width)) > 200) font(px -= 2);
-      g.fillText(words[0], 128, 276); g.fillText(words.slice(1).join(' '), 128, 276 + px * 1.02);
+      g.fillText(words[0], 128, nameY - (caption ? 10 : 0)); g.fillText(words.slice(1).join(' '), 128, nameY - (caption ? 10 : 0) + px * 1.02);
     } else {
       while (px > 22 && g.measureText(C.word).width > 200) font(px -= 2);
-      g.fillText(C.word, 128, 294);
+      g.fillText(C.word, 128, nameY);
     }
+    if (caption) { font(22, '700'); g.fillText(caption, 128, 322); }
   }
   function backCanvas(color) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 360; const g = c.getContext('2d');
@@ -1788,20 +1808,26 @@
     return c;
   }
   const tex = (c) => { const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
-  const FACE_CV = {}, FACE_TEX = {}, FACE_URL = {};
-  for (const id in CARD) { const c = document.createElement('canvas'); c.width = 256; c.height = 360; drawFace(c, id); FACE_CV[id] = c; FACE_TEX[id] = tex(c); FACE_URL[id] = c.toDataURL(); }
+  const FACE_CV = { kick: {}, pitch: {} }, FACE_TEX = { kick: {}, pitch: {} }, FACE_URL = { kick: {}, pitch: {} };
+  function paintFaces() {
+    for (const view of ['kick', 'pitch']) for (const id in CARD) {
+      if (!FACE_CV[view][id]) { const c = document.createElement('canvas'); c.width = 256; c.height = 360; FACE_CV[view][id] = c; FACE_TEX[view][id] = tex(c); }
+      drawFace(FACE_CV[view][id], id, view); FACE_TEX[view][id].needsUpdate = true; FACE_URL[view][id] = FACE_CV[view][id].toDataURL();
+    }
+  }
+  paintFaces();
   // The faces are drawn again once the page's lettering has loaded, so a first deal never shows a stand-in font.
-  if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Space Grotesk"').then(() => { for (const id in CARD) { drawFace(FACE_CV[id], id); FACE_TEX[id].needsUpdate = true; FACE_URL[id] = FACE_CV[id].toDataURL(); } }).catch(() => {});
+  if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Space Grotesk"').then(() => { paintFaces(); }).catch(() => {});
   const BACK_TEX = [tex(backCanvas('#e8432e')), tex(backCanvas('#4f7cf0'))];
   const cardGeo = new THREE.BoxGeometry(CW, CH, .016), cardEdge = new THREE.MeshBasicMaterial({ color: COLOR.ink });
   function makeCard() {
-    const face = new THREE.MeshBasicMaterial({ map: FACE_TEX.boot, transparent: true }), back = new THREE.MeshBasicMaterial({ map: BACK_TEX[0], transparent: true });
+    const face = new THREE.MeshBasicMaterial({ map: FACE_TEX.kick.boot, transparent: true }), back = new THREE.MeshBasicMaterial({ map: BACK_TEX[0], transparent: true });
     const mesh = new THREE.Mesh(cardGeo, [cardEdge, cardEdge, cardEdge, cardEdge, face, back]);
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(CW + .07, CH + .07), new THREE.MeshBasicMaterial({ color: COLOR.live, side: THREE.DoubleSide })); glow.position.z = -.012; glow.visible = false; mesh.add(glow);
     mesh.visible = false; mesh.renderOrder = 2; scene.add(mesh);
     return { mesh, face, back, glow, lift: 0, pop: 0 };
   }
-  const setCard = (c, id, team) => { c.face.map = FACE_TEX[id]; c.back.map = BACK_TEX[team]; c.face.needsUpdate = c.back.needsUpdate = true; };
+  const setCard = (c, id, team, view) => { const side = view || viewerSide(); c.face.map = FACE_TEX[side][id]; c.back.map = BACK_TEX[team]; c.face.needsUpdate = c.back.needsUpdate = true; c.side = side; c.cardId = id; };
   function makeHand(role) { return { role, key: '', t: 0, delay: role === 'kick' ? .05 : .15, aim: 0, hover: 1, ids: [], cards: [makeCard(), makeCard(), makeCard()], played: makeCard(), landed: false, flip: 0, pulse: 0, root: new THREE.Object3D() }; }
   const fans = { kick: makeHand('kick'), pitch: makeHand('pitch') }, flying = [];
   const sparesFly = [makeCard(), makeCard(), makeCard(), makeCard(), makeCard(), makeCard()];
@@ -1865,6 +1891,7 @@
     const p = h.played, on = h.landed && !!G.cards[h.role].card;
     p.mesh.visible = on;
     if (!on) return;
+    if (h.role === 'pitch') { const kid = roleKid('pitch'); setCard(p, G.cards.pitch.card, kid ? kid.team : 0, viewerSide()); }
     h.flip = h.flip > 0 ? Math.min(1, h.flip + dt / .32) : 0; h.pulse = Math.max(0, h.pulse - dt / .25);
     playedPose(h.role, h.flip * h.flip * (3 - 2 * h.flip), tmpPose);
     p.mesh.position.copy(tmpPose.pos); p.mesh.quaternion.copy(tmpPose.quat); p.mesh.scale.set(BIG[h.role] * (1 + .14 * h.pulse), BIG[h.role] * (1 - .1 * h.pulse), 1);
@@ -1898,7 +1925,7 @@
     h.cards.forEach((c, n) => {
       if (!c.mesh.visible) return;
       const spare = sparesFly.find((s) => !s.mesh.visible && !flying.some((f) => f.c === s)) || sparesFly[0];
-      spare.face.map = c.face.map; spare.back.map = c.back.map; spare.face.needsUpdate = spare.back.needsUpdate = true; spare.mesh.visible = true; spare.glow.visible = false;
+      if (n === e.pick && e.role === 'pitch') setCard(spare, e.card, k.team, viewerSide()); else { spare.face.map = c.face.map; spare.back.map = c.back.map; spare.face.needsUpdate = spare.back.needsUpdate = true; } spare.mesh.visible = true; spare.glow.visible = false;
       spare.mesh.position.copy(c.mesh.position); spare.mesh.quaternion.copy(c.mesh.quaternion); spare.mesh.scale.copy(c.mesh.scale);
       c.mesh.visible = false; c.pop = -1;
       if (n === e.pick) {
@@ -1919,7 +1946,7 @@
     const h = fans[role], id = G.cards[role].card; if (!id || h.flip > 0) return;
     h.landed = true; h.flip = .001;
     if (!splash.el) { splash.el = document.createElement('div'); splash.el.className = 'splash'; $('words').append(splash.el); }
-    const img = '<img alt="" src="' + FACE_URL[id] + '">';
+    const img = '<img alt="" src="' + FACE_URL[viewerSide()][id] + '">';
     if (splash.t > 0 && splash.t < .4) splash.el.innerHTML += img; else { splash.el.innerHTML = img; splash.t = .001; splash.at.set(x, y + 1.4, z); }
     thump(900, 1300, .04, .35, 'triangle');      // a flip
   }
@@ -2396,11 +2423,88 @@
     G.auto = was.auto; driver = was.driver; P.first = was.first; P.cards = was.cards; listen = was.listen; restart();
     return res;
   }
+  // Lab 06.3: which way a curve breaks on a viewer's screen, and the label that viewer is shown.
+  // Camera right is world +x for a kicker looking out (yaw 0) and world -x for a pitcher looking at home (yaw PI).
+  function screenDirOf(plateX, role, fromX) {
+    const Y = yard();
+    const k = role === 'pitch'
+      ? { x: Y.mound[0], y: 0, z: Y.mound[1], yaw: Math.PI, pitch: 0 }
+      : { x: Y.box[0], y: 0, z: Y.box[1], yaw: 0, pitch: 0 };
+    const s = sight(k), rx = -s[2], rz = s[0];      // sight × world up (0,1,0): the viewer's right
+    const toward = (x) => (x - k.x) * rx + (0 - k.z) * rz;
+    const start = fromX === undefined ? 0 : fromX, delta = toward(plateX) - toward(start);
+    return { role, plateX, fromX: start, camRight: [+rx.toFixed(3), +rz.toFixed(3)], delta: +delta.toFixed(3), dir: delta > 0.05 ? 'right' : delta < -0.05 ? 'left' : 'center' };
+  }
+  function curveLabel(view) {
+    const side = view === 'pitch' || view === 'kick' ? view : viewerSide();
+    const one = (id) => {
+      const cap = CURVE_CAPTION[side][id], mark = CURVE_MARKS[side][id][0];
+      const endX = +mark.trim().split(/[\s,]+/).slice(-2)[0];
+      return { id, word: CARD[id].word, caption: cap, labelDir: cap.replace('breaks ', ''), arrowEndX: endX, arrowDir: endX > 24 ? 'right' : 'left', bend: CARD[id].bend, world: CARD[id].bend < 0 ? 'third' : 'first' };
+    };
+    return { view: side, incurve: one('incurve'), outcurve: one('outcurve') };
+  }
+  function curveRoleCheck(options) {
+    const o = Object.assign({ role: 'pitch', card: 'incurve', seed: 11, hold: .61, aimX: 0 }, options);
+    const view = o.role === 'kick' ? 'kick' : 'pitch';
+    const label = curveLabel(view)[o.card === 'outcurve' ? 'outcurve' : 'incurve'];
+    let live = null, shown = null;
+    if (view === 'pitch') {
+      G.force.pitch = o.card;
+      const try0 = pitchTry({ seed: o.seed, cards: 1, card: 0, hold: o.hold, aimX: o.aimX });
+      let r = try0, idx = (try0.hand || []).indexOf(o.card);
+      if (try0.card !== o.card && idx >= 0) { G.force.pitch = o.card; r = pitchTry({ seed: o.seed, cards: 1, card: idx, hold: o.hold, aimX: o.aimX }); }
+      else if (try0.card !== o.card) { G.force.pitch = o.card; r = pitchTry({ seed: o.seed, cards: 1, card: 0, hold: o.hold, aimX: o.aimX }); }
+      live = { card: r.card, plateX: r.plateX, leaves: r.leaves, autoThrew: r.autoThrew, hand: r.hand };
+      shown = label;
+    } else {
+      // Human kicks: computer pitches the named card (forced into the pitcher's hand, not seat 0's). Seat 0 kicks first.
+      const was = { auto: G.auto, driver, first: P.first, cards: P.cards, listen };
+      P.first = 0; P.cards = 1; G.auto = 0; newMatch(o.seed); tallyTo = stats();
+      let thrown = null, revealed = null, plate = null, ball = null;
+      listen = (e) => {
+        if (e.type === 'pitch' && !thrown) { thrown = e; ball = copyBall(G.ball, true); }
+        if (e.type === 'reveal' && e.role === 'pitch') revealed = { card: e.card, side: viewerSide() };
+      };
+      // After the deal, if the computer pitcher's hand has no named card, swap one in (force only applies to seat 0).
+      driver = (i, me) => {
+        i.main = i.hands = i.jump = i.low = i.sprint = false; i.wx = i.wz = 0; i.at = null; i.pick = -1;
+        if (G.cards.stage && G.cards.pitch.hand && G.cards.pitch.pick < 0) {
+          if (!G.cards.pitch.hand.includes(o.card)) {
+            const n = G.cards.pitch.hand.findIndex((id) => CARD[id] && CARD[id].fam === 'bend');
+            if (n >= 0) G.cards.pitch.hand[n] = o.card; else G.cards.pitch.hand[Math.max(0, G.cards.pitch.hand.length - 1)] = o.card;
+          }
+          const pitcher = roleKid('pitch');
+          if (pitcher && pitcher.ai && pitcher.ai.pp) pitcher.ai.pp.pickN = G.cards.pitch.hand.indexOf(o.card);
+        }
+        if (G.cards.stage && me.id === 0 && G.cards.kick.pick < 0 && G.cards.kick.hand) i.pick = 0;      // slap a kick card and wait
+      };
+      for (let n = 0; n < 120 * 25 && !(thrown && plate && (revealed || n > 120 * 12)); n++) {
+        oneStep(true);
+        if (thrown && ball && !plate) {
+          const copy = copyBall(ball, true); let time = 0, early = copy.x;
+          for (let s2 = 0; s2 < 120 * 8 && copy.z < 0 && !copy.stopped; s2++) {
+            if (s2 === 24) early = copy.x;
+            freeStep(copy, DT); time += DT;
+          }
+          plate = { plateX: +copy.x.toFixed(2), earlyX: +early.toFixed(2), time: +time.toFixed(2), card: thrown.card };
+        }
+      }
+      shown = { splashSide: revealed && revealed.side, splashCard: revealed && revealed.card, playedSide: fans.pitch.played && fans.pitch.played.side, playedId: fans.pitch.played && fans.pitch.played.cardId, viewNow: viewerSide(), label };
+      live = plate || { card: thrown && thrown.card, plateX: null };
+      G.auto = was.auto; driver = was.driver; P.first = was.first; P.cards = was.cards; listen = was.listen; restart();
+    }
+    const screen = live && live.plateX != null ? screenDirOf(live.plateX, view, live.earlyX !== undefined ? live.earlyX : o.aimX) : null;
+    const shownOk = view === 'pitch' || (shown && shown.splashSide === 'kick' && shown.playedSide === 'kick' && shown.splashCard === o.card);
+    const match = !!(screen && label && screen.dir === label.labelDir && label.arrowDir === label.labelDir && shownOk);
+    return { view, card: o.card, label, live, shown, screen, match, bend: CARD[o.card] && CARD[o.card].bend };
+  }
+
   window.kbLab = {
     set(key, value) { if (key in S.own) { S.own[key] = value; tune(); paintPanel(); } else { P[key] = value; syncBall(); } },
     autoplay(level) { G.auto = level === true ? .6 : (level || 0) / 10; },
     drive(fn) { driver = typeof fn === 'function' ? fn : null; },
-    simulate, pitchTry, start: begin, restart,
+    simulate, pitchTry, start: begin, restart, viewerSide, curveLabel, curveRoleCheck, screenDirOf,
     traceKick: (id, options) => traceKick(id, options), tracePitch: (id, options) => tracePitch(id, options),
     stats: () => tallyTo,
     raw: { G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
