@@ -86,12 +86,12 @@
       <h1>Kickball, four a side</h1>
       <p>You are the red kid with the gold ring, the whole match. Your side kicks in turn and runs the bases; three outs and you take the field. Most runs after three innings wins.</p>
       <p><b>Kick:</b> hold click to wind up, let go to swing. Your foot finds the ball if it is near. It goes <b>where you look</b>: look up to lift it, down to drive it along the ground. A quick click is a bunt. Run into it for more. <b>Time it so the ball is right at your foot: a clean kick does what its card says; late tops it, early pops it up, off to one side spins it away.</b></p>
-      <p><b>Cards:</b> before each pitch you are dealt three kinds of kick. Look across them, click to slap one down; the kick still goes where you look. On the mound you get three pitches the same way. <b>Nothing is pitched until both cards are down; then you roll it yourself.</b></p>
+      <p><b>Cards:</b> before each pitch you are dealt three kinds of kick. Look across them (or <kbd>A</kbd>/<kbd>D</kbd>, the arrow keys), click to slap one down. Then you pick a <b>height</b>: ground, medium or high. The kick still goes where you look. On the mound you get three pitches the same way, then a <b>speed</b>: slow, medium or fast. <b>Nothing is pitched until all the cards are down; then you roll it yourself.</b></p>
       <p><b>Move:</b> you walk; <b>hold Shift to sprint</b>. Left Ctrl is one low move: a <b>slide</b> at a sprint, a <b>dive</b> on the move (hands out), a duck standing still.</p>
       <p><b>Run:</b> you run the bases yourself. On a base you are safe. Off one, a throw that hits you puts you out and sends you flying: <b>jump it, slide under it, or dive back to the base</b>.</p>
-      <p><b>Field:</b> stand under a fly and you catch it — that is an out. Click (or RT) while a fly is near you to reach for it; it is not a throw until you are holding the ball. Right click still puts your hands out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
-      <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look &nbsp; <kbd>click</kbd> kick, throw (when holding), pitch, catch a fly &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>H</kbd> clock &nbsp; <kbd>esc</kbd> pause</p>
-      <p>Controller: left stick move, right stick look, <kbd>RT</kbd> kick / throw (when holding) / pitch / catch a fly, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
+      <p><b>Field:</b> a fly caught before it lands is an out. Line up under it and <b>click (or RT) as it arrives</b> to reach for it: too early and your hands come back empty; a hard liner wants you right in its way, or a dive. A lazy pop-up you can just stand under. A click is never a throw until you are holding the ball. Right click still puts your hands out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
+      <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look (across the cards: also <kbd>A</kbd>/<kbd>D</kbd> or arrows) &nbsp; <kbd>click</kbd> kick, throw (when holding), pitch, catch a fly &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>H</kbd> clock &nbsp; <kbd>esc</kbd> pause</p>
+      <p>Controller: left stick move, right stick look (either stick across the cards, <kbd>RT</kbd> slaps one), <kbd>RT</kbd> kick / throw (when holding) / pitch / catch a fly, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
       <p><button type="button" class="clock-toggle" id="clockBtn" aria-pressed="false">Clock: house</button> &nbsp; <kbd>H</kbd> also flips it. Off is the Lab 06.4 house clock; on is a heavier, snappier clock (same places, shorter hang).</p>
       <p style="color:var(--chalk);font-weight:600">Click to play</p>
     </div>
@@ -99,8 +99,10 @@
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.5 · 1 Dec 2026</h2>
-      <p id="version">Lab 06.5 · 1 Dec 2026</p>
+      <h2>Lab 06.6 · 1 Dec 2026</h2>
+      <p id="version">Lab 06.6 · 1 Dec 2026</p>
+      <p><b>New in 06.6:</b> a second card each. After your kick card you pick a <b>height</b> (ground, medium, high); after your pitch card, a <b>speed</b> (slow, medium, fast). Look across them or use <kbd>A</kbd>/<kbd>D</kbd>.</p>
+      <p><b>Also new in 06.6:</b> catching is harder, in a bigger yard. Line up under a fly and <b>click as it arrives</b>; only a lazy pop-up is caught by standing under it. The bases are 20 m apart and the fence 50 m out, and the computer's fielders misjudge a deep fly the way people do.</p>
       <p><b>New in 06.5:</b> a heavier clock, off by default (this play is still Lab 06.4). Press <kbd>H</kbd>, use the pause-menu toggle, or open with <code>?clock=heavy</code>. Gravity goes to 20, the way four square is clocked; kicks, pitches and throws are scaled so they still come down in the same places, and hang for less time. The HUD says which clock you are on.</p>
       <p><b>New in 06.4:</b> stand under a fly and you catch it — that is an out. Click (or RT) while a fly is near you to reach for it; it is not a throw until you are holding the ball. Right click still puts your hands out.</p>
       <p><b>New in 06.3:</b> you name a curve from your side. When you pitch, an in-curve breaks right on your screen (toward your throwing hand); an out-curve breaks left. When you kick, an in-curve breaks left (toward your body); an out-curve breaks right.</p>
@@ -201,10 +203,17 @@
     camBack: 4.6, camUp: .8, camRight: .6,        // where the kid is seen from: behind, above and a little to the right
     handOut: .55, handLift: 1,                    // the hands: this far in front of the chest, moved this far by a full look up or down
     catchRest: .45, throwRest: .3, pickup: .75, pickSpeed: 12,
-    catchAutoR: 1.45, catchAutoLo: .4, catchAutoHi: 2.6,      // Lab 06.4: a fielder roughly under a fly takes it when the ball is in this cylinder (m, around the kid; height is the ball's middle)
-    catchReachR: 1.95, catchReachLo: .28, catchReachHi: 3.1,    // a well-timed reach (click or hands) stretches a little further and higher
+    // Lab 06.6 part 2: catching a fly takes placing yourself and a timed press. (Each R is the cylinder's radius about the kid's
+    // upright, which the ball's own radius is added to; Lo and Hi are the height of the ball's middle above the kid's feet.)
+    catchAutoR: .3, catchAutoLo: .6, catchAutoHi: 2, catchAutoV: 11.3, catchAutoSteep: .65, catchAutoSlow: 7,      // with no press, only a lazy ball is taken: in this small cylinder, coming down, no faster than catchAutoV m/s and falling steeply (its fall at least catchAutoSteep of its speed: a pop-up, not a line drive), or slower than catchAutoSlow (a bunt pop). Every speed here is on the house clock and scales with the clock's launch speeds
+    catchReachR: .55, catchReachLo: .35, catchReachHi: 2.6,     // a reach (click, RT, right click) for P.catchWin: this cylinder
+    catchHardV: 17, catchHardR: .25, catchHardWin: .12,          // a ball faster than catchHardV m/s (a hard liner) is taken only at the hands (where the kid looks), this close to them, and only in the first catchHardWin s of the reach (less time to get it right)
+    catchDiveR: .6, catchDiveLo: .25, catchDiveHi: 1.8,         // a dive: the biggest reach, around the middle of the diving body (and it costs the dive's cooldown and the kid is down)
     catchPose: .35,                                            // how long the hands stay up after a catch
     windSlow: .8, reachSlow: .6, kickRest: .2,
+    // Lab 06.6 part 2: how far off a computer fielder first reads where a fly comes down (m): (base + hang x seconds in the air
+    // + run x metres to run) x (level - its skill), mostly in depth; by the catch it has put right all but keep + keepLevel x (1 - skill) of it.
+    readBase: .4, readHang: .55, readRun: .06, readLevel: 1.6, readKeep: .4, readKeepLevel: .5,
     tumble: 1.1,                                  // how long a struck kid tumbles
     kidGrip: .5, kidBite: .1,                     // a kid's body grips the ball like this (the share kept straight off each part is the part's own)
     stopSpeed: 18,                                // a ball rolling flat along the ground can be stopped by running onto it up to this fast (a bouncing one, pickSpeed)
@@ -216,12 +225,12 @@
     ready: 1.6, between: 1.0, after: 1.8, end: 4, stall: 2.5, longest: 30,
   };
   const DEFAULTS = {
-    level: 5, innings: 3, path: 12, fence: 30, first: 0, practice: 0,
+    level: 5, innings: 3, path: 20, fence: 50, first: 0, practice: 0,      // Lab 06.6 part 2: a bigger yard, toward real kickball (bases 20 m apart, the outfield fence 50 m out; it was 12 and 30)
     ball: 48, bounce: .8, drag: .18, grav: 9.8, grip: .8, bite: .65, magnus: .35, knuckle: 1,
     kickTap: 7, kickFull: 24, kickCharge: .6, kickWin: .2, reach: 1.2, lift: 17, step: 1, sweet: .45, sweetW: .7, weak: .5, sweetOn: 1,
     cards: 1, cardLimit: 0,
     pitchSlow: 4.5, pitchFast: 11, pitchHop: 4, lane: .9,
-    tap: 21, full: 64, wind: .6, catchWin: .35,
+    tap: 21, full: 64, wind: .6, catchWin: .25,      // Lab 06.6 part 2: a reach is a timed press again (06.4 had 0.35 s)
     walk: 4.2, sprint: 8.4, jump: 1.6, slide: 3, dive: 4.5, look: 1,
   };
   const P = Object.assign({}, DEFAULTS);
@@ -239,14 +248,20 @@
   const air = () => .5 * 1.2 * Math.PI * ballR() * ballR() / BT.mass * BT.drag;      // the air's push against the house ball over its weight, per (m/s) squared
   const catchR = () => .14 + ballR();      // a ball whose middle comes this near the hands is caught (a timed reach still uses this as well as the bigger cylinder)
   const flyBall = (b) => b.state === 'kicked' && b.fly;      // still in the air: a catch is an out
-  // Lab 06.4: the volume a fielder can take a fly in. Standing under one uses the auto cylinder; a timed reach (hands or click) is a little bigger.
-  function catchBox(k) {
-    const go = k.catchT > 0;
-    return go ? { r: T.catchReachR, lo: T.catchReachLo, hi: T.catchReachHi } : { r: T.catchAutoR, lo: T.catchAutoLo, hi: T.catchAutoHi };
+  // The volume a fielder can take a fly in (Lab 06.6 part 2; 06.4 had a big one that took everything). With no press only a lazy
+  // ball (slow and dropping steeply) is taken, in a small cylinder; a timed reach is a little bigger; a hard ball only at the hands,
+  // where the kid looks; a dive is the biggest, around the middle of the diving body. Null: this ball cannot be taken just now.
+  function catchBox(k, b, speed) {
+    const sc = BT.speedScale || 1;
+    if (k.catchT > 0 && diving(k)) return { x: k.x + k.dx * .5, z: k.z + k.dz * .5, r: T.catchDiveR, lo: T.catchDiveLo, hi: T.catchDiveHi };
+    if (k.catchT > 0 && speed > T.catchHardV * sc) return P.catchWin - k.catchT <= T.catchHardWin ? { hands: true, r: T.catchHardR } : null;
+    if (k.catchT > 0) return { x: k.x, z: k.z, r: T.catchReachR, lo: T.catchReachLo, hi: T.catchReachHi };
+    if (b.vy < 0 && (speed <= T.catchAutoSlow * sc || (speed <= T.catchAutoV * sc && -b.vy >= T.catchAutoSteep * speed))) return { x: k.x, z: k.z, r: T.catchAutoR, lo: T.catchAutoLo, hi: T.catchAutoHi };
+    return null;
   }
-  function flyNear(k, b) {      // close enough that a click is a reach, not a wasted press
+  function flyNear(k, b) {      // a fly on its way in: a click is a reach (made too early, it whiffs), never a throw
     if (!flyBall(b) || k.team === G.bat) return false;
-    return Math.hypot(b.x - k.x, b.z - k.z) <= T.catchReachR + .7 && b.y >= T.catchReachLo && b.y <= T.catchReachHi + 1.5;
+    return Math.hypot(b.x - k.x, b.z - k.z) <= 7 && b.y <= 9;
   }
 
   // ---- The cards (design/kickball/card-bank.md). Before every pitch the kicker and the pitcher are each dealt three, one
@@ -309,6 +324,26 @@
   ].map((c) => Object.assign({}, KB.PITCHES.find((p) => p.id === c.id), c));      // the release's physical record, from ball.js
   const FAMS = { kick: ['power', 'bend', 'ground'], pitch: ['pace', 'bounce', 'bend'] };
   const CARD = {}; for (const c of KICKS) CARD[c.id] = Object.assign({ role: 'kick' }, c); for (const c of PITCHES) CARD[c.id] = Object.assign({ role: 'pitch' }, c);
+  // Lab 06.6: the second card. Once its first card is down, each role picks again from a fixed three, low to high and slow
+  // to fast: the kicker how HIGH the ball goes (it sets the band a clean kick leaves in; the kick card still says how the
+  // foot strikes it), the pitcher how FAST it rolls (it scales the pitch card's pace at a full hold). Their physics is the
+  // module's (KB.HEIGHTS, KB.SPEEDS); these are the faces.
+  const HEIGHTS = [
+    { id: 'h-ground', height: 'ground', word: 'GROUND', fam: 'height', line: 'skips and rolls' },
+    { id: 'h-medium', height: 'medium', word: 'MEDIUM', fam: 'height', line: 'a line drive' },
+    { id: 'h-high', height: 'high', word: 'HIGH', fam: 'height', line: 'up high: a fly' },
+  ];
+  const SPEEDS = [
+    { id: 's-slow', pace: 'slow', word: 'SLOW', fam: 'speed', line: 'gentle: comes in late' },
+    { id: 's-medium', pace: 'medium', word: 'MEDIUM', fam: 'speed', line: "the card's own pace" },
+    { id: 's-fast', pace: 'fast', word: 'FAST', fam: 'speed', line: 'hard: on you sooner' },
+  ];
+  for (const c of HEIGHTS) CARD[c.id] = Object.assign({ role: 'height' }, c); for (const c of SPEEDS) CARD[c.id] = Object.assign({ role: 'speed' }, c);
+  const SECOND = { kick: HEIGHTS.map((c) => c.id), pitch: SPEEDS.map((c) => c.id) };
+  const heightOf = (id) => (id && CARD[id] && CARD[id].height) || '';      // 'h-high' -> 'high'
+  const paceOf = (id) => (id && CARD[id] && CARD[id].pace) || '';      // 's-fast' -> 'fast'
+  const doneOf = (h) => h.pick >= 0 && (!h.hand2.length || h.pick2 >= 0);      // both of a role's cards are down
+  const openHand = (h) => h.pick < 0 ? h.hand : h.hand2;      // the fan a role is picking from now
   const BEND_PITCH = 1;      // how far an IN-CURVE or OUT-CURVE has moved sideways by the time it reaches the plate, m
 
   let rngState = 1;
@@ -333,9 +368,9 @@
       edges.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], nx, nz, len: l, tall: outfield ? T.fenceTall : T.backTall });
     }
     const bases = [[0, 0], [d, -d], [0, -2 * d], [-d, -d]];
-    const deep = -2 * d - Math.min(5, (F - 2 * d) * .4);
+    const deep = -2 * d - Math.min(9, (F - 2 * d) * .4);      // Lab 06.6 part 2: the deep fielder a long way out (37 m from home in the 20 m / 50 m yard)
     YD = { d, F, back, side, pts, edges, bases, mound: [0, -d], box: [-.55, 2.6],      // the kicker starts left of the plate, as a right-footed kicker stands, so the pitch is seen coming past its right side
-      spots: [[0, -d], [d + 1.3, -d - 2.2], [-d - 1.3, -d - 2.2], [0, deep]], names: ['pitcher', 'first', 'third', 'deep'] };
+      spots: [[0, -d], [d - .6, -d - 2.4], [-d + .6, -d - 2.4], [0, deep]], names: ['pitcher', 'first', 'third', 'deep'] };
     Ykey = key;
     return YD;
   }
@@ -347,7 +382,7 @@
   const G = { t: 0, n: 0, kids: [], ball: null, events: [], phase: 'ready', pause: 0, after: '', inning: 1, half: 0, bat: 0, outs: 0, strikes: 0, balls: 0,
     runs: [0, 0], next: [0, 0], kicker: -1, playT0: 0, pitchT0: 0, playId: 0, atBat: 0, held: 0, auto: 0, winner: -1, kickInfo: null, path: null, pathK: null, plan: null, matchNo: 0,
     force: { kick: '', pitch: '' } };      // force: a card the panel puts into the player's next hand (seat 0's), once
-  const noCards = () => ({ stage: '', shown: G.t, kick: { hand: [], pick: -1, card: '' }, pitch: { hand: [], pick: -1, card: '' }, pitchShown: false });
+  const noCards = () => ({ stage: '', shown: G.t, kick: { hand: [], pick: -1, card: '', hand2: [], pick2: -1, card2: '' }, pitch: { hand: [], pick: -1, card: '', hand2: [], pick2: -1, card2: '' }, pitchShown: false });
   const emit = (type, more) => G.events.push(Object.assign({ type, t: G.t }, more));
   const lying = (k) => k.slideT > 0 || k.diveT > 0 || k.downT > 0;
   const diving = (k) => k.lie === 'dive' && (k.diveT > 0 || k.downT > 0);
@@ -495,7 +530,7 @@
     giveBall(pitcherOf(1 - G.bat));
     G.phase = 'pitch'; G.plan = null; G.path = null; G.pathK = null; G.held = 0; G.kickInfo = null;
     G.cards = noCards();      // the two hands: dealt now, at the same moment; everything holds until both cards are down
-    if (P.cards) { G.cards.stage = 'pick'; G.cards.kick.hand = deal('kick', G.kids[G.kicker]); G.cards.pitch.hand = deal('pitch', pitcherOf(1 - G.bat)); }
+    if (P.cards) { G.cards.stage = 'pick'; G.cards.kick.hand = deal('kick', G.kids[G.kicker]); G.cards.pitch.hand = deal('pitch', pitcherOf(1 - G.bat)); G.cards.kick.hand2 = SECOND.kick.slice(); G.cards.pitch.hand2 = SECOND.pitch.slice(); }      // Lab 06.6: and each its second three
     if (fresh) emit('up', { seat: G.kicker });
   }
   function endPlay(after, pause) {
@@ -600,24 +635,27 @@
   // charge, the kid's run into it, the card's pace, how clean), which way (the swing pointed so a clean strike leaves
   // along the look at the card's height; a HOOK or SLICE so it comes down on the look's line), and where on the ball the
   // foot lands (the card's place as far as the kick is clean, moved by the miss). Pure: it changes only the ball it is given.
-  function kickOut(k, b, err, type, tap, charge) {
-    const C = type && type !== 'plain' ? CARD[type] : null;
-    return KB.kickOut(actorOf(k), b, err, C && C.role === 'kick' ? type : 'plain', tap, charge, BT);
+  // Lab 06.6: `height` (the kicker's second card: 'ground', 'medium' or 'high'; none is Lab 06.5) sets how high a clean one is
+  // sent: the module's withHeight puts the height's band in place of the card's own elevation band (and its pace with it).
+  function kickOut(k, b, err, type, tap, charge, height) {
+    const C = type && type !== 'plain' ? CARD[type] : null, id = C && C.role === 'kick' ? type : 'plain';
+    return KB.kickOut(actorOf(k), b, err, height && id !== 'plain' ? KB.withHeight(id, height, tap) : id, tap, charge, BT);      // part 2: a tap keeps part 1's height (no bigger-yard swing)
   }
   function kickBall(k, b, err) {
     const r = ballR(), type = P.cards && G.cards.kick.card ? G.cards.kick.card : 'plain', C = type === 'plain' ? null : CARD[type];
-    const o = kickOut(k, b, err, type, k.kickTap, k.kickCharge);
+    const height = type !== 'plain' ? heightOf(G.cards.kick.card2) : '';      // Lab 06.6: the height card played with it
+    const o = kickOut(k, b, err, type, k.kickTap, k.kickCharge, height);
     Object.assign(b, { y: Math.max(b.y, r), state: 'kicked', kick: true, fly: true, fielded: false, by: k.id, team: k.team, judged: '', serial: b.serial + 1, skip: {}, landed: null, type,
       card: C ? { id: type, role: 'kick', key: o.key, turn: o.turn } : null });
     b.skip[k.id] = G.t + .5;
     k.kickDone = true; k.kickT = 0; k.rest = T.kickRest + (C && C.rest ? C.rest : 0);      // a ball driven down hard, or a heavy one, takes the kid's balance a moment longer before it can run (half pace meanwhile)
     const perfect = !k.kickTap && P.sweetOn > 0 && o.q >= .9;
-    const kind = k.kickTap ? 'bunt' : o.elev < .12 ? 'grounder' : o.elev < .32 ? 'liner' : 'fly';
+    const kind = k.kickTap ? 'bunt' : height ? { ground: 'grounder', medium: 'liner', high: 'fly' }[height] : o.elev < .12 ? 'grounder' : o.elev < .32 ? 'liner' : 'fly';      // Lab 06.6: with a height card, the kind is the height played
     const lookOff = Math.abs(wrap(Math.atan2(b.vx, -b.vz) - k.yaw));
     startPlay(k);
     const c = classify(b);
     G.kickInfo = { kicker: k.id, kind, type, cls: c.cls, reach: c.reach, done: false, outs0: G.outs, dist: -1 };
-    emit('kick', { seat: k.id, speed: o.speed, elev: o.elev, kind, ktype: type, pcard: P.cards ? G.cards.pitch.card : '', perfect, q: o.q, lookOff, charge: k.kickCharge, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, heavy: !!(C && C.ball) });
+    emit('kick', { seat: k.id, speed: o.speed, elev: o.elev, kind, ktype: type, height, pcard: P.cards ? G.cards.pitch.card : '', pspeed: P.cards ? paceOf(G.cards.pitch.card2) : '', perfect, q: o.q, lookOff, charge: k.kickCharge, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, heavy: !!(C && C.ball) });
   }
   // For the record only: is this kick straight at a fielder (where it is low enough to catch or pick up, in its first
   // 2.5 s, it passes within 2 m of where a fielder stands), or well placed (no fielder within 5 m of it)?
@@ -655,10 +693,12 @@
   // fast for a full hold, and looking up lobs it. The hand puts a spin on it (with cards, the card's): that is the module's
   // pitchOut (ball.js), given the pitch card's id ('plain' with cards off). Pure: it changes only the ball it is given.
   // Lab 06.1: `turn` (radians, + to the pitcher's right) swings the aim about the pitcher, for a pitch held too long.
-  function pitchOut(k, b, id, charge, turn) {
-    const C = id ? CARD[id] : null, a = actorOf(k);
+  // Lab 06.6: `speed` (the pitcher's second card: 'slow', 'medium' or 'fast'; none is Lab 06.5) scales the card's pace at a full
+  // hold (the module's withSpeed). MEDIUM is the card's own pace, exactly Lab 06.5.
+  function pitchOut(k, b, id, charge, turn, speed) {
+    const C = id ? CARD[id] : null, a = actorOf(k), pid = C && C.role === 'pitch' ? id : 'plain';
     if (turn) { const at = a.in.at, dx = at[0] - k.x, dz = at[2] - k.z, c = Math.cos(turn), s = Math.sin(turn); a.in = { at: [k.x + dx * c - dz * s, at[1], k.z + dz * c + dx * s] }; }
-    return KB.pitchOut(a, b, C && C.role === 'pitch' ? id : 'plain', charge, BT);
+    return KB.pitchOut(a, b, speed && pid !== 'plain' ? KB.withSpeed(pid, speed) : pid, charge, BT);
   }
   // Lab 06.1: the pitch is the pitcher's to time. A tap rolls it soft and slow; a full hold (P.wind) is the card's true
   // pace, aimed where the dot is. Held on past full charge, it stays clean for T.pitchGrace; after that the hand begins to
@@ -668,12 +708,12 @@
     return over <= 0 ? 0 : T.pitchWild * Math.min(1, over / T.pitchWildIn) * Math.sin(over * T.pitchWobble + 1.2);
   }
   function pitchBall(k) {
-    const b = G.ball, id = P.cards && G.cards.pitch.card ? G.cards.pitch.card : '', turn = pitchWander(k);
-    const o = pitchOut(k, b, id, k.charge, turn);
+    const b = G.ball, id = P.cards && G.cards.pitch.card ? G.cards.pitch.card : '', turn = pitchWander(k), speed = id ? paceOf(G.cards.pitch.card2) : '';
+    const o = pitchOut(k, b, id, k.charge, turn, speed);
     Object.assign(b, { state: 'pitched', holder: -1, by: k.id, team: k.team, crossed: false, lane: false, called: '', serial: b.serial + 1, skip: {}, kick: false, fly: false, judged: '' });
     k.throwT = T.throwRest; k.throwWhat = 'pitch';
     G.phase = 'pitched'; G.pitchT0 = G.t;
-    emit('pitch', { seat: k.id, speed: o.speed, hop: o.hop, card: id, charge: k.charge, held: k.age, turn, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
+    emit('pitch', { seat: k.id, speed: o.speed, hop: o.hop, card: id, pace: speed, charge: k.charge, held: k.age, turn, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
   }
   function throwBall(k) {
     const b = G.ball, h = handOf(k), aim = k.in.at || aimPoint(k), s = sight(k), level = Math.hypot(s[0], s[2]) || 1;
@@ -857,10 +897,11 @@
     for (const k of G.kids) {
       if (k.state !== 'in' || b.skip[k.id] > G.t) continue;
       const field = k.team !== G.bat, offer = (kind, hit, part) => { if (hit && (!first || hit[0] < first.hit[0])) first = { k, kind, hit, part }; };
-      if (field && flyBall(b) && (!lying(k) || diving(k))) {      // Lab 06.4: auto-catch when the ball is in reach and the fielder is roughly under it; a timed reach uses the bigger cylinder, and the hands still count
-        const box = catchBox(k);
-        offer('catch', sweep([k.x, k.y + box.lo, k.z, k.x, k.y + box.hi, k.z, box.r, 0], from, to, r), null);
-        if (k.catchT > 0) { const h = handsAt(k); offer('catch', sweep([h[0], h[1], h[2], h[0], h[1], h[2], 0, 0], from, to, catchR()), null); }
+      if (field && flyBall(b) && (!lying(k) || diving(k))) {      // Lab 06.6 part 2: a lazy ball is taken standing under it; anything else wants a timed reach (or a dive); the hands still count
+        const box = catchBox(k, b, speed);
+        if (box && box.hands) { const h = handsAt(k); offer('catch', sweep([h[0], h[1], h[2], h[0], h[1], h[2], box.r, 0], from, to, r), null); }
+        else if (box) offer('catch', sweep([box.x, k.y + box.lo, box.z, box.x, k.y + box.hi, box.z, box.r, 0], from, to, r), null);
+        if (k.catchT > 0 && speed <= T.catchHardV * (BT.speedScale || 1)) { const h = handsAt(k); offer('catch', sweep([h[0], h[1], h[2], h[0], h[1], h[2], 0, 0], from, to, catchR()), null); }      // (a hard ball: only as catchBox says)
       }
       if (field && b.state === 'thrown' && b.team === k.team && !lying(k) && standsSafe(k)) { const c = chest(k); offer('catch', sweep([c[0], c[1] - .35, c[2], c[0], c[1] + .45, c[2], .38, 0], from, to, r), null); }
       if (!field && b.state !== 'thrown') continue;      // a kicked or loose ball goes by a runner
@@ -1047,18 +1088,24 @@
       }
     }
     // The cards: while both hands are out, the kicker and the pitcher each play one (a kid's `pick` is the card it slaps
-    // down). Nothing is pitched until both are down. With a time limit, an unpicked hand plays its middle card.
+    // down), then (Lab 06.6) one more from its second three: the kicker a height, the pitcher a speed. The two roles pick at
+    // the same time, one card a step each. Nothing is pitched until all four are down. With a time limit, an unpicked hand
+    // plays its middle card (a second pick: MEDIUM).
     if (G.cards.stage) {
       if (G.phase !== 'pitch') G.cards.stage = '';
       else {
         const late = P.cardLimit > 0 && G.t - G.cards.shown >= P.cardLimit;
         for (const role of ['kick', 'pitch']) {
           const h = G.cards[role], k = role === 'kick' ? G.kids[G.kicker] : pitcherOf(1 - G.bat);
-          if (h.pick >= 0 || !k) continue;
-          const p = late ? Math.min(1, h.hand.length - 1) : k.in.pick;
-          if (p >= 0 && p < h.hand.length) { h.pick = p; h.card = h.hand[p]; emit('card', { seat: k.id, role, pick: p, card: h.card }); }
+          if (doneOf(h) || !k) continue;
+          const second = h.pick >= 0, list = second ? h.hand2 : h.hand;
+          const p = late ? Math.min(1, list.length - 1) : k.in.pick;
+          if (p >= 0 && p < list.length) {
+            if (second) { h.pick2 = p; h.card2 = list[p]; } else { h.pick = p; h.card = list[p]; }
+            emit('card', { seat: k.id, role, pick: p, card: list[p], second });
+          }
         }
-        if (G.cards.kick.pick >= 0 && G.cards.pitch.pick >= 0) { G.cards.stage = ''; for (const k of G.kids) k.was.main = true; }      // Lab 06.1: the button still down from slapping a card is not a press: the pitch (and the kick) want a fresh one
+        if (doneOf(G.cards.kick) && doneOf(G.cards.pitch)) { G.cards.stage = ''; for (const k of G.kids) k.was.main = true; }      // Lab 06.1: the button still down from slapping a card is not a press: the pitch (and the kick) want a fresh one
       }
     }
     const order = G.n % 2 ? G.kids : G.kids.slice().reverse();      // the turn order flips each step, so neither side wins every race to the ball
@@ -1107,10 +1154,10 @@
     const f = copyBall(b, slot === 'pathK'), pts = [];
     let h = 0;
     if (b.state === 'held') { const k = G.kids[b.holder]; pts.push({ t: 0, x: k.x, y: 1, z: k.z, vy: 0 }); }
-    else for (let s = 1; s <= 240; s++) {
+    else for (let s = 1; s <= 330; s++) {      // Lab 06.6 part 2: 5.5 s, a deep HIGH fly's whole flight
       if (freeStep(f, 1 / 60) > 0) h++;
       if (f.stopped) { pts.push({ t: s / 60, x: f.x, y: f.y, z: f.z, vy: 0, h, stop: true }); break; }
-      if (!insideYard(f.x, f.z, 0)) { f.x = clamp(f.x, -40, 40); pts.push({ t: s / 60, x: f.x, y: f.y, z: f.z, vy: f.vy, h, stop: true }); break; }
+      if (!insideYard(f.x, f.z, 0)) { f.x = clamp(f.x, -yard().F, yard().F); pts.push({ t: s / 60, x: f.x, y: f.y, z: f.z, vy: f.vy, h, stop: true }); break; }
       pts.push({ t: s / 60, x: f.x, y: f.y, z: f.z, vy: f.vy, h });
     }
     G[slot] = { sig, n: G.n, pts };
@@ -1201,7 +1248,7 @@
   // A low level mostly picks by whim.
   function chooseKick(hand, skill) {
     const on = runners(), third = on.some((r) => r.run.last === 3), few = G.outs < 2, field = teamOf(1 - G.bat).filter((f) => spotOf(f) !== 0);
-    const depth = field.reduce((a, f) => a + Math.hypot(f.x, f.z), 0) / Math.max(1, field.length);
+    const depth = field.reduce((a, f) => a + Math.hypot(f.x, f.z), 0) / Math.max(1, field.length) * 8.485 / yard().d;      // (as deep as in the 12 m yard; Lab 06.6 part 2)
     const base = { boot: .9 + (on.length ? 0 : .2), liner: .85, moon: .55 + (on.length && few ? .35 : 0), cannon: .6 + (on.length ? .2 : 0), hook: .75, slice: .75, wobbler: .65,
       chip: .5 + (depth > 17 ? .5 : 0), skitter: .6 + (third && few ? .5 : 0), worm: .7 + (depth < 14 ? .3 : 0), dead: .65 + (depth > 17 ? .25 : 0), hopper: .65 };
     let best = 0, top = -9;
@@ -1215,6 +1262,25 @@
     hand.forEach((id, n) => { const s = (base[id] || .6) * (.4 + .6 * skill) + rng() * .6; if (s > top) { top = s; best = n; } });
     return best;
   }
+  // Lab 06.6: a computer pitcher's speed card, by its pitch card (a HEATER wants pace; a STALL or a LATE HOP a soft touch), the
+  // count (two strikes: it goes after the kicker; two balls or more: it eases off to find the lane) and its whim (more at a
+  // low level). 0 SLOW, 1 MEDIUM, 2 FAST.
+  function chooseSpeed(card, skill) {
+    const C = CARD[card] || {}, base = [.45, .8, .5 + .25 * skill];
+    if (C.speed > 1.2) base[2] += .25;
+    if (C.stall || C.lob) base[0] += .3;
+    if (G.strikes >= 2) base[2] += .2;
+    if (G.balls >= 2) base[1] += .25;
+    let best = 1, top = -9;
+    base.forEach((v, n) => { const s = v + rng() * (.3 + (1 - skill) * .6); if (s > top) { top = s; best = n; } });
+    return best;
+  }
+  // Lab 06.6: where a computer kicker expects a clean full kick of each card to come down (a fly) or to be fielded (along the
+  // ground), at each height, for finding room. Measured with traceKick (design/kickball/lab06-notes.md, Lab 06.6).
+  // Lab 06.6 part 2: re-measured for the bigger yard and the harder full swing at MEDIUM and HIGH (about 0.92 of a full kick's carry).
+  const HEIGHT_FAR = [{ any: 16 },
+    { any: 18, boot: 26, liner: 22, moon: 27, cannon: 21, hook: 18, slice: 18, wobbler: 17, chip: 16, skitter: 11, worm: 14, dead: 17, hopper: 13 },
+    { any: 22, boot: 31, liner: 29, moon: 26, cannon: 28, hook: 21, slice: 21, wobbler: 23, chip: 18, skitter: 18, worm: 23, dead: 18, hopper: 22 }];
   // The kicker: picks a card and a gap, reads the pitch, runs up into it and lets go as it arrives.
   function kicker(k, skill) {
     const i = k.in, ai = k.ai, b = G.ball, Y = yard();
@@ -1224,7 +1290,16 @@
       const kinds = ['bunt', 'grounder', 'liner', 'fly'], roll = rng();
       let kind = kinds[roll < .05 ? 0 : roll < .45 ? 1 : roll < .88 - .05 * (1 - skill) ? 2 : 3];      // (Lab 06: a clean fly hangs, and is mostly caught, so it goes for fewer)
       if (prof) kind = roll < .04 ? 'bunt' : prof.kind;
-      const far = prof && kind !== 'bunt' ? prof.far : kind === 'bunt' ? 5 : kind === 'grounder' ? 10 : kind === 'liner' ? 16 : 25 + rng() * 4;
+      // Lab 06.6: its height card, to suit the kick it means (a fly HIGH, a liner MEDIUM, a grounder or a bunt GROUND). Now and
+      // then, by whim (more often at a low level), another height; then the kick it means follows the height it played.
+      let hN = -1;
+      if (prof && G.cards.kick.hand2.length) {
+        hN = kind === 'fly' ? 2 : kind === 'liner' ? 1 : 0;
+        if (kind !== 'bunt' && rng() < .06 + (1 - skill) * .25) hN = (hN + 1 + Math.floor(rng() * 2)) % 3;
+        if (kind !== 'bunt') kind = ['grounder', 'liner', 'fly'][hN];
+      }
+      const far = hN >= 0 && kind !== 'bunt' ? (prof.kind === kind && hN === 0 ? prof.far * yard().d / 8.485 : HEIGHT_FAR[hN][card] || HEIGHT_FAR[hN].any)
+        : prof && kind !== 'bunt' ? prof.far : kind === 'bunt' ? 5 : kind === 'grounder' ? 10 : kind === 'liner' ? 16 : 25 + rng() * 4;
       const field = teamOf(1 - G.bat);
       let best = null;
       // The room a kick has: how near any fielder comes to its way (along the ground for a grounder or a liner; where it
@@ -1241,9 +1316,12 @@
       }
       const elev = { bunt: -.05, grounder: -.08 + rng() * .05, liner: .03 + rng() * .08, fly: .26 + rng() * .12 }[kind];      // a clean kick leaves at the height it looks for (Lab 06: no loft lost to the sweet spot to make up; a ball off a roller carries backspin and floats, so a grounder is driven down into the ground)
       ai.cards = { n: pickN, wait: .25 + (1 - skill) * .35 + rng() * .15 };      // picked after a moment's thought
+      if (hN >= 0) { ai.cards.h = hN; ai.cards.wait2 = .18 + (1 - skill) * .25 + rng() * .1; }      // and its height a moment after
       ai.plan = { kind, yaw: best.yaw + bell() * (.03 + (1 - skill) * .12), elev: elev + bell() * (.03 + (1 - skill) * .08), charge: kind === 'bunt' ? 0 : kind === 'grounder' ? .5 + rng() * .5 : kind === 'liner' ? .65 + rng() * .35 : .7 + rng() * .3,
         late: bell() * (.03 + (1 - skill) * .3), side: bell() * (.04 + (1 - skill) * .5), swing: null, look: null };      // its release, early or late; and how well it lines the ball up with its kicking foot
       if (prof && kind !== 'bunt') { ai.plan.charge = lerp(prof.c[0], prof.c[1], rng()); ai.plan.look = lerp(prof.look[0], prof.look[1], rng()) + bell() * (.03 + (1 - skill) * .08); }
+      if (hN === 0 && ai.plan.look !== null) ai.plan.look = -.04 - Math.abs(ai.plan.look);      // Lab 06.6: it does not look up for a ball it keeps down
+      else if (hN === 2 && ai.plan.look !== null) ai.plan.look = Math.abs(ai.plan.look);
       ai.plan.runIn = { bunt: 0, grounder: 3.5, liner: 5.5, fly: 7.5 }[kind] * (.6 + .4 * skill) * (.8 + .4 * rng());      // how fast it means to be running when it meets the ball
       // It waits on the line its run will take: behind the plate along its kick, the ball's way just to its right.
       const ux0 = Math.sin(ai.plan.yaw), uz0 = -Math.cos(ai.plan.yaw), off0 = T.sweetSide + ai.plan.side, back = 1.2 + ai.plan.runIn * .3;
@@ -1252,7 +1330,9 @@
     const plan = ai.plan;
     i.yaw = plan.yaw; i.at = [k.x + Math.sin(plan.yaw) * 40, 0, k.z - Math.cos(plan.yaw) * 40];
     if (G.cards.stage && G.phase === 'pitch') {      // its pick, slapped down as a person does
-      if (G.cards.kick.pick < 0 && G.t - G.cards.shown >= ai.cards.wait) i.pick = ai.cards.n;
+      const h = G.cards.kick, since = G.t - G.cards.shown;
+      if (h.pick < 0 && since >= ai.cards.wait) i.pick = ai.cards.n;
+      else if (h.pick >= 0 && h.pick2 < 0 && since >= ai.cards.wait + (ai.cards.wait2 || .2)) i.pick = ai.cards.h >= 0 ? ai.cards.h : 1;      // Lab 06.6: then its height
       return;
     }
     if (G.phase === 'pitch' || b.state !== 'pitched') { goTo(k, plan.stand[0], plan.stand[1], .5); i.pitch = 0; return; }
@@ -1356,20 +1436,40 @@
     const plan = teamPlan(k.team), pts = ahead(knows);
     if (plan.receiver === k.id) { hands(k, skill, pts); return; }
     if (plan.chaser === k.id) {
-      // A kid misreads where a ball in the air is coming down, and puts it right as it falls.
-      // Mostly in depth (short or long), as people misjudge a ball coming at them; put right in the last moments.
+      // A kid misreads where a ball in the air is coming down, and puts it right as it falls, but only partly (Lab 06.6 part 2;
+      // until then it put it right exactly in the last tenth of a second, and caught nearly everything). Mostly in depth (short or
+      // long), as people misjudge a ball coming at them. How far off it is grows with how long the ball hangs and how far the kid
+      // must run for it (a deep HIGH fly over its head is misjudged most, a lazy pop straight at it least), and with a lower level;
+      // a MOON BALL, a WOBBLER, a HOOK or a SLICE is a harder read still unless the kid has read the card. By the catch it has put
+      // right all but `keep` of it. All by the match's own dice.
       if (!ai.read || ai.read.key !== G.ball.serial) {
-        const b = G.ball, l = Math.hypot(b.vx, b.vz) || 1, depth = bell() * (1.5 + (1 - skill) * 8), side = bell() * (.4 + (1 - skill) * 2);
-        ai.read = { key: b.serial, x: b.vx / l * depth - b.vz / l * side, z: b.vz / l * depth + b.vx / l * side };
+        const b = G.ball, l = Math.hypot(b.vx, b.vz) || 1;
+        let depth, side, keep = 0;
+        if (flyBall(b)) {
+          const land = pts.find((p) => p.vy < 0 && p.y < 1.6) || pts[pts.length - 1], hang = land.t, run = Math.hypot(land.x - k.x, land.z - k.z);
+          const trick = cid === 'moon' || cid === 'wobbler' || cid === 'hook' || cid === 'slice' ? (knows ? 1.15 : 1.6) : 1;
+          const size = (T.readBase + T.readHang * hang + T.readRun * run) * (T.readLevel - skill) * trick;
+          depth = bell() * size * 1.4; side = bell() * size * .6; keep = clamp(T.readKeep + T.readKeepLevel * (1 - skill), 0, 1);
+        } else { depth = bell() * (1.5 + (1 - skill) * 8); side = bell() * (.4 + (1 - skill) * 2); }      // a ball along the ground: as Lab 06 had it (put right in full at the end)
+        ai.read = { key: b.serial, x: b.vx / l * depth - b.vz / l * side, z: b.vz / l * depth + b.vx / l * side, keep, dive: rng() < .25 + .65 * skill };      // dive: whether, short of a fly, it will throw itself at it
       }
-      // The answer to the card, for a kid who has read it: get under a MOON BALL (it misjudges it far less), play a HOPPER
-      // late (where it has done its second bounce), dive at a SKITTER as it comes by.
+      // The answer to the card, for a kid who has read it: get under a MOON BALL, play a HOPPER late (where it has done its
+      // second bounce), dive at a SKITTER as it comes by.
       let way = pts;
       if (knows && cid === 'hopper') { const late = pts.filter((p) => p.h >= 2); if (late.length) way = late; }
-      const m = meet(k, way, 0), up = G.ball.state === 'kicked' || G.ball.state === 'thrown' ? clamp((m.t - .1) / .45, 0, 1) : 0, sc = cid === 'moon' || cid === 'wobbler' ? (knows ? .3 : 2) : 1;      // a MOON BALL (it hangs) and a WOBBLER (it knuckles) are hard to judge, unless read for what they are
-      const tx = m.p.x + ai.read.x * up * sc, tz = m.p.z + ai.read.z * up * sc;
+      const m = meet(k, way, 0), live = G.ball.state === 'kicked' || G.ball.state === 'thrown';
+      const fade = !live ? 0 : flyBall(G.ball) ? ai.read.keep + (1 - ai.read.keep) * clamp((m.t - .15) / .8, 0, 1) : clamp((m.t - .1) / .45, 0, 1) * (cid === 'moon' || cid === 'wobbler' ? (knows ? .3 : 2) : 1);
+      const tx = m.p.x + ai.read.x * fade, tz = m.p.z + ai.read.z * fade;
       goTo(k, tx, tz); i.sprint = Math.hypot(tx - k.x, tz - k.z) > 1;
       if (knows && cid === 'skitter' && b.state === 'loose' && b.y < .7) { const d = Math.hypot(b.x - k.x, b.z - k.z); if (d < 2.6 && d > .8 && Math.hypot(k.vx, k.vz) > 2) i.low = true; }
+      // Short of a fly it can still get to: off the sprint, and a dive at it (its hands out, the biggest reach; it is down after).
+      if (flyBall(b) && ai.read.dive && k.diveCd <= 0 && k.catchT <= 0) {
+        const p = pts.find((q) => q.t > .12 && q.t < .34 && q.y < T.catchDiveHi && q.vy < 0);
+        if (p) {
+          const d = Math.hypot(p.x - k.x, p.z - k.z), pace = Math.hypot(k.vx, k.vz);
+          if (d > T.catchReachR + ballR() + .1 && d < 3.2) { i.sprint = false; goTo(k, p.x, p.z); if (pace > 1.2 && pace < slideAt() && (p.x - k.x) * k.vx + (p.z - k.z) * k.vz > .7 * d * pace) i.low = true; }
+        }
+      }
       hands(k, skill, pts);
       return;
     }
@@ -1421,7 +1521,7 @@
       if (baseIndexAt(r) < 0) {
         const d = Math.hypot(r.x - k.x, r.z - k.z), safe = Math.min(...[r.run.last, r.run.last + 1].map((n) => Math.hypot(r.x - baseAt(n)[0], r.z - baseAt(n)[1]))) / P.sprint;
         if (d < 2.4) opts.push({ kind: 'tag', runner: r, margin: safe - d / P.sprint + .2 });
-        if (d < 20) { const tt = throwTime(d); opts.push({ kind: 'peg', runner: r, id: r.id, charge: Math.max(tt.charge, .4), margin: safe - tt.t - .2 }); }
+        if (d < 28) { const tt = throwTime(d); opts.push({ kind: 'peg', runner: r, id: r.id, charge: Math.max(tt.charge, .4), margin: safe - tt.t - .2 }); }
         const nb = (r.run.last + 1) % 4, c = coverAt(nb);
         if (c) { const tt = throwTime(Math.hypot(c.x - k.x, c.z - k.z)), tR = Math.hypot(r.x - baseAt(nb)[0], r.z - baseAt(nb)[1]) / P.sprint; opts.push({ kind: 'throw', id: c.id, charge: tt.charge, margin: tR - tt.t - .35 }); }
       }
@@ -1442,11 +1542,17 @@
       if (P.cards) {      // with cards: it picks its own after a moment, holds the ball until both are down, then rolls it 0.65 to 0.8 s later
         ai.pp.wait = Math.max(.05, .65 + rng() * .15 - ai.pp.charge * P.wind);
         ai.pp.pickN = choosePitch(G.cards.pitch.hand, skill); ai.pp.pickWait = .3 + (1 - skill) * .4 + rng() * .25;
+        ai.pp.speedN = chooseSpeed(G.cards.pitch.hand[ai.pp.pickN], skill); ai.pp.speedWait = .15 + (1 - skill) * .25 + rng() * .1;      // Lab 06.6: and then its speed
       }
     }
     const p = ai.pp;
     face(k, 0, 0);
-    if (G.cards.stage) { if (G.cards.pitch.pick < 0 && G.t - G.cards.shown >= p.pickWait) i.pick = p.pickN; return; }      // the cards are out: hold the ball
+    if (G.cards.stage) {      // the cards are out: hold the ball
+      const h = G.cards.pitch, since = G.t - G.cards.shown;
+      if (h.pick < 0 && since >= p.pickWait) i.pick = p.pickN;
+      else if (h.pick >= 0 && h.pick2 < 0 && since >= p.pickWait + (p.speedWait || .2)) i.pick = p.speedN >= 0 ? p.speedN : 1;
+      return;
+    }
     if (P.cards && G.cards.pitch.card && !p.card) {      // how it rolls the card it played: a flat one flat, a fast one hard, a curve aimed to the other side so it bends in
       const C = CARD[p.card = G.cards.pitch.card];
       if (C.speed > 1.2) p.charge = .75 + .25 * rng(); else if (C.stall || C.bend) p.charge = .5 + .5 * rng();
@@ -1475,8 +1581,11 @@
     if (k.state !== 'in' || !(G.phase === 'pitch' || G.phase === 'pitched' || G.phase === 'play')) { ai.kick = null; return; }
     const role = G.cards.stage && G.phase === 'pitch' ? (k.id === G.kicker && !k.run ? 'kick' : b.state === 'held' && b.holder === k.id ? 'pitch' : '') : '';
     if (role) {      // its card: seen late, then a quarter second to choose (ai.cardPick picks for it, for checks; otherwise it goes round the hand)
-      const h = G.cards[role];
-      if (h.pick < 0 && G.t - G.cards.shown >= lag * DT + .25) i.pick = ai.cardPick ? ai.cardPick(h.hand, role) : G.atBat % h.hand.length;
+      const h = G.cards[role], second = h.pick >= 0, list = openHand(h);      // Lab 06.6: then its second card a quarter second on (MEDIUM unless ai.cardPick says)
+      if (!doneOf(h) && G.t - G.cards.shown >= lag * DT + .25 + (second ? .25 : 0)) {
+        const n = ai.cardPick ? ai.cardPick(list, role, second) : second ? 1 : G.atBat % list.length;
+        i.pick = n >= 0 && n < list.length ? n : second ? 1 : 0;
+      }
       return;
     }
     if (k.team === G.bat && k.id === G.kicker && !k.run) {
@@ -1527,22 +1636,24 @@
   //   it left on, m, + to the kicker's right), bend (where it ends up against the look's line, m, + right), distance (m
   //   from the kick to where it ends), restX, restZ, end ('rest', 'over' the fence in the air, or 'out'), q (how clean),
   //   pitchIn (the ball as the foot met it), path (if asked: [t, x, y, z] samples).
+  //   Lab 06.6: height ('ground', 'medium' or 'high': the kicker's second card; none is Lab 06.5) and pitchSpeed ('slow',
+  //   'medium' or 'fast': the pitcher's; none is Lab 06.5). Also returns height.
   function traceKick(id, o) {
-    o = Object.assign({ pitch: 'roller', pitchCharge: .7, pitchLook: 0, charge: 1, look: .05, yaw: 0, run: 0, tap: false, err: null, samples: 0 }, o || {});
+    o = Object.assign({ pitch: 'roller', pitchCharge: .7, pitchLook: 0, charge: 1, look: .05, yaw: 0, run: 0, tap: false, err: null, samples: 0, height: '', pitchSpeed: '' }, o || {});
     const Y = yard(), r = ballR(), b = plainBall({ x: 0, y: r, z: -.3, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0 });
     if (o.pitch && o.pitch !== 'none') {
       const pk = { x: Y.mound[0], z: Y.mound[1], yaw: Math.PI, pitch: o.pitchLook, in: { at: [0, r, 0] } };
-      pitchOut(pk, b, o.pitch === 'plain' ? '' : o.pitch, o.pitchCharge);
+      pitchOut(pk, b, o.pitch === 'plain' ? '' : o.pitch, o.pitchCharge, 0, o.pitchSpeed);
       for (let s = 0; s < 1200; s++) { freeStep(b, DT); if (b.z >= -.3 || (Math.hypot(b.vx, b.vz) < 1 && b.y <= r + .01) || b.stopped) break; }
     }
     const fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = Math.cos(o.yaw), rz = Math.sin(o.yaw), e = Object.assign({ f: 0, s: 0 }, o.err);
     const sp = P.sweet + e.f, ss = T.sweetSide + e.s;
     const k = { x: b.x - fx * sp - rx * ss, y: 0, z: b.z - fz * sp - rz * ss, vx: fx * o.run, vz: fz * o.run, yaw: o.yaw, pitch: o.look, in: { at: [b.x + fx * 40, 0, b.z + fz * 40] } };
     const pitchIn = { speed: +Math.hypot(b.vx, b.vz).toFixed(2), vy: +b.vy.toFixed(2), height: +(b.y - r).toFixed(3), spin: [+b.wx.toFixed(1), +b.wy.toFixed(1), +b.wz.toFixed(1)] };
-    const out = kickOut(k, b, { f: e.f, s: e.s, h: Math.max(0, b.y - r) }, CARD[id] && CARD[id].role === 'kick' ? id : 'plain', o.tap, o.tap ? 0 : o.charge);
+    const out = kickOut(k, b, { f: e.f, s: e.s, h: Math.max(0, b.y - r) }, CARD[id] && CARD[id].role === 'kick' ? id : 'plain', o.tap, o.tap ? 0 : o.charge, o.height);
     const x0 = b.x, z0 = b.z, hv = Math.hypot(b.vx, b.vz) || 1e-6, dx = b.vx / hv, dz = b.vz / hv;
     const spin = { back: +(b.wx * -dz + b.wz * dx).toFixed(1), side: +b.wy.toFixed(1), gyro: +(b.wx * dx + b.wz * dz).toFixed(1) };
-    const res = { id, pitch: o.pitch, speed: +out.speed.toFixed(2), elev: +(out.elev * 180 / Math.PI).toFixed(1), spin, q: +out.q.toFixed(3), pitchIn };
+    const res = { id, pitch: o.pitch, height: o.height || '', speed: +out.speed.toFixed(2), elev: +(out.elev * 180 / Math.PI).toFixed(1), spin, q: +out.q.toFixed(3), pitchIn };
     let maxH = b.y, hang = -1, carry = -1, bounces = 0, curve = 0, t = 0, end = 'rest', next = 0;
     const path = [];
     for (let s = 0; s < 120 * 30; s++) {
@@ -1563,18 +1674,19 @@
   // tracePitch(card, options): a pitch alone, from the middle of the circle at the plate (options: charge .7, look 0,
   // aimX 0: where across the plate it is aimed). Returns how it leaves and how it arrives at the plate: speed, time,
   // across (m off the plate's middle, + first-base side), height of its underside, bounces on the way, its spin.
+  // Lab 06.6: speed ('slow', 'medium' or 'fast': the pitcher's second card; none is Lab 06.5).
   function tracePitch(id, o) {
-    o = Object.assign({ charge: .7, look: 0, aimX: 0 }, o || {});
+    o = Object.assign({ charge: .7, look: 0, aimX: 0, speed: '' }, o || {});
     const Y = yard(), r = ballR(), b = plainBall({ x: 0, y: r, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0 });
     const pk = { x: Y.mound[0], z: Y.mound[1], yaw: Math.PI, pitch: o.look, in: { at: [o.aimX, r, 0] } };
-    const out = pitchOut(pk, b, CARD[id] ? id : '', o.charge), x0 = b.x;
+    const out = pitchOut(pk, b, CARD[id] ? id : '', o.charge, 0, o.speed), x0 = b.x;
     let t = 0, bounces = 0, minSpeed = 99, across = 0;
     for (let s = 0; s < 120 * 8; s++) {
       if (freeStep(b, DT) > 0) bounces++; t += DT;
       minSpeed = Math.min(minSpeed, Math.hypot(b.vx, b.vz)); across = Math.max(across, Math.abs(b.x - x0));
       if (b.z >= 0 || b.stopped) break;
     }
-    return { id, leaves: +out.speed.toFixed(2), hop: +out.hop.toFixed(2), atPlate: +Math.hypot(b.vx, b.vz).toFixed(2), time: +t.toFixed(2), reached: b.z >= 0, across: +b.x.toFixed(2), height: +(b.y - r).toFixed(2), vy: +b.vy.toFixed(2),
+    return { id, speed: o.speed || '', leaves: +out.speed.toFixed(2), hop: +out.hop.toFixed(2), atPlate: +Math.hypot(b.vx, b.vz).toFixed(2), time: +t.toFixed(2), reached: b.z >= 0, across: +b.x.toFixed(2), height: +(b.y - r).toFixed(2), vy: +b.vy.toFixed(2),
       bounces, spin: [+b.wx.toFixed(1), +b.wy.toFixed(1), +b.wz.toFixed(1)], swayMax: +across.toFixed(2) };
   }
   // ==== RULES END ==============================================================================================
@@ -1585,8 +1697,8 @@
     ['The match'],
     ['level', 'Computer kids', 1, 10, 1, (v) => 'level ' + v],
     ['innings', 'Innings', 1, 9, 1, (v) => String(v)],
-    ['path', 'Base path', 9, 16, .5, (v) => v + ' m'],
-    ['fence', 'Fence from home', 20, 45, 1, () => Math.round(yard().F) + ' m'],
+    ['path', 'Base path', 9, 26, .5, (v) => v + ' m'],
+    ['fence', 'Fence from home', 20, 65, 1, () => Math.round(yard().F) + ' m'],
     ['The ball'],
     ['ball', 'Ball size', 30, 48, 1, (v) => v + ' cm'],
     ['bounce', 'Bounce off the ground', .5, .95, .01, (v) => Math.round(v * 100) + '%'],
@@ -1635,8 +1747,8 @@
   const stage = $('stage'), canvas = $('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xfdeed6); scene.fog = new THREE.Fog(0xfdeed6, 60, 150);
-  const camera = new THREE.PerspectiveCamera(70, 1, .1, 320);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xfdeed6); scene.fog = new THREE.Fog(0xfdeed6, 85, 210);      // Lab 06.6 part 2: clear across the whole 50 m yard (the far corners are about 90 m apart)
+  const camera = new THREE.PerspectiveCamera(70, 1, .1, 420);
   scene.add(new THREE.AmbientLight(0xffffff, .72));
   const sun = new THREE.DirectionalLight(0xfff1d6, .55); sun.position.set(-6, 12, 4); scene.add(sun);
   const COLOR = { home: 0xe8432e, away: 0x4f7cf0, skin: 0xf2c9a0, ball: 0xd8402c, live: 0xf2c230, chalk: 0xf7efd2, court: 0x3d3d47, yard: 0x6f6a70, ink: 0x17171a, shoe: 0x2b2b33, board: 0x8a5a44, post: 0x54545c };
@@ -1772,7 +1884,7 @@
   // its fan and slaps one down with the click. The faces point at the kid holding them, so everyone else sees the backs.
   // The played kick card stands propped by the plate, the pitch card by the mound, backs out; the kick card turns over at
   // the kick, the pitch card when the ball reaches the plate.
-  const FAM_INK = { power: '#ff6a3d', bend: '#f2c230', ground: '#8fc7a4', pace: '#ff6a3d', bounce: '#8fc7a4' };
+  const FAM_INK = { power: '#ff6a3d', bend: '#f2c230', ground: '#8fc7a4', pace: '#ff6a3d', bounce: '#8fc7a4', height: '#b8a3ec', speed: '#b8a3ec' };      // Lab 06.6: the second cards share one band of their own
   // Each card's one drawn mark: its flight, drawn in a 48 x 36 box, left to right (and the ball, where the ball is the point).
   const MARKS = {
     boot: ['M4 33 Q 22 -10 44 24'], liner: ['M4 20 L42 18 M42 18 L35 12 M42 18 L35 24'], moon: ['M8 35 C 10 -14, 38 -14, 40 35'],
@@ -1785,6 +1897,10 @@
     latehop: ['M4 33 L27 33 Q 36 0 45 33'], stall: ['M4 30 L26 30 M30 30 L32 30 M45 19 L45 35', [38, 27, 4.5]],
     jitter: ['M4 27 L10 22 L16 30 L22 22 L28 30 L34 22 L40 29 L46 25'], incurve: ['M24 6 C 24 18, 10 24, 5 32'], outcurve: ['M24 6 C 24 18, 38 24, 43 32'],
     spinner: ['M4 32 L22 32 M31 10 A 11 11 0 1 1 22 15 M31 10 L32 17 M31 10 L25 9', [33, 21, 4.5]],
+    // Lab 06.6: a height is the ball's arc over the ground line, low, middle or high; a speed is one, two or three chevrons
+    'h-ground': ['M2 35 L46 35 M4 30 Q 9 25 14 30 Q 20 26 26 30 Q 31 27 36 30', [42, 30, 3.4]], 'h-medium': ['M2 35 L46 35 M4 30 Q 22 12 38 22', [42, 24, 3.4]],
+    'h-high': ['M2 35 L46 35 M5 31 C 9 -8, 31 -8, 36 26', [37, 30, 3.4]],
+    's-slow': ['M18 6 L30 18 L18 30'], 's-medium': ['M11 6 L23 18 L11 30 M24 6 L36 18 L24 30'], 's-fast': ['M4 6 L16 18 L4 30 M17 6 L29 18 L17 30 M30 6 L42 18 L30 30'],
   };
   // Lab 06.3: curve marks and captions are drawn from the viewer's side. The 48x36 box is that viewer's screen
   // (left is their left, right is their right). The pitcher looks out toward the plate (up the card); the kicker
@@ -1807,7 +1923,7 @@
     const C = CARD[id], side = (view === 'pitch' || view === 'kick') ? view : 'kick';
     const curve = (id === 'incurve' || id === 'outcurve') ? CURVE_MARKS[side][id] : null;
     const m = curve || MARKS[id] || ['M4 18 L44 18'], g = cv.getContext('2d'), ink = '#17171a';
-    const caption = curve ? CURVE_CAPTION[side][id] : '';
+    const caption = curve ? CURVE_CAPTION[side][id] : C.line || '';      // Lab 06.6: a second card says its job in one line
     g.clearRect(0, 0, 256, 360);
     g.fillStyle = ink; rr(g, 0, 0, 256, 360, 22); g.fill();
     g.fillStyle = '#f7efd2'; rr(g, 10, 10, 236, 340, 16); g.fill();
@@ -1828,7 +1944,7 @@
       while (px > 22 && g.measureText(C.word).width > 200) font(px -= 2);
       g.fillText(C.word, 128, nameY);
     }
-    if (caption) { font(22, '700'); g.fillText(caption, 128, 322); }
+    if (caption) { let cp = 22; font(cp, '700'); while (cp > 14 && g.measureText(caption).width > 200) font(cp -= 1, '700'); g.fillText(caption, 128, 322); }      // shrunk to fit the face, never clipped
   }
   function backCanvas(color) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 360; const g = c.getContext('2d');
@@ -1862,12 +1978,12 @@
     return { mesh, face, back, glow, lift: 0, pop: 0 };
   }
   const setCard = (c, id, team, view) => { const side = view || viewerSide(); c.face.map = FACE_TEX[side][id]; c.back.map = BACK_TEX[team]; c.face.needsUpdate = c.back.needsUpdate = true; c.side = side; c.cardId = id; };
-  function makeHand(role) { return { role, key: '', t: 0, delay: role === 'kick' ? .05 : .15, aim: 0, hover: 1, ids: [], cards: [makeCard(), makeCard(), makeCard()], played: makeCard(), landed: false, flip: 0, pulse: 0, root: new THREE.Object3D() }; }
+  function makeHand(role) { return { role, key: '', t: 0, delay: role === 'kick' ? .05 : .15, aim: 0, hover: 1, ids: [], cards: [makeCard(), makeCard(), makeCard()], played: makeCard(), landed: false, played2: makeCard(), landed2: false, flip: 0, pulse: 0, pulse2: 0, root: new THREE.Object3D() }; }      // Lab 06.6: played2, the second card (height or speed), stands beside the first
   const fans = { kick: makeHand('kick'), pitch: makeHand('pitch') }, flying = [];
   const sparesFly = [makeCard(), makeCard(), makeCard(), makeCard(), makeCard(), makeCard()];
   const Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3();
   const roleKid = (role) => G.kicker < 0 ? null : role === 'kick' ? G.kids[G.kicker] : pitcherOf(1 - G.bat);
-  const beatOf = (role) => { if (!P.cards || G.phase !== 'pitch' || !G.cards.stage || G.cards[role].pick >= 0) return false; const k = roleKid(role); return !!k && k.state === 'in'; };
+  const beatOf = (role) => { if (!P.cards || G.phase !== 'pitch' || !G.cards.stage || doneOf(G.cards[role])) return false; const k = roleKid(role); return !!k && k.state === 'in'; };
   const myRole = () => G.auto ? '' : beatOf('kick') && G.kicker === 0 ? 'kick' : beatOf('pitch') && roleKid('pitch') === G.kids[0] ? 'pitch' : '';
   const myBeat = () => !!myRole();
   const holdsFan = (k) => (beatOf('kick') && k.id === G.kicker && !k.run) || (beatOf('pitch') && roleKid('pitch') === k);
@@ -1885,9 +2001,10 @@
   // Where a played card stands: the kick card by the plate on the third-base side (off the kicker's way to first), its back to the field; the pitch card
   // in front of the mound on the first-base side, its back to the plate (clear of the kicker, who stands left of the plate); each leaning back so it reads from far off. Turning over,
   // it stands up, spins round and leans back face out.
-  function playedPose(role, flip, out) {
-    const h = CH * BIG[role], over = flip * Math.PI, tilt = .6 * Math.cos(over);
-    if (role === 'kick') out.pos.set(-2.4, 0, .7); else out.pos.set(2.4, 0, -yard().d + 2);
+  // Lab 06.6: slot 2 (the height or speed card) stands beside the first, further out from the middle, clear of the kicker.
+  function playedPose(role, flip, out, slot) {
+    const h = CH * BIG[role], over = flip * Math.PI, tilt = .6 * Math.cos(over), apart = slot === 2 ? CW * BIG[role] * 1.15 : 0;
+    if (role === 'kick') out.pos.set(-2.4 - apart, 0, .7); else out.pos.set(2.4 + apart, 0, -yard().d + 2);
     out.pos.y = h / 2 * Math.cos(tilt) + Math.sin(over) * .45;
     E.set(tilt, (role === 'kick' ? 0 : Math.PI) + over, 0, 'YXZ'); out.quat.setFromEuler(E);
     return out;
@@ -1901,9 +2018,10 @@
   function paintHand(h, dt) {
     const beat = beatOf(h.role), k = roleKid(h.role), mine = !!k && k.id === 0 && !G.auto;
     if (beat) {
-      const key = G.matchNo + ':' + G.atBat + ':' + G.cards.shown.toFixed(3);
-      if (key !== h.key) {      // a fresh deal
-        h.key = key; h.t = 0; h.aim = 0; h.ids = G.cards[h.role].hand.slice(); h.hover = Math.min(1, h.ids.length - 1); h.flip = 0; h.landed = false;
+      const second = G.cards[h.role].pick >= 0, key = G.matchNo + ':' + G.atBat + ':' + G.cards.shown.toFixed(3) + (second ? ':2' : '');
+      if (key !== h.key) {      // a fresh deal (Lab 06.6: or, once the first card is down, the second three, a beat after the slap; the hover starts on MEDIUM)
+        h.key = key; h.t = second ? -.18 : 0; h.aim = 0; h.ids = openHand(G.cards[h.role]).slice(); h.hover = Math.min(1, h.ids.length - 1);
+        if (!second) { h.flip = 0; h.landed = false; h.landed2 = false; }
         h.cards.forEach((c, n) => { if (n < h.ids.length) setCard(c, h.ids[n], k.team); c.lift = n === h.hover ? 1 : 0; c.pop = 0; });
       }
       h.t += dt;
@@ -1921,14 +2039,18 @@
       const s = (.55 + .45 * (1 - Math.pow(1 - c.pop, 3))) * h.root.scale.x;
       c.mesh.position.copy(tmpPose.pos).addScaledVector(V.set(0, -.25 * (1 - c.pop), 0), 1); c.mesh.quaternion.copy(tmpPose.quat); c.mesh.scale.setScalar(s);
     });
-    // The played card, standing where everyone sees it, until the next deal.
-    const p = h.played, on = h.landed && !!G.cards[h.role].card;
-    p.mesh.visible = on;
-    if (!on) return;
-    if (h.role === 'pitch') { const kid = roleKid('pitch'); setCard(p, G.cards.pitch.card, kid ? kid.team : 0, viewerSide()); }
-    h.flip = h.flip > 0 ? Math.min(1, h.flip + dt / .32) : 0; h.pulse = Math.max(0, h.pulse - dt / .25);
-    playedPose(h.role, h.flip * h.flip * (3 - 2 * h.flip), tmpPose);
-    p.mesh.position.copy(tmpPose.pos); p.mesh.quaternion.copy(tmpPose.quat); p.mesh.scale.set(BIG[h.role] * (1 + .14 * h.pulse), BIG[h.role] * (1 - .1 * h.pulse), 1);
+    // The played cards, standing where everyone sees them, until the next deal (Lab 06.6: the second beside the first; they turn over together).
+    const p = h.played, p2 = h.played2, on = h.landed && !!G.cards[h.role].card, on2 = h.landed2 && !!G.cards[h.role].card2;
+    p.mesh.visible = on; p2.mesh.visible = on2;
+    if (!on && !on2) return;
+    if (h.role === 'pitch') { const kid = roleKid('pitch'), team = kid ? kid.team : 0; if (on) setCard(p, G.cards.pitch.card, team, viewerSide()); if (on2) setCard(p2, G.cards.pitch.card2, team, viewerSide()); }
+    h.flip = h.flip > 0 ? Math.min(1, h.flip + dt / .32) : 0; h.pulse = Math.max(0, h.pulse - dt / .25); h.pulse2 = Math.max(0, h.pulse2 - dt / .25);
+    const flip = h.flip * h.flip * (3 - 2 * h.flip);
+    for (const [c, slot, show, pulse] of [[p, 1, on, h.pulse], [p2, 2, on2, h.pulse2]]) {
+      if (!show) continue;
+      playedPose(h.role, flip, tmpPose, slot);
+      c.mesh.position.copy(tmpPose.pos); c.mesh.quaternion.copy(tmpPose.quat); c.mesh.scale.set(BIG[h.role] * (1 + .14 * pulse), BIG[h.role] * (1 - .1 * pulse), 1);
+    }
   }
   // Cards in the air: the slapped one thrown down to where it stands, the others flicked away over the shoulder.
   function paintFlying(dt) {
@@ -1939,7 +2061,7 @@
         f.c.mesh.position.lerpVectors(f.from, f.to, e); f.c.mesh.position.y += Math.sin(u * Math.PI) * .8;
         f.c.mesh.quaternion.copy(f.q0).slerp(f.q1, Math.min(1, u * 1.2)); f.c.mesh.scale.setScalar(lerp(f.s0, BIG[f.h.role], e));
         if (u >= 1) {      // it lands with a smack, a puff and, for your own, a beat of freeze
-          f.c.mesh.visible = false; flying.splice(n, 1); f.h.landed = true; f.h.pulse = 1; burst(f.to.x, .1, f.to.z, COLOR.chalk);
+          f.c.mesh.visible = false; flying.splice(n, 1); if (f.slot === 2) { f.h.landed2 = true; f.h.pulse2 = 1; } else { f.h.landed = true; f.h.pulse = 1; } burst(f.to.x, .1, f.to.z, COLOR.chalk);
           const k = G.kids[f.seat], mine = f.seat === 0 && !G.auto, loud = k ? clamp(1 - Math.hypot(k.x - G.kids[0].x, k.z - G.kids[0].z) / 40, .2, 1) : .5;
           thump(160, 55, .13, (mine ? .9 : .5) * loud); thump(2200, 900, .03, (mine ? .4 : .15) * loud, 'square');
           if (mine) { freeze = .05; shake.t = .3; shake.size = .12; } else { shake.t = .3; shake.size = .035; }
@@ -1954,7 +2076,8 @@
   // The slap, on a card event, whoever played it: the picked card flies to where it stands; the others flick away.
   function slapCard(e) {
     const h = fans[e.role], k = G.kids[e.seat]; if (!h || !k) return;
-    setCard(h.played, e.card, k.team); h.flip = 0; h.landed = false;
+    const slot = e.second ? 2 : 1;      // Lab 06.6: the second card (height or speed) goes to its own place, beside the first
+    if (slot === 2) { setCard(h.played2, e.card, k.team); h.landed2 = false; } else { setCard(h.played, e.card, k.team); h.flip = 0; h.landed = false; h.landed2 = false; }
     let thrown = false;
     h.cards.forEach((c, n) => {
       if (!c.mesh.visible) return;
@@ -1963,24 +2086,24 @@
       spare.mesh.position.copy(c.mesh.position); spare.mesh.quaternion.copy(c.mesh.quaternion); spare.mesh.scale.copy(c.mesh.scale);
       c.mesh.visible = false; c.pop = -1;
       if (n === e.pick) {
-        playedPose(e.role, 0, tmpPose); thrown = true;
-        flying.push({ kind: 'slap', h, seat: e.seat, c: spare, t: 0, from: spare.mesh.position.clone(), to: tmpPose.pos.clone(), q0: spare.mesh.quaternion.clone(), q1: tmpPose.quat.clone(), s0: spare.mesh.scale.x });
+        playedPose(e.role, 0, tmpPose, slot); thrown = true;
+        flying.push({ kind: 'slap', h, slot, seat: e.seat, c: spare, t: 0, from: spare.mesh.position.clone(), to: tmpPose.pos.clone(), q0: spare.mesh.quaternion.clone(), q1: tmpPose.quat.clone(), s0: spare.mesh.scale.x });
       } else {
         const side = n < e.pick ? -1 : 1, bx = Math.cos(k.yaw), bz = Math.sin(k.yaw), fx = Math.sin(k.yaw), fz = -Math.cos(k.yaw);
         flying.push({ kind: 'flick', c: spare, t: 0, v: new THREE.Vector3(bx * side * 1.6 - fx * 2.6, 3.4, bz * side * 1.6 - fz * 2.6), spin: side * 14 });
       }
     });
-    if (!thrown) h.landed = true;      // picked before the card was in the hand: it is simply down
+    if (!thrown) { if (slot === 2) h.landed2 = true; else h.landed = true; }      // picked before the card was in the hand: it is simply down
     h.t = -10;
   }
   // The reveal: the played card turns over where it stands, and one comic splash shows its face for a moment. A pitch
   // card and a kick card turned over together share the splash.
   const splash = { el: null, t: 0, at: new THREE.Vector3() };
   function revealCard(role, x, y, z) {
-    const h = fans[role], id = G.cards[role].card; if (!id || h.flip > 0) return;
-    h.landed = true; h.flip = .001;
+    const h = fans[role], id = G.cards[role].card, id2 = G.cards[role].card2; if (!id || h.flip > 0) return;
+    h.landed = true; h.flip = .001; if (id2) h.landed2 = true;      // Lab 06.6: the second card turns over with the first, and shows in the splash beside it
     if (!splash.el) { splash.el = document.createElement('div'); splash.el.className = 'splash'; $('words').append(splash.el); }
-    const img = '<img alt="" src="' + FACE_URL[viewerSide()][id] + '">';
+    const img = '<img alt="" src="' + FACE_URL[viewerSide()][id] + '">' + (id2 ? '<img alt="" src="' + FACE_URL[viewerSide()][id2] + '">' : '');
     if (splash.t > 0 && splash.t < .4) splash.el.innerHTML += img; else { splash.el.innerHTML = img; splash.t = .001; splash.at.set(x, y + 1.4, z); }
     thump(900, 1300, .04, .35, 'triangle');      // a flip
   }
@@ -2061,7 +2184,7 @@
       seat.set(p[0], p[1], p[2]); camera.position.copy(seat); camera.lookAt(p[0] + s[0] * 20, p[1] + s[1] * 20, p[2] + s[2] * 20);
     } else if (me.state === 'hit') { camera.position.copy(seat); camera.lookAt(me.x, me.y + .6, me.z); }      // watching yourself go
     else {      // waiting to kick: from behind home, watching the play
-      seat.lerp(B.set(0, 5.6, Y.back + 3), .06);
+      seat.lerp(B.set(0, 5.6 + Math.max(0, Y.d - 8.5) * .3, Y.back + 3), .06);      // Lab 06.6 part 2: higher in the bigger yard, so the deep field is seen over the infield
       const tx = b.state === 'gone' ? 0 : lerp(0, b.x, .55), tz = b.state === 'gone' ? -Y.d : lerp(-Y.d, b.z, .55);
       aimAt.lerp(B.set(tx, .6, tz), .05); camera.position.copy(seat); camera.lookAt(aimAt);
     }
@@ -2098,7 +2221,7 @@
   function hintLine() {
     const me = G.kids[0], Y = yard();
     if (G.phase === 'over') return G.winner === 0 ? 'Red win' : 'Blue win';
-    const role = myRole(); if (role) return role === 'kick' ? 'Pick your kick' : 'Pick your pitch';
+    const role = myRole(); if (role) { const second = G.cards[role].pick >= 0; return role === 'kick' ? (second ? 'Pick your height' : 'Pick your kick') : (second ? 'Pick your speed' : 'Pick your pitch'); }
     if (me.team === G.bat) {
       if (me.state === 'hit') return 'Sent flying';
       if (me.id === G.kicker && !me.run) return 'Your kick';
@@ -2213,6 +2336,11 @@
     const mid = (h.ids.length - 1) / 2; h.aim = clamp(h.aim + d, -mid - .3, mid + .3);
     const n = clamp(Math.round(h.aim + mid), 0, h.ids.length - 1); if (n !== h.hover) { h.hover = n; thump(480, 960, .06, .24); }
   }
+  function fanStep(dir) {      // Lab 06.6: A/D or the arrow keys move one card across your fan
+    const h = fans[myRole()]; if (!h || !h.ids.length) return;
+    const mid = (h.ids.length - 1) / 2, n = clamp(h.hover + dir, 0, h.ids.length - 1); h.aim = n - mid;
+    if (n !== h.hover) { h.hover = n; thump(480, 960, .06, .24); }
+  }
   const cover = $('cover');
   function begin() {
     wakeSound(); if (audio && audio.state === 'suspended') audio.resume();
@@ -2243,6 +2371,7 @@
     if (e.code === 'Escape' && playing) { if (locked) document.exitPointerLock(); pauseNow(); return; }
     if (e.code === 'KeyH' && !e.repeat) { setClock(clockMode === 'heavy' ? 'house' : 'heavy'); e.preventDefault(); return; }
     if (!playing) return;
+    if (!e.repeat && myBeat() && /^(KeyA|KeyD|ArrowLeft|ArrowRight)$/.test(e.code)) fanStep(e.code === 'KeyA' || e.code === 'ArrowLeft' ? -1 : 1);      // Lab 06.6: the keys across the fan
     if (!keys[e.code]) { if (e.code === 'Space') press.jump = true; else if (e.code === 'KeyR') restart(); }
     keys[e.code] = true;
     // Low is on Control, so the browser's own Control shortcuts on the game's keys are switched off while playing.
@@ -2310,7 +2439,7 @@
   }
   function restart() {
     newMatch((Math.random() * 0x7fffffff) | 0); buildYard(); buildCast(); G.events.length = 0; tallyTo = stats();
-    for (const f of flying) f.c.mesh.visible = false; flying.length = 0; for (const r in fans) { fans[r].key = ''; fans[r].landed = false; }      // no card left in the air from the last match
+    for (const f of flying) f.c.mesh.visible = false; flying.length = 0; for (const r in fans) { fans[r].key = ''; fans[r].landed = false; fans[r].landed2 = false; }      // no card left in the air from the last match
     for (const o of words) o.el.remove(); words.length = 0;
     const me = G.kids[0]; look.yaw = me.team === G.bat ? 0 : Math.atan2(-me.x, me.z); look.pitch = -.08;
     seat.set(0, 5.6, yard().back + 3); aimAt.set(0, .6, -yard().d);
@@ -2324,7 +2453,7 @@
     for (const b of $('vote').children) b.setAttribute('aria-pressed', String(S.vote === b.dataset.v));
     $('practice').setAttribute('aria-pressed', String(!!P.practice));
     $('cardsBtn').setAttribute('aria-pressed', String(!!P.cards)); $('cardsBtn').textContent = 'Cards: ' + (P.cards ? 'on' : 'off');
-    for (const id in CARD) { $('in-' + id).checked = !P.bankOff[id]; $('next-' + id).setAttribute('aria-pressed', String(G.force[CARD[id].role] === id)); }
+    for (const id in CARD) { if (CARD[id].role !== 'kick' && CARD[id].role !== 'pitch') continue; $('in-' + id).checked = !P.bankOff[id]; $('next-' + id).setAttribute('aria-pressed', String(G.force[CARD[id].role] === id)); }
     for (const [key, , , , , show] of DIALS) if (show) { $('dial-' + key).value = P[key]; $('out-' + key).textContent = show(+P[key]); }
   }
   function body() { return { vote: S.vote, note: S.note, own: S.own, bankOff: Object.keys(P.bankOff).filter((id) => P.bankOff[id]), lab: 6, updated: new Date().toISOString() }; }
@@ -2338,9 +2467,10 @@
         .catch(() => { $('saved').textContent = 'Could not save online; your marks are kept in this browser.'; });
     }, 900);
   }
+  const OLD_DEFAULT = { path: 12, fence: 30, catchWin: .35 };      // Lab 06.6 part 2: the yard was 12 m / 30 m and the reach 0.35 s until now
   function restore(data, only) {
     if (!data || !data.own) return;
-    for (const key of only || Object.keys(S.own)) if (typeof data.own[key] === 'number' && key in DEFAULTS) S.own[key] = data.own[key];
+    for (const key of only || Object.keys(S.own)) if (typeof data.own[key] === 'number' && key in DEFAULTS) S.own[key] = OLD_DEFAULT[key] === data.own[key] ? DEFAULTS[key] : data.own[key];      // Lab 06.6 part 2: a dial saved at an earlier lab's default takes this lab's
     if (!only) { S.vote = data.vote || ''; S.note = data.note || ''; $('note').value = S.note; }
     if (!only && Array.isArray(data.bankOff)) { P.bankOff = {}; for (const id of data.bankOff) if (CARD[id]) P.bankOff[id] = true; }
     tune(); paintPanel();
@@ -2433,8 +2563,11 @@
   // (metres along the plate, + toward first base), holds the button `hold` seconds and lets go, and
   // reads the pitch: its pace, the plate crossing of a free trace of the ball as it left the hand, and the live call.
   // The match is restarted afterwards, as simulate does.
+  // Lab 06.6: then it slaps its speed card, speedCard ('slow', 'medium' or 'fast', or 0 to 2; MEDIUM unless given), as a
+  // second click once the first is down. Returns speed (the speed card played) as well.
   function pitchTry(options) {
-    const o = Object.assign({ seed: 7, cards: 1, card: 0, slapFirst: false, slapHold: .15, wait: .6, hold: P.wind, aimX: 0 }, options);
+    const o = Object.assign({ seed: 7, cards: 1, card: 0, slapFirst: false, slapHold: .15, wait: .6, hold: P.wind, aimX: 0, speedCard: 'medium' }, options);
+    const speedN = secondIndex('pitch', o.speedCard);
     const was = { auto: G.auto, driver, first: P.first, cards: P.cards, listen };
     const r = ballR(), res = { seed: o.seed, cards: !!o.cards, autoThrew: false, heldAfterCards: null, phaseAfterCards: '', card: '', hand: [] };
     let st = 'wait', t = 0, pitched = null, ball = null, call = '';
@@ -2452,10 +2585,11 @@
         if (st !== 'slap') return;
       }
       if (st === 'slap') { if (t === 0 && o.cards) i.pick = o.card; i.main = true; t += DT; if (t >= o.slapHold) { st = 'still'; t = 0; } return; }
+      if (st === 'still' && o.cards && G.cards.stage && G.cards.pitch.pick >= 0 && G.cards.pitch.pick2 < 0) i.pick = speedN;      // the second click: its speed
       if (st === 'still') {
         if (G.phase !== 'pitch' || G.ball.state !== 'held' || G.ball.holder !== 0) res.autoThrew = true;
         t += DT; if (G.cards.stage || t < o.wait) return;
-        res.heldAfterCards = G.ball.state === 'held' && G.ball.holder === 0; res.phaseAfterCards = G.phase; res.card = G.cards.pitch.card;
+        res.heldAfterCards = G.ball.state === 'held' && G.ball.holder === 0; res.phaseAfterCards = G.phase; res.card = G.cards.pitch.card; res.speed = G.cards.pitch.card2;
         if (res.autoThrew) { st = 'done'; return; }
         st = 'wind'; t = 0;
       }
@@ -2465,7 +2599,7 @@
     if (pitched) {
       const b = ball, id = pitched.card;      // the ball one step out of the hand, traced on alone (no kids, no fence)
       let time = DT; for (let s2 = 0; s2 < 120 * 8 && b.z < 0 && !b.stopped; s2++) { freeStep(b, DT); time += DT; }
-      Object.assign(res, { card: id || '', held: +pitched.held.toFixed(3), charge: +pitched.charge.toFixed(2), turnDeg: +(pitched.turn * 180 / Math.PI).toFixed(1), leaves: +pitched.speed.toFixed(2), hop: +pitched.hop.toFixed(2),
+      Object.assign(res, { card: id || '', speed: res.speed || '', pace: pitched.pace || '', held: +pitched.held.toFixed(3), charge: +pitched.charge.toFixed(2), turnDeg: +(pitched.turn * 180 / Math.PI).toFixed(1), leaves: +pitched.speed.toFixed(2), hop: +pitched.hop.toFixed(2),
         reached: b.z >= 0, plateX: +b.x.toFixed(2), plateUnder: +(b.y - r).toFixed(2), atPlate: +Math.hypot(b.vx, b.vz).toFixed(2), time: +time.toFixed(2), inLane: b.z >= 0 && Math.abs(b.x) <= P.lane && b.y - r <= T.laneTop, call: call || '' });
     }
     G.auto = was.auto; driver = was.driver; P.first = was.first; P.cards = was.cards; listen = was.listen; restart();
@@ -2493,16 +2627,16 @@
     return { view: side, incurve: one('incurve'), outcurve: one('outcurve') };
   }
   function curveRoleCheck(options) {
-    const o = Object.assign({ role: 'pitch', card: 'incurve', seed: 11, hold: .61, aimX: 0 }, options);
+    const o = Object.assign({ role: 'pitch', card: 'incurve', seed: 11, hold: .61, aimX: 0, speedCard: 'medium', heightCard: 'medium' }, options);
     const view = o.role === 'kick' ? 'kick' : 'pitch';
     const label = curveLabel(view)[o.card === 'outcurve' ? 'outcurve' : 'incurve'];
     let live = null, shown = null;
     if (view === 'pitch') {
       G.force.pitch = o.card;
-      const try0 = pitchTry({ seed: o.seed, cards: 1, card: 0, hold: o.hold, aimX: o.aimX });
+      const try0 = pitchTry({ seed: o.seed, cards: 1, card: 0, hold: o.hold, aimX: o.aimX, speedCard: o.speedCard });
       let r = try0, idx = (try0.hand || []).indexOf(o.card);
-      if (try0.card !== o.card && idx >= 0) { G.force.pitch = o.card; r = pitchTry({ seed: o.seed, cards: 1, card: idx, hold: o.hold, aimX: o.aimX }); }
-      else if (try0.card !== o.card) { G.force.pitch = o.card; r = pitchTry({ seed: o.seed, cards: 1, card: 0, hold: o.hold, aimX: o.aimX }); }
+      if (try0.card !== o.card && idx >= 0) { G.force.pitch = o.card; r = pitchTry({ seed: o.seed, cards: 1, card: idx, hold: o.hold, aimX: o.aimX, speedCard: o.speedCard }); }
+      else if (try0.card !== o.card) { G.force.pitch = o.card; r = pitchTry({ seed: o.seed, cards: 1, card: 0, hold: o.hold, aimX: o.aimX, speedCard: o.speedCard }); }
       live = { card: r.card, plateX: r.plateX, leaves: r.leaves, autoThrew: r.autoThrew, hand: r.hand };
       shown = label;
     } else {
@@ -2523,9 +2657,10 @@
             if (n >= 0) G.cards.pitch.hand[n] = o.card; else G.cards.pitch.hand[Math.max(0, G.cards.pitch.hand.length - 1)] = o.card;
           }
           const pitcher = roleKid('pitch');
-          if (pitcher && pitcher.ai && pitcher.ai.pp) pitcher.ai.pp.pickN = G.cards.pitch.hand.indexOf(o.card);
+          if (pitcher && pitcher.ai && pitcher.ai.pp) { pitcher.ai.pp.pickN = G.cards.pitch.hand.indexOf(o.card); pitcher.ai.pp.speedN = secondIndex('pitch', o.speedCard); }
         }
         if (G.cards.stage && me.id === 0 && G.cards.kick.pick < 0 && G.cards.kick.hand) i.pick = 0;      // slap a kick card and wait
+        else if (G.cards.stage && me.id === 0 && G.cards.kick.pick >= 0 && G.cards.kick.pick2 < 0) i.pick = secondIndex('kick', o.heightCard);      // Lab 06.6: then a height
       };
       for (let n = 0; n < 120 * 25 && !(thrown && plate && (revealed || n > 120 * 12)); n++) {
         oneStep(true);
@@ -2548,6 +2683,12 @@
     return { view, card: o.card, label, live, shown, screen, match, bend: CARD[o.card] && CARD[o.card].bend };
   }
 
+  // Lab 06.6: a second card named for a check ('ground'/'medium'/'high', 'slow'/'medium'/'fast', its id, or 0 to 2) as its place in the fan.
+  function secondIndex(role, v) {
+    if (typeof v === 'number') return clamp(Math.round(v), 0, 2);
+    const n = SECOND[role].findIndex((id) => id === v || heightOf(id) === v || paceOf(id) === v);
+    return n >= 0 ? n : 1;
+  }
   window.kbLab = {
     set(key, value) { if (key in S.own) { S.own[key] = value; tune(); paintPanel(); } else { P[key] = value; syncBall(); } },
     autoplay(level) { G.auto = level === true ? .6 : (level || 0) / 10; },
@@ -2555,7 +2696,7 @@
     simulate, pitchTry, start: begin, restart, viewerSide, curveLabel, curveRoleCheck, screenDirOf, setClock, clock: () => clockMode,
     traceKick: (id, options) => traceKick(id, options), tracePitch: (id, options) => tracePitch(id, options),
     stats: () => tallyTo,
-    raw: { G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, flyBall, catchBox, flyNear, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
+    raw: { HEIGHTS, SPEEDS, SECOND, secondIndex, FACE_URL, secondCards: () => ({ height: G.cards.kick.card2, speed: G.cards.pitch.card2, kick: G.cards.kick.card, pitch: G.cards.pitch.card, stage: G.cards.stage }), G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, flyBall, catchBox, flyNear, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
   };
 })();
 </script>

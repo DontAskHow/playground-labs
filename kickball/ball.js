@@ -47,6 +47,8 @@
  * select these profiles when the page also has its own deck display records.
  * kickOut returns {q,qe,speed,elev,ux,uz,turn,key,a,d,U,paceIn,spinIn};
  * pitchOut returns {speed,hop,ux,uz}. Capture game events in the caller.
+ * Lab 06.6: withHeight(id,'ground'|'medium'|'high'[,tap]) and withSpeed(id,'slow'|
+ * 'medium'|'fast') return a record for kickOut / pitchOut (HEIGHTS, SPEEDS).
  */
 (function () {
   'use strict';
@@ -92,6 +94,58 @@
     { id: 'outcurve', speed: 1.05, hop: 0, up: 1.6, top: .5, bend: 1 },
     { id: 'spinner', speed: .85, hop: 0, top: 1, side: 45 }
   ];
+
+  // Lab 06.6: the second card. A HEIGHT (the kicker's) replaces the kick card's
+  // elevation band only. Each height has a centre `at` (rad, at REF: traceKick's
+  // look 0.05 plus the house lift of 17 degrees), or one per card in `ats`, a
+  // band from at - below to at + above, and a slope eL: elev = e0 + eL * (look +
+  // lift) with e0 = at - eL * REF, so the look still fine-tunes inside the band.
+  // Its swing is the card's pace times h.paces[card] where a card needs its own
+  // (a fly must come down inside the yard). With h.keep, a card whose own band
+  // is already under this one keeps its own (SKITTER and HOPPER are chopped
+  // down). A SPEED (the pitcher's) scales the pitch card's share of the charged
+  // pace, up to s.top (a FAST card already quick, a HEATER or a CHANGE-UP, is
+  // capped there so it can still be read). Neither given: exactly Lab 06.5.
+  // Lab 06.6 part 2 (the bigger yard: 20 m bases, a 50 m fence): a full kick
+  // (not a tap) at MEDIUM or HIGH is swung harder still, by h.far[card], so a
+  // full BOOT reaches the deep field; HIGH is centred lower (at; a tap keeps the
+  // first centre, tapAt, and no far), because with this ball's drag a 49 degree
+  // fly comes down short whatever its pace. A bunt is as part 1 had it.
+  var REF = .05 + 17 * PI / 180;
+  var HEIGHTS = [
+    { id: 'ground', at: -.07, below: .05, above: .05, eL: .2, keep: true },
+    { id: 'medium', at: .14, below: .08, above: .08, eL: .3,
+      ats: { boot: .17, liner: .17, moon: .1, cannon: .3, hook: .26, slice: .26, wobbler: .22, chip: .33, skitter: .36, worm: .25, dead: .3, hopper: .26 },
+      far: { boot: 1.35, liner: 1.35, moon: 1.15, cannon: 1.15, hook: 1.35, slice: 1.35, wobbler: 1.35, chip: 1.35, skitter: 1.35, worm: 1.35, dead: 1.35, hopper: 1.35 } },
+    { id: 'high', at: .66, tapAt: .858, below: .24, above: .19, eL: .6,
+      paces: { boot: .92, chip: 1.3, dead: 1.32, skitter: 1.22 },
+      far: { boot: 1.6, liner: 1.45, moon: 1.4, cannon: 1.12, hook: 1.4, slice: 1.4, wobbler: 1.35, chip: 1.2, skitter: 1.35, worm: 1.35, dead: 1.21, hopper: 1.35 } }
+  ];
+  var SPEEDS = [
+    { id: 'slow', speed: .7 },
+    { id: 'medium', speed: 1 },
+    { id: 'fast', speed: 1.3, top: 1.65 }
+  ];
+  function withHeight(card, height, tap) {
+    var id = card && typeof card === 'object' ? card.id : card;
+    var base = findCard(KICKS, id), h = findCard(HEIGHTS, height);
+    if (!base || !h) return card;
+    var c = assign(assign({}, base), typeof card === 'object' ? card : null);
+    var at = h.ats && h.ats[c.id] !== undefined ? h.ats[c.id] : tap && h.tapAt !== undefined ? h.tapAt : h.at;
+    if (!(h.keep && c.hi <= at + h.above + 1e-9)) { c.e0 = at - h.eL * REF; c.eL = h.eL; c.lo = at - h.below; c.hi = at + h.above; }
+    c.pace = c.pace * ((h.paces && h.paces[c.id]) || 1) * (!tap && h.far && h.far[c.id] || 1);
+    c.height = h.id;
+    return c;
+  }
+  function withSpeed(card, speed) {
+    var id = card && typeof card === 'object' ? card.id : card;
+    var base = findCard(PITCHES, id), s = findCard(SPEEDS, speed);
+    if (!base || !s) return card;
+    var c = assign(assign({}, base), typeof card === 'object' ? card : null);
+    c.speed = Math.min(c.speed * s.speed, Math.max(c.speed, s.top || Infinity));
+    c.speedCard = s.id;
+    return c;
+  }
 
   function assign(target, source) {
     if (source) Object.keys(source).forEach(function (key) { target[key] = source[key]; });
@@ -517,7 +571,8 @@
     DT: DT, makeTune: makeTune, makeT: makeTune, KICKS: KICKS, PITCHES: PITCHES, CLOCKS: CLOCKS, clockOf: clockOf, applyClock: applyClock,
     plainBall: plainBall, fly: fly, bounce: bounce, groundHit: groundHit, roll: roll,
     fenceHit: fenceHit, freeStep: freeStep, copyBall: copyBall, footHit: footHit,
-    aimFoot: aimFoot, bendAim: bendAim, thrown: thrown, solve: solve, kickOut: kickOut, pitchOut: pitchOut
+    aimFoot: aimFoot, bendAim: bendAim, thrown: thrown, solve: solve, kickOut: kickOut, pitchOut: pitchOut,
+    HEIGHTS: HEIGHTS, SPEEDS: SPEEDS, withHeight: withHeight, withSpeed: withSpeed
   };
   if (typeof window !== 'undefined') window.KickballBall = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
