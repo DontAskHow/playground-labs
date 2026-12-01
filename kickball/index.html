@@ -99,8 +99,9 @@
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.6 · 1 Dec 2026</h2>
-      <p id="version">Lab 06.6 · 1 Dec 2026</p>
+      <h2>Lab 06.6.1 · 1 Dec 2026</h2>
+      <p id="version">Lab 06.6.1 · 1 Dec 2026</p>
+      <p><b>New in 06.6.1:</b> an idle tab (hidden, paused, or nothing moving on screen) stops drawing, so it no longer holds your GPU. Play itself looks the same.</p>
       <p><b>New in 06.6:</b> a second card each. After your kick card you pick a <b>height</b> (ground, medium, high); after your pitch card, a <b>speed</b> (slow, medium, fast). Look across them or use <kbd>A</kbd>/<kbd>D</kbd>.</p>
       <p><b>Also new in 06.6:</b> catching is harder, in a bigger yard. Line up under a fly and <b>click as it arrives</b>; only a lazy pop-up is caught by standing under it. The bases are 20 m apart and the fence 50 m out, and the computer's fielders misjudge a deep fly the way people do.</p>
       <p><b>New in 06.5:</b> a heavier clock, off by default (this play is still Lab 06.4). Press <kbd>H</kbd>, use the pause-menu toggle, or open with <code>?clock=heavy</code>. Gravity goes to 20, the way four square is clocked; kicks, pitches and throws are scaled so they still come down in the same places, and hang for less time. The HUD says which clock you are on.</p>
@@ -2195,11 +2196,39 @@
       for (const m of v.mats) { m.opacity = .12 + .88 * see; m.depthWrite = see > .99; }
     });
     paintBursts(dt || .016);
-    renderer.render(scene, camera);
+    paintIfMoved();
     paintWords(dt || .016);
     paintHands(dt || .016);
     paintHud(me);
   }
+  // Idle drawing (Lab 06.6): the match keeps stepping every frame as before, but the scene is drawn only when something
+  // in it changed since the last draw (any visible object, a material's fade, the camera, the canvas size) or an input
+  // just came in; an idle or hidden tab then holds no GPU. Nothing in play depends on this: it only skips identical frames.
+  // A change below about a hundredth of a millimetre (a camera easing toward where it already is) does not count.
+  let renderCount = 0, idleNow = false, wakeNow = true, sigA = [], sigB = [];
+  function sceneSig(v) {
+    v.length = 0;
+    camera.updateMatrixWorld(); scene.updateMatrixWorld();
+    const add = (e) => { for (let i = 0; i < 16; i++) v.push(e[i]); };
+    add(camera.matrixWorld.elements); add(camera.projectionMatrix.elements); v.push(canvas.width, canvas.height);
+    scene.traverseVisible((o) => {
+      add(o.matrixWorld.elements);
+      const m = o.material; if (m) { if (Array.isArray(m)) m.forEach((x) => v.push(x.opacity)); else v.push(m.opacity); }
+    });
+    return v;
+  }
+  function paintIfMoved() {
+    const now = sceneSig(sigB);
+    let same = !wakeNow && now.length === sigA.length;
+    for (let i = 0; same && i < now.length; i++) if (Math.abs(now[i] - sigA[i]) > 1e-5) same = false;
+    if (same) { idleNow = true; return; }
+    sigB = sigA; sigA = now;
+    wakeNow = false; idleNow = false; renderCount++;
+    renderer.render(scene, camera);
+  }
+  const wake = () => { wakeNow = true; };
+  for (const ev of ['keydown', 'mousedown', 'mousemove', 'pointerdown', 'wheel', 'resize', 'focus']) window.addEventListener(ev, wake, { passive: true });
+  document.addEventListener('visibilitychange', wake);
   const NAMES = ['you', 'red 2', 'red 3', 'red 4', 'blue 1', 'blue 2', 'blue 3', 'blue 4'];
   function paintClock() {
     const heavy = clockMode === 'heavy';
@@ -2420,6 +2449,8 @@
       $('hint').textContent = hintLine();
     }
     if (forceShown !== G.force.kick + G.force.pitch) { forceShown = G.force.kick + G.force.pitch; paintPanel(); }      // a forced card has been dealt
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const pad of pads) if (pad && (pad.buttons.some((x) => x.pressed) || pad.axes.some((x) => Math.abs(x) > .2))) wakeNow = true;
     draw(dt);
   }
   // One step of the match with a person (or, for checks, a script or the computer) in seat 0. A click that came and
@@ -2696,7 +2727,7 @@
     simulate, pitchTry, start: begin, restart, viewerSide, curveLabel, curveRoleCheck, screenDirOf, setClock, clock: () => clockMode,
     traceKick: (id, options) => traceKick(id, options), tracePitch: (id, options) => tracePitch(id, options),
     stats: () => tallyTo,
-    raw: { HEIGHTS, SPEEDS, SECOND, secondIndex, FACE_URL, secondCards: () => ({ height: G.cards.kick.card2, speed: G.cards.pitch.card2, kick: G.cards.kick.card, pitch: G.cards.pitch.card, stage: G.cards.stage }), G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, flyBall, catchBox, flyNear, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
+    raw: { HEIGHTS, SPEEDS, SECOND, secondIndex, FACE_URL, secondCards: () => ({ height: G.cards.kick.card2, speed: G.cards.pitch.card2, kick: G.cards.kick.card, pitch: G.cards.pitch.card, stage: G.cards.stage }), G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, flyBall, catchBox, flyNear, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall, get renderCount() { return renderCount; }, idle: () => idleNow },
   };
 })();
 </script>
