@@ -81,10 +81,10 @@
       <h1>Kickball, four a side</h1>
       <p>You are the red kid with the gold ring, the whole match. Your side kicks in turn and runs the bases; three outs and you take the field. Most runs after three innings wins.</p>
       <p><b>Kick:</b> hold click to wind up, let go to swing. Your foot finds the ball if it is near. It goes <b>where you look</b>: look up to lift it, down to drive it along the ground. A quick click is a bunt. Run into it for more. <b>Time it so the ball is right at your foot: a clean kick does what its card says; late tops it, early pops it up, off to one side spins it away.</b></p>
-      <p><b>Cards:</b> before each pitch you are dealt three kinds of kick. Look across them, click to slap one down; the kick still goes where you look. On the mound you get three pitches the same way. <b>Nothing is pitched until both cards are down.</b></p>
+      <p><b>Cards:</b> before each pitch you are dealt three kinds of kick. Look across them, click to slap one down; the kick still goes where you look. On the mound you get three pitches the same way. <b>Nothing is pitched until both cards are down; then you roll it yourself.</b></p>
       <p><b>Move:</b> you walk; <b>hold Shift to sprint</b>. Left Ctrl is one low move: a <b>slide</b> at a sprint, a <b>dive</b> on the move (hands out), a duck standing still.</p>
       <p><b>Run:</b> you run the bases yourself. On a base you are safe. Off one, a throw that hits you puts you out and sends you flying: <b>jump it, slide under it, or dive back to the base</b>.</p>
-      <p><b>Field:</b> right click puts your hands out for a moment; catch a kick before it lands and the kicker is out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. When it is your inning on the mound, the same click rolls the pitch.</p>
+      <p><b>Field:</b> right click puts your hands out for a moment; catch a kick before it lands and the kicker is out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
       <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look &nbsp; <kbd>click</kbd> kick, throw, pitch &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>esc</kbd> pause</p>
       <p>Controller: left stick move, right stick look, <kbd>RT</kbd> kick / throw / pitch, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
       <p style="color:var(--chalk);font-weight:600">Click to play</p>
@@ -93,8 +93,9 @@
 
   <aside id="panel">
     <div>
-      <h2>Lab 06 · 30 Nov 2026</h2>
-      <p id="version">Lab 06 · 30 Nov 2026</p>
+      <h2>Lab 06.1 · 30 Nov 2026</h2>
+      <p id="version">Lab 06.1 · 30 Nov 2026</p>
+      <p><b>New in 06.1:</b> after you slap your pitch card, you still roll it yourself: hold click, let go to pitch. It goes where you look. Hold too long and it goes wild.</p>
       <p><b>New:</b> the ball is a lively rubber playground ball, and each kick card is a different way of striking it, so each one flies and bounces its own way. Watch the seam for its spin.</p>
       <p>One hand of three kick cards, dealt from a bank of twelve kinds of kick (one from each family: <b style="color:#ff6a3d">power</b>, <b style="color:#f2c230">bend</b>, <b style="color:#8fc7a4">ground</b>). The kick goes where you look, as without cards. The pitcher is dealt three pitch cards from a bank of ten at the same moment; nothing is pitched until both cards are down.</p>
       <p>The kick card turns over at the kick; the pitch card stands face down by the mound and turns over when the ball reaches the plate, so read the ball. A fast pitch met clean comes off harder; a slow one gives nothing back. The trickier the card, the tighter its sweet spot.</p>
@@ -154,6 +155,8 @@
   //               and the pitch as it arrives (its pace, spin, rise or drop) goes into the kick. There is no dice in it.
   //   The pitch.  The same button, from the pitcher's circle: it rolls the ball toward where the dot is, slow for a
   //               tap and fast for a full hold; looking up makes it bounce. It must cross the plate inside the lane.
+  //               Lab 06.1: after the cards it wants a fresh press (the click that slapped the card does not pitch),
+  //               and held on past full charge the hand wanders and the pitch goes off line (pitchWander).
   //   Fielding.   Dodgeball's hands, throw and hit, with dodgeball's numbers. Hands out for a moment: a kick caught
   //               before it lands puts the kicker out. A ball on the ground is picked up by running onto it. A throw
   //               goes to exactly what the dot is on. A teammate standing on a base catches a throw by itself. A
@@ -196,6 +199,7 @@
     fenceTall: 1.6, backTall: 3.6,                // the outfield fence (low enough that only a near-perfect kick clears it); the backstop and the side fences
     baseR: .8, circle: 1.6, tagR: .8,             // standing this near a base's middle is standing on it
     laneTop: .6,                                  // a fair pitch crosses the plate with its underside below this
+    pitchGrace: .2, pitchWildIn: .6, pitchWild: .3, pitchWobble: 6,      // Lab 06.1: a pitch held this long past full charge is still clean; after that the hand starts to wander, reaching this many radians either way (about 2.5 m off at the plate) over this long, swaying at this rate
     sweetSide: .2,                                // the sweet spot sits this far right of the kid's middle (in front of the right foot)
     ready: 1.6, between: 1.0, after: 1.8, end: 4, stall: 2.5, longest: 30,
   };
@@ -457,7 +461,7 @@
         if (spot === 0 || k.id !== 0 || G.auto) { const s = Y.spots[spot]; k.x = s[0]; k.z = s[1]; }
         k.yaw = Math.atan2(-k.x, k.z);
       }
-      k.in.yaw = k.yaw; k.in.pitch = 0; k.pitch = 0;
+      k.in.yaw = k.yaw; k.in.pitch = 0; k.pitch = 0; k.was.main = true;      // Lab 06.1: a button already down does not pitch or kick: each pitch wants a fresh press
     }
     giveBall(pitcherOf(1 - G.bat));
     G.phase = 'pitch'; G.plan = null; G.path = null; G.pathK = null; G.held = 0; G.kickInfo = null;
@@ -621,17 +625,26 @@
   // The pitch: the same button, from the pitcher's circle. It rolls the ball toward where the dot is, slow for a tap and
   // fast for a full hold, and looking up lobs it. The hand puts a spin on it (with cards, the card's): that is the module's
   // pitchOut (ball.js), given the pitch card's id ('plain' with cards off). Pure: it changes only the ball it is given.
-  function pitchOut(k, b, id, charge) {
-    const C = id ? CARD[id] : null;
-    return KB.pitchOut(actorOf(k), b, C && C.role === 'pitch' ? id : 'plain', charge, BT);
+  // Lab 06.1: `turn` (radians, + to the pitcher's right) swings the aim about the pitcher, for a pitch held too long.
+  function pitchOut(k, b, id, charge, turn) {
+    const C = id ? CARD[id] : null, a = actorOf(k);
+    if (turn) { const at = a.in.at, dx = at[0] - k.x, dz = at[2] - k.z, c = Math.cos(turn), s = Math.sin(turn); a.in = { at: [k.x + dx * c - dz * s, at[1], k.z + dz * c + dx * s] }; }
+    return KB.pitchOut(a, b, C && C.role === 'pitch' ? id : 'plain', charge, BT);
+  }
+  // Lab 06.1: the pitch is the pitcher's to time. A tap rolls it soft and slow; a full hold (P.wind) is the card's true
+  // pace, aimed where the dot is. Held on past full charge, it stays clean for T.pitchGrace; after that the hand begins to
+  // wander, side to side, further the longer it is held: let go then and it goes off line. Same hold, same wander: no dice.
+  function pitchWander(k) {
+    const over = k.age - P.wind - T.pitchGrace;
+    return over <= 0 ? 0 : T.pitchWild * Math.min(1, over / T.pitchWildIn) * Math.sin(over * T.pitchWobble + 1.2);
   }
   function pitchBall(k) {
-    const b = G.ball, id = P.cards && G.cards.pitch.card ? G.cards.pitch.card : '';
-    const o = pitchOut(k, b, id, k.charge);
+    const b = G.ball, id = P.cards && G.cards.pitch.card ? G.cards.pitch.card : '', turn = pitchWander(k);
+    const o = pitchOut(k, b, id, k.charge, turn);
     Object.assign(b, { state: 'pitched', holder: -1, by: k.id, team: k.team, crossed: false, lane: false, called: '', serial: b.serial + 1, skip: {}, kick: false, fly: false, judged: '' });
     k.throwT = T.throwRest; k.throwWhat = 'pitch';
     G.phase = 'pitched'; G.pitchT0 = G.t;
-    emit('pitch', { seat: k.id, speed: o.speed, hop: o.hop, card: id, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
+    emit('pitch', { seat: k.id, speed: o.speed, hop: o.hop, card: id, charge: k.charge, held: k.age, turn, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
   }
   function throwBall(k) {
     const b = G.ball, h = handOf(k), aim = k.in.at || aimPoint(k), s = sight(k), level = Math.hypot(s[0], s[2]) || 1;
@@ -837,7 +850,7 @@
       const k = G.kids[b.holder], carry = carryAt(k), h = handOf(k), s = Math.sin(k.yaw), c = Math.cos(k.yaw);
       let at = carry;
       if (k.winding && k.what === 'throw') at = [h[0] - s * .3 * k.charge, h[1], h[2] + c * .3 * k.charge];
-      else if (k.winding && k.what === 'pitch') { const q = .45 * k.charge - .1; at = [k.x + c * .32 - s * q, k.y + .5 - .12 * k.charge, k.z + s * .32 + c * q]; }      // swung back low, to roll it
+      else if (k.winding && k.what === 'pitch') { const q = .45 * k.charge - .1, w = .32 + pitchWander(k) / T.pitchWild * .28; at = [k.x + c * w - s * q, k.y + .5 - .12 * k.charge, k.z + s * w + c * q]; }      // swung back low, to roll it (held too long, the hand wanders side to side: Lab 06.1)
       b.x = at[0]; b.y = Math.max(r, at[1]); b.z = at[2];
       if (!insideYard(b.x, b.z, r)) { b.x = k.x; b.z = k.z; }
       b.px = b.x; b.py = b.y; b.pz = b.z; return;
@@ -1010,7 +1023,7 @@
           const p = late ? Math.min(1, h.hand.length - 1) : k.in.pick;
           if (p >= 0 && p < h.hand.length) { h.pick = p; h.card = h.hand[p]; emit('card', { seat: k.id, role, pick: p, card: h.card }); }
         }
-        if (G.cards.kick.pick >= 0 && G.cards.pitch.pick >= 0) G.cards.stage = '';
+        if (G.cards.kick.pick >= 0 && G.cards.pitch.pick >= 0) { G.cards.stage = ''; for (const k of G.kids) k.was.main = true; }      // Lab 06.1: the button still down from slapping a card is not a press: the pitch (and the kick) want a fresh one
       }
     }
     const order = G.n % 2 ? G.kids : G.kids.slice().reverse();      // the turn order flips each step, so neither side wins every race to the ball
@@ -2020,6 +2033,7 @@
       let ahead = 0; for (let n = 0; n < 4; n++) { const k = kidOf(G.bat, (G.next[G.bat] + n) % 4); if (k === me) break; if (!k.run && k.id !== G.kicker) ahead++; }
       return 'Waiting to kick' + (ahead ? ' · ' + ahead + ' before you' : ' · you are next');
     }
+    if (jobOf(me) === 'pitch') return 'Your pitch';
     return 'Fielding · ' + Y.names[spotOf(me)];
   }
 
@@ -2115,7 +2129,8 @@
     const st = tallyTo, me = G.kids[0], waiting = me.team === G.bat && me.state !== 'in' && me.state !== 'hit' && G.phase !== 'over';
     if (waiting) { st.wait += DT; st.waitNow += DT; } else if (st.waitNow > 0) { st.waits.push(st.waitNow); st.waitNow = 0; }
   }
-  function drain(loud) { for (const e of G.events) { tally(e); if (loud) react(e); } G.events.length = 0; }
+  let listen = null;      // for checks: sees every event as it is drained
+  function drain(loud) { for (const e of G.events) { tally(e); if (listen) listen(e); if (loud) react(e); } G.events.length = 0; }
 
   // ---- Hands on: mouse, keys, controller -------------------------------------------------------------------------
   const keys = {}, press = { main: false, hands: false, jump: false, again: false, picks: [] };
@@ -2333,11 +2348,58 @@
     G.auto = was.auto; P.level = was.level; driver = was.driver; restart();
     return out;
   }
+
+  // Lab 06.1, for checking the human pitch without a person: seat 0 on the mound in the first inning, the computer kicking,
+  // and a driver that does what a person's hand does. With cards, it waits for the computer kicker's card (or, with
+  // slapFirst, slaps its own straight away), slaps hand[card] with the button held down for slapHold seconds, as a
+  // click is; with cards off it holds the button down from before the pitch for slapHold seconds. Then it keeps its hands
+  // still for `wait` seconds and says whether the ball left them (it must not). Then it puts its dot on the plate at aimX
+  // (metres along the plate, + toward first base), holds the button `hold` seconds and lets go, and
+  // reads the pitch: its pace, the plate crossing of a free trace of the ball as it left the hand, and the live call.
+  // The match is restarted afterwards, as simulate does.
+  function pitchTry(options) {
+    const o = Object.assign({ seed: 7, cards: 1, card: 0, slapFirst: false, slapHold: .15, wait: .6, hold: P.wind, aimX: 0 }, options);
+    const was = { auto: G.auto, driver, first: P.first, cards: P.cards, listen };
+    const r = ballR(), res = { seed: o.seed, cards: !!o.cards, autoThrew: false, heldAfterCards: null, phaseAfterCards: '', card: '', hand: [] };
+    let st = 'wait', t = 0, pitched = null, ball = null, call = '';
+    P.first = 1; P.cards = o.cards ? 1 : 0; G.auto = 0; newMatch(o.seed); tallyTo = stats();
+    const me = G.kids[0];
+    listen = (e) => { if (e.type === 'pitch' && e.seat === 0 && !pitched) { pitched = e; ball = copyBall(G.ball, true); } if ((e.type === 'strike' || e.type === 'ball' || e.type === 'walk' || e.type === 'kick' || e.type === 'end') && pitched && !call) call = e.type === 'kick' ? 'kicked' : e.type; };
+    const dotOn = (x) => { const i = me.in, to = [x, r, 0]; let yaw = me.yaw, pitch = me.pitch; for (let m = 0; m < 6; m++) { const c = camAt({ x: me.x, y: me.y, z: me.z, yaw, pitch }); yaw = Math.atan2(to[0] - c[0], -(to[2] - c[2])); pitch = Math.atan2(to[1] - c[1], Math.hypot(to[0] - c[0], to[2] - c[2])); } i.yaw = yaw; i.pitch = pitch; };
+    driver = (i) => {
+      i.main = i.hands = i.jump = i.low = i.sprint = false; i.wx = i.wz = 0; i.at = null; i.pick = -1;
+      if (G.phase === 'pitch' || G.phase === 'pitched') dotOn(o.aimX);
+      const onMound = G.phase === 'pitch' && G.ball.state === 'held' && G.ball.holder === 0;
+      if (st === 'wait') {
+        if (!o.cards) { i.main = true; if (onMound) { st = 'slap'; t = 0; } }      // held down from before the pitch
+        else if (onMound && G.cards.stage && (o.slapFirst || G.cards.kick.pick >= 0)) { st = 'slap'; t = 0; res.hand = G.cards.pitch.hand.slice(); }
+        if (st !== 'slap') return;
+      }
+      if (st === 'slap') { if (t === 0 && o.cards) i.pick = o.card; i.main = true; t += DT; if (t >= o.slapHold) { st = 'still'; t = 0; } return; }
+      if (st === 'still') {
+        if (G.phase !== 'pitch' || G.ball.state !== 'held' || G.ball.holder !== 0) res.autoThrew = true;
+        t += DT; if (G.cards.stage || t < o.wait) return;
+        res.heldAfterCards = G.ball.state === 'held' && G.ball.holder === 0; res.phaseAfterCards = G.phase; res.card = G.cards.pitch.card;
+        if (res.autoThrew) { st = 'done'; return; }
+        st = 'wind'; t = 0;
+      }
+      if (st === 'wind') { if (t < o.hold) { i.main = true; t += DT; } else st = 'let'; return; }
+    };
+    for (let n = 0; n < 120 * 30 && !call && !(st === 'done'); n++) oneStep(false);
+    if (pitched) {
+      const b = ball, id = pitched.card;      // the ball one step out of the hand, traced on alone (no kids, no fence)
+      let time = DT; for (let s2 = 0; s2 < 120 * 8 && b.z < 0 && !b.stopped; s2++) { freeStep(b, DT); time += DT; }
+      Object.assign(res, { card: id || '', held: +pitched.held.toFixed(3), charge: +pitched.charge.toFixed(2), turnDeg: +(pitched.turn * 180 / Math.PI).toFixed(1), leaves: +pitched.speed.toFixed(2), hop: +pitched.hop.toFixed(2),
+        reached: b.z >= 0, plateX: +b.x.toFixed(2), plateUnder: +(b.y - r).toFixed(2), atPlate: +Math.hypot(b.vx, b.vz).toFixed(2), time: +time.toFixed(2), inLane: b.z >= 0 && Math.abs(b.x) <= P.lane && b.y - r <= T.laneTop, call: call || '' });
+    }
+    G.auto = was.auto; driver = was.driver; P.first = was.first; P.cards = was.cards; listen = was.listen; restart();
+    return res;
+  }
   window.kbLab = {
     set(key, value) { if (key in S.own) { S.own[key] = value; tune(); paintPanel(); } else { P[key] = value; syncBall(); } },
     autoplay(level) { G.auto = level === true ? .6 : (level || 0) / 10; },
     drive(fn) { driver = typeof fn === 'function' ? fn : null; },
-    simulate, start: begin, restart,
+    simulate, pitchTry, start: begin, restart,
     traceKick: (id, options) => traceKick(id, options), tracePitch: (id, options) => tracePitch(id, options),
     stats: () => tallyTo,
     raw: { G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
