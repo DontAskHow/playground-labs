@@ -1,0 +1,2346 @@
+<meta charset="utf-8">
+<title>Kickball Feel Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: the yard fills the left; a chalk-on-blacktop panel sits on the right (below on a phone). The dodgeball lab's page, as it is. */
+  :root {
+    --asphalt: #26262b; --slab: #303037; --line: #45454e; --chalk: #f7efd2; --dim: #b9b3a0;
+    --home: #e8432e; --away: #4f7cf0; --gold: #f2c230; --hot: #ff6a3d; --ink: #17171a; --good: #8fc7a4;
+    --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: Inter, "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { background: var(--asphalt); color: var(--chalk); font: 14px/1.45 var(--body); margin: 0; }
+  #app { display: grid; grid-template-columns: minmax(0, 1fr) 330px; height: 100%; }
+  #stage { position: relative; min-width: 0; min-height: 0; background: #fdeed6; overflow: hidden; user-select: none; }
+  #view { width: 100%; height: 100%; display: block; }
+  .hud { position: absolute; left: 0; right: 0; pointer-events: none; text-align: center; font-family: var(--display); font-weight: 700;
+    color: var(--chalk); text-shadow: 0 2px 0 var(--ink), 0 0 6px rgba(0,0,0,.55); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #score { top: 10px; font-size: 22px; letter-spacing: .04em; }
+  #pips { top: 40px; font-size: 19px; letter-spacing: .06em; word-spacing: .15em; }
+  #pips i { font-style: normal; letter-spacing: .14em; }
+  #pips .o { opacity: .35; }
+  #sight { top: 50%; left: 50%; right: auto; width: 8px; height: 8px; margin: -4px 0 0 -4px; padding: 0; border-radius: 50%; background: var(--chalk); box-shadow: 0 0 0 2px var(--ink); }
+  #hint { bottom: 12px; font: 600 12px/1.4 var(--body); letter-spacing: .05em; text-transform: uppercase; }
+  /* The comic words: over the kid or the ball they belong to. */
+  #words { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .word { position: absolute; left: 0; top: 0; font: 700 30px/1 var(--display); letter-spacing: .03em; white-space: nowrap; color: var(--chalk);
+    -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); will-change: transform, opacity; }
+  .word.big { color: var(--gold); font-size: 40px; }
+  /* The reveal at the kick: the two played cards, big and tilted, for a moment. */
+  .splash { position: absolute; left: 0; top: 0; display: flex; gap: 12px; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+  .splash img { width: 112px; height: auto; filter: drop-shadow(0 5px 0 #17171a); }
+  .splash img:first-child { transform: rotate(-9deg) translateY(6px); } .splash img:last-child { transform: rotate(7deg); }
+  @media (max-width: 820px) { .splash img { width: 78px; } }
+  #cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; background: rgba(23,23,26,.8); text-align: center; cursor: pointer; padding: 16px; overflow-y: auto; }
+  #cover h1 { font: 700 30px/1.1 var(--display); margin: 0; text-wrap: balance; }
+  #cover p { margin: 0; max-width: 60ch; color: var(--dim); }
+  #cover p b { color: var(--chalk); }
+  #cover kbd { font: 600 12px var(--body); background: var(--slab); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--chalk); }
+  #panel { overflow-y: auto; padding-block: 16px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; border-left: 1px solid var(--line); }
+  #panel h2 { font: 700 13px/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin: 0 0 6px; }
+  #panel h3 { font: 700 11px/1.2 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 8px 0 0; }
+  #panel p { margin: 0; color: var(--dim); font-size: 13px; }
+  #panel p + p { margin-top: 6px; }
+  #panel p b { color: var(--chalk); font-weight: 600; }
+  #version { font-size: 12px; letter-spacing: .04em; }
+  .dials { display: grid; gap: 9px; }
+  .dial { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; font-size: 13px; }
+  .dial output { font-variant-numeric: tabular-nums; color: var(--gold); }
+  .dial input { grid-column: 1 / -1; width: 100%; accent-color: var(--gold); margin: 0; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row button { font: 600 13px/1 var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--dim); cursor: pointer; }
+  .row button[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  textarea { font: 14px/1.4 var(--body); color: var(--chalk); background: var(--slab); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 70px; resize: vertical; }
+  label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--dim); }
+  :is(button, input, textarea):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #saved { font-size: 12px; color: var(--dim); }
+  /* The bank: every card, in or out of the deal, and a button to put it in your next hand. */
+  #bank { display: grid; gap: 2px; margin-top: 6px; }
+  .card-row { display: grid; grid-template-columns: auto 6px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--dim); min-height: 30px; }
+  .card-row b { color: var(--chalk); font: 700 12px/1.2 var(--display); letter-spacing: .05em; }
+  .card-row span.fam { width: 6px; height: 18px; border-radius: 2px; }
+  .card-row small { color: var(--dim); font-size: 12px; }
+  .card-row input { accent-color: var(--gold); margin: 0; width: 16px; height: 16px; }
+  .card-row button { font: 600 12px/1 var(--body); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--dim); cursor: pointer; }
+  .card-row button[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  @media (max-width: 820px) { html, body { height: auto; } #app { grid-template-columns: minmax(0, 1fr); height: auto; } #stage { height: 62vh; } #panel { border-left: 0; border-top: 1px solid var(--line); } .word { font-size: 22px; } .word.big { font-size: 28px; } }
+</style>
+
+<div id="app">
+  <div id="stage">
+    <canvas id="view"></canvas>
+    <div class="hud" id="score"></div>
+    <div class="hud" id="pips"></div>
+    <div id="words"></div>
+    <div class="hud" id="sight"></div>
+    <div class="hud" id="hint"></div>
+    <div id="cover">
+      <h1>Kickball, four a side</h1>
+      <p>You are the red kid with the gold ring, the whole match. Your side kicks in turn and runs the bases; three outs and you take the field. Most runs after three innings wins.</p>
+      <p><b>Kick:</b> hold click to wind up, let go to swing. Your foot finds the ball if it is near. It goes <b>where you look</b>: look up to lift it, down to drive it along the ground. A quick click is a bunt. Run into it for more. <b>Time it so the ball is right at your foot: a clean kick does what its card says; late tops it, early pops it up, off to one side spins it away.</b></p>
+      <p><b>Cards:</b> before each pitch you are dealt three kinds of kick. Look across them, click to slap one down; the kick still goes where you look. On the mound you get three pitches the same way. <b>Nothing is pitched until both cards are down.</b></p>
+      <p><b>Move:</b> you walk; <b>hold Shift to sprint</b>. Left Ctrl is one low move: a <b>slide</b> at a sprint, a <b>dive</b> on the move (hands out), a duck standing still.</p>
+      <p><b>Run:</b> you run the bases yourself. On a base you are safe. Off one, a throw that hits you puts you out and sends you flying: <b>jump it, slide under it, or dive back to the base</b>.</p>
+      <p><b>Field:</b> right click puts your hands out for a moment; catch a kick before it lands and the kicker is out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. When it is your inning on the mound, the same click rolls the pitch.</p>
+      <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look &nbsp; <kbd>click</kbd> kick, throw, pitch &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>esc</kbd> pause</p>
+      <p>Controller: left stick move, right stick look, <kbd>RT</kbd> kick / throw / pitch, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
+      <p style="color:var(--chalk);font-weight:600">Click to play</p>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div>
+      <h2>Lab 06 · 30 Nov 2026</h2>
+      <p id="version">Lab 06 · 30 Nov 2026</p>
+      <p><b>New:</b> the ball is a lively rubber playground ball, and each kick card is a different way of striking it, so each one flies and bounces its own way. Watch the seam for its spin.</p>
+      <p>One hand of three kick cards, dealt from a bank of twelve kinds of kick (one from each family: <b style="color:#ff6a3d">power</b>, <b style="color:#f2c230">bend</b>, <b style="color:#8fc7a4">ground</b>). The kick goes where you look, as without cards. The pitcher is dealt three pitch cards from a bank of ten at the same moment; nothing is pitched until both cards are down.</p>
+      <p>The kick card turns over at the kick; the pitch card stands face down by the mound and turns over when the ball reaches the plate, so read the ball. A fast pitch met clean comes off harder; a slow one gives nothing back. The trickier the card, the tighter its sweet spot.</p>
+      <p><b>New:</b> you walk, and <b>hold Shift to sprint</b>: the kid leans in and pumps its arms, and the view opens a little. Left Ctrl is one low move, chosen by your pace: a <b>slide</b> at a sprint, a <b>dive</b> on the move (hands out: dive onto a ball, or back to a base), a duck standing still.</p>
+      <p>Kickball made from what the games already have: <b>four square's one-button kick</b> (a tap is a bunt, a hold is a boot, decided when you let go), tetherball's <b>where I look</b> and <b>step into it</b>, and dodgeball's camera, hands, throw and <b>the hit that sends a kid flying</b>.</p>
+      <p>Four a side, and you are one kid all match: you kick in your turn, run the bases yourself, and field, taking the mound one inning in four.</p>
+      <p>The ball has a <b>sweet spot</b> just in front of your kicking foot. Let go so the pitch reaches it while your foot is live: a clean kick does its card's job (PERFECT). Late, the foot gets on top of it and tops it along the ground; early, it reaches under it and pops it up softly; a ball off to one side is met on its other side and spins away; a ball up off the ground is met underneath and climbs.</p>
+      <p>While your side kicks and you wait your turn, the camera watches from behind home, at normal speed.</p>
+    </div>
+    <div class="row" id="sides"></div>
+    <div class="row"><button type="button" id="again">Restart (R)</button><button type="button" id="practice" aria-pressed="false">Practice: your side kicks all the time</button><button type="button" id="cardsBtn" aria-pressed="true">Cards</button></div>
+    <div>
+      <h2>The bank</h2>
+      <p>Ticked cards are in the deal. <b>Next</b> puts a card in your next hand.</p>
+      <div id="bank"></div>
+    </div>
+    <div>
+      <h2>Is this the feeling?</h2>
+      <div class="row" id="vote"></div>
+    </div>
+    <label for="note" style="display:grid;gap:4px"><span style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)">Anything you want to say</span><textarea id="note"></textarea></label>
+    <div>
+      <h2>Dials</h2>
+      <p>A higher computer level reacts sooner, reads the ball better, places its kicks and picks the right out.</p>
+    </div>
+    <div class="dials" id="dials"></div>
+    <div class="row"><button type="button" id="reset">Reset dials</button></div>
+    <label class="check"><input type="checkbox" id="sound" checked> Sound</label>
+    <div id="saved">Your marks are kept in this browser.</div>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="ball.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+  // ==== RULES BEGIN ============================================================================================
+  // Everything from here to RULES END is the game itself: no page, no drawing, no clock but its own. It steps 120
+  // times a second from the kids' inputs and a seeded dice (for the computer's kids only), so the same inputs always
+  // give the same match.
+  //
+  // Kickball, four a side, made of what the other games already have.
+  //
+  //   The kick.   Four square's one button. Press winds the kicking leg back; let go and the foot is live for a
+  //               moment, and finds the ball if it is within reach (contact is easy). A release before 0.14 s is a
+  //               tap: a bunt. Otherwise the charge decides the speed. The ball leaves toward what the dot is on
+  //               (tetherball's "where I look"), and the kid's own speed along the kick goes into it ("step into
+  //               it"). Lab 06: the kick is a foot meeting the ball (THE BALL, below): the card is how the foot
+  //               strikes it, the timing and the ball's place against the sweet spot move where on the ball it lands
+  //               (late: on top; early, or a ball up off the ground: underneath; off to one side: the other side),
+  //               and the pitch as it arrives (its pace, spin, rise or drop) goes into the kick. There is no dice in it.
+  //   The pitch.  The same button, from the pitcher's circle: it rolls the ball toward where the dot is, slow for a
+  //               tap and fast for a full hold; looking up makes it bounce. It must cross the plate inside the lane.
+  //   Fielding.   Dodgeball's hands, throw and hit, with dodgeball's numbers. Hands out for a moment: a kick caught
+  //               before it lands puts the kicker out. A ball on the ground is picked up by running onto it. A throw
+  //               goes to exactly what the dot is on. A teammate standing on a base catches a throw by itself. A
+  //               runner off a base who is hit by a throw is out and is sent flying.
+  //   Running.    The kicker runs the bases in order. On a base a runner is safe. Off one, a throw can hit it, a
+  //               fielder holding the ball can touch it, and a forced runner is out if a fielder holding the ball
+  //               stands on the base it must reach first.
+  //   The rules.  Classic. Three outs and the sides change; most runs after the innings wins; a tie plays on.
+  //               Three strikes (a swing that misses, a kick that lands foul, a fair pitch left alone) is out;
+  //               three balls walk. Over the fence in the air is a home run. On a caught fly the runners go back to
+  //               their bases free. The play is dead when the pitcher holds the ball inside the circle: a runner
+  //               less than halfway goes back, otherwise on.
+  //
+  // THE PHYSICS. The ball is the house ball: the red playground ball, 48 cm, 0.40 kg, a hollow rubber shell, with real
+  // gravity, air drag growing with the square of its speed, the lift of its spin, the knuckle of a ball with none, and
+  // bouncing, gripping and biting off the ground, the fence and the kids the way a lively rubber ball does; the kick is
+  // a foot striking it (all in THE BALL, below). Every contact is tested along the whole of its path in the step. Two
+  // numbers are the game's and not the world's: the air's push on this big ball (drag and spin lift) is about 0.4 of a
+  // real one's, so it flies like a heavier ball; and how far a struck kid is sent.
+  //
+  // Home plate is at the middle of the world and the diamond runs toward -z: first base is to the right (+x) of a
+  // kicker looking out. P is what the panel changes; T is fixed for this lab. The ball, its numbers and its cards' physical
+  // records are Astra's module, KB (ball.js); BT is the module's tune, kept equal to the dials (syncBall).
+  const KB = window.KickballBall;
+  const DT = KB.DT;
+  const T = {
+    tall: 1.4, low: .8, eye: 1.2, hip: .75,       // a kid, real size: its head tops out at 1.4 m, ducked at 0.8
+    r: .3,                                        // how close two kids can stand, and how near the fence
+    head: .27, trunk: .27, leg: .1,               // how thick the parts of a kid are
+    upTime: .08, stopTime: .06,                   // on the ground a kid closes on the pace it wants with these time constants: 95% of top speed in 0.24 s, stopped in 0.18 s (tag's approved feel)
+    airAccel: 14, kidGrav: 30, getUp: .24, tuck: .35,
+    diveTime: .28, diveUp: 2.4, diveCd: 1,        // the dive: the dodgeball lab's
+    camBack: 4.6, camUp: .8, camRight: .6,        // where the kid is seen from: behind, above and a little to the right
+    handOut: .55, handLift: 1,                    // the hands: this far in front of the chest, moved this far by a full look up or down
+    catchRest: .45, throwRest: .3, pickup: .75, pickSpeed: 12,
+    windSlow: .8, reachSlow: .6, kickRest: .2,
+    tumble: 1.1,                                  // how long a struck kid tumbles
+    kidGrip: .5, kidBite: .1,                     // a kid's body grips the ball like this (the share kept straight off each part is the part's own)
+    stopSpeed: 18,                                // a ball rolling flat along the ground can be stopped by running onto it up to this fast (a bouncing one, pickSpeed)
+    fenceTall: 1.6, backTall: 3.6,                // the outfield fence (low enough that only a near-perfect kick clears it); the backstop and the side fences
+    baseR: .8, circle: 1.6, tagR: .8,             // standing this near a base's middle is standing on it
+    laneTop: .6,                                  // a fair pitch crosses the plate with its underside below this
+    sweetSide: .2,                                // the sweet spot sits this far right of the kid's middle (in front of the right foot)
+    ready: 1.6, between: 1.0, after: 1.8, end: 4, stall: 2.5, longest: 30,
+  };
+  const DEFAULTS = {
+    level: 5, innings: 3, path: 12, fence: 30, first: 0, practice: 0,
+    ball: 48, bounce: .8, drag: .18, grav: 9.8, grip: .8, bite: .65, magnus: .35, knuckle: 1,
+    kickTap: 7, kickFull: 24, kickCharge: .6, kickWin: .2, reach: 1.2, lift: 17, step: 1, sweet: .45, sweetW: .7, weak: .5, sweetOn: 1,
+    cards: 1, cardLimit: 0,
+    pitchSlow: 4.5, pitchFast: 11, pitchHop: 4, lane: .9,
+    tap: 21, full: 64, wind: .6, catchWin: .25,
+    walk: 4.2, sprint: 8.4, jump: 1.6, slide: 3, dive: 4.5, look: 1,
+  };
+  const P = Object.assign({}, DEFAULTS);
+  P.bankOff = {};      // cards switched out of the deal in the panel (by id)
+  const BT = KB.makeTune();      // the ball's tune: its defaults, with the dials copied over them
+  function syncBall() { for (const key in BT) if (typeof P[key] === 'number') BT[key] = P[key]; BT.bendPitch = BEND_PITCH; }      // copy the dials into the ball's tune (called whenever they change)
+  const ballR = () => P.ball / 200;
+  const air = () => .5 * 1.2 * Math.PI * ballR() * ballR() / BT.mass * P.drag;      // the air's push against the house ball over its weight, per (m/s) squared
+  const catchR = () => .14 + ballR();      // a ball whose middle comes this near the hands is caught
+
+  // ---- The cards (design/kickball/card-bank.md). Before every pitch the kicker and the pitcher are each dealt three, one
+  // from each family, by the match's own seeded dice; each slaps one down; nothing is pitched until both are down. After
+  // the deal nothing is chance: the same card, kick and pitch always give the same ball.
+  // Lab 06: a kick card is a WAY OF STRIKING THE BALL, and the ball does the rest (THE BALL, below). Each card's physical
+  // record lives in ball.js (KickballBall.KICKS; this page keeps only what it shows and deals, and rest) and says:
+  //   pace          how hard the foot is swung (a share of the charged kick);
+  //   e0 eL lo hi   how high a clean one leaves: e0 + eL times the look's height (plus the lift), kept between lo and hi;
+  //   a d           where on the ball the foot meets it, clean, in radii from its middle: a across (+ its right side), d up
+  //                 and down (+ over the top, - under it). Under spins it back and lifts it; over spins it forward and
+  //                 drives it down; a side spins it about the upright, and it bends;
+  //   bu bs         the foot brushing across the ball as it strikes it: up (+) or down, right (+) or left (up across the
+  //                 ball spins it forward, down across it back);
+  //   tw            the foot turning over as it strikes, rad/s about the push (+ clockwise as the kicker sees it): the
+  //                 ball, squashed flat against the foot, is twisted with it, so it spins about the line it travels on,
+  //                 and that kicks it sideways at each bounce (+ to the right) and curls it while it skids;
+  //   foot          the foot's own numbers, where the card changes them (a toe-poke barely grips; a stiff leg is heavier);
+  //   ball          another ball for this one kick (a CANNONBALL is four times as heavy, and dead);
+  //   w             how wide its sweet spot is (times the width dial): the stronger the trick, the tighter;
+  //   rest          how much longer the kid takes to find its feet after the kick, at half pace;
+  //   bend          HOOK and SLICE: the swing is turned so that a clean one comes down on the look's line, having bent onto it;
+  //   flip          SKITTER: which side it is struck on (so which way it jinks first) comes from the kick's own numbers;
+  //   still         WOBBLER: the toe-poke is placed to leave the ball with no spin at all, whatever spin it came in with.
+  // A scuffed kick does the card's way of striking only partly (as much as it is clean): what is left is the plain
+  // mis-hit of wherever the foot met the ball, weaker and more honest.
+  const KICKS = [
+    { id: 'boot', word: 'BOOT', fam: 'power', job: 'the honest one: driven through, carries' },
+    { id: 'liner', word: 'LINER', fam: 'power', job: 'flat and fast, skids on', rest: .3 },
+    { id: 'moon', word: 'MOON BALL', fam: 'power', job: 'towering backspin: hangs' },
+    { id: 'cannon', word: 'CANNONBALL', fam: 'power', job: 'heavy and dead: bowls a kid', rest: .4 },
+    { id: 'hook', word: 'HOOK', fam: 'bend', job: 'sidespin: bends left, kicks left' },
+    { id: 'slice', word: 'SLICE', fam: 'bend', job: 'sidespin: bends right, kicks right' },
+    { id: 'wobbler', word: 'WOBBLER', fam: 'bend', job: 'no spin: knuckles side to side' },
+    { id: 'chip', word: 'CHIP', fam: 'bend', job: 'a quick blooper over the infield' },
+    { id: 'skitter', word: 'SKITTER', fam: 'ground', job: 'spun across: kicks sideways each skip', rest: .7 },
+    { id: 'worm', word: 'WORM BURNER', fam: 'ground', job: 'topspin: skids, then rolls fast', rest: .6 },
+    { id: 'dead', word: 'DEAD DROP', fam: 'ground', job: 'heavy backspin: lands and dies' },
+    { id: 'hopper', word: 'HOPPER', fam: 'ground', job: 'chopped down: big lively hops', rest: .35 },
+  ].map((c) => Object.assign({}, KB.KICKS.find((p) => p.id === c.id), c));      // the strike's physical record, from ball.js
+  // A pitch card is a way of rolling the ball from the hand: its speed (a share of the charged pitch), how much of the
+  // look's hop it keeps (hop) and a hop of its own (up, m/s), and the spin the hand puts on it: top (1 rolls true; more
+  // is topspin, which kicks it on at each bounce; below 0 is backspin, which skids and brakes it), gyro (rad/s about the
+  // line it travels on: it kicks sideways off each bounce and curves while it skids) and side (rad/s about the upright:
+  // it spins like a top, and comes off the foot sideways). Three are fitted to the pitch as it is rolled: curve (the
+  // gyro that has moved it BEND_PITCH sideways by the plate), lob (the hop that first lands it this far short of where it
+  // is aimed) and stall (the backspin that brakes it to a creep this far short). A gyro or side spin's sign, which way it
+  // goes, comes from the pitch's own numbers.
+  const PITCHES = [
+    { id: 'roller', word: 'ROLLER', fam: 'pace', job: 'smooth and straight' },
+    { id: 'heater', word: 'HEATER', fam: 'pace', job: 'flat and very fast' },
+    { id: 'change', word: 'CHANGE-UP', fam: 'pace', job: 'backspin: fast, then brakes' },
+    { id: 'bouncer', word: 'BOUNCER', fam: 'bounce', job: 'big bounces all the way in' },
+    { id: 'latehop', word: 'LATE HOP', fam: 'bounce', job: 'lobbed: lands short, hops up' },
+    { id: 'stall', word: 'STALL', fam: 'bounce', job: 'backspin: dies short' },
+    { id: 'jitter', word: 'JITTER', fam: 'bounce', job: 'spun across: jinks each bounce' },
+    { id: 'incurve', word: 'IN-CURVE', fam: 'bend', job: 'spun: breaks in at the kicker' },
+    { id: 'outcurve', word: 'OUT-CURVE', fam: 'bend', job: 'spun: breaks away' },
+    { id: 'spinner', word: 'SPINNER', fam: 'bend', job: 'spins like a top: kicks off sideways' },
+  ].map((c) => Object.assign({}, KB.PITCHES.find((p) => p.id === c.id), c));      // the release's physical record, from ball.js
+  const FAMS = { kick: ['power', 'bend', 'ground'], pitch: ['pace', 'bounce', 'bend'] };
+  const CARD = {}; for (const c of KICKS) CARD[c.id] = Object.assign({ role: 'kick' }, c); for (const c of PITCHES) CARD[c.id] = Object.assign({ role: 'pitch' }, c);
+  const BEND_PITCH = 1;      // how far an IN-CURVE or OUT-CURVE has moved sideways by the time it reaches the plate, m
+
+  let rngState = 1;
+  function rng() { rngState = (rngState + 0x6D2B79F5) | 0; let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  const bell = () => (rng() + rng() + rng() - 1.5) / 1.5;      // about -1 to 1, mostly near 0
+
+  // The yard: a diamond with the base path `path` long, inside a fence `fence` from home. The fence is a closed
+  // shape that bulges outward everywhere, so a ball or a kid is inside it when it is inside every one of its sides.
+  let YD = null, Ykey = '';
+  function yard() {
+    const key = P.path + ' ' + P.fence;
+    if (YD && Ykey === key) return YD;
+    const d = P.path / Math.SQRT2, F = Math.max(P.fence, 2 * d + 6), back = 8, side = P.path * .9 + 1.2, end = 62 * Math.PI / 180;
+    const pts = [[-side, back], [side, back]];
+    for (let n = 0; n <= 20; n++) { const a = end - 2 * end * n / 20; pts.push([F * Math.sin(a), -F * Math.cos(a)]); }
+    const edges = [];
+    for (let n = 0; n < pts.length; n++) {
+      const a = pts[n], b = pts[(n + 1) % pts.length], ex = b[0] - a[0], ez = b[1] - a[1], l = Math.hypot(ex, ez);
+      let nx = -ez / l, nz = ex / l;
+      if ((0 - a[0]) * nx + (-F * .4 - a[1]) * nz < 0) { nx = -nx; nz = -nz; }      // pointing in
+      const outfield = n >= 2 && n < pts.length - 2;
+      edges.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], nx, nz, len: l, tall: outfield ? T.fenceTall : T.backTall });
+    }
+    const bases = [[0, 0], [d, -d], [0, -2 * d], [-d, -d]];
+    const deep = -2 * d - Math.min(5, (F - 2 * d) * .4);
+    YD = { d, F, back, side, pts, edges, bases, mound: [0, -d], box: [-.55, 2.6],      // the kicker starts left of the plate, as a right-footed kicker stands, so the pitch is seen coming past its right side
+      spots: [[0, -d], [d + 1.3, -d - 2.2], [-d - 1.3, -d - 2.2], [0, deep]], names: ['pitcher', 'first', 'third', 'deep'] };
+    Ykey = key;
+    return YD;
+  }
+  const baseAt = (n) => yard().bases[((n % 4) + 4) % 4];
+  const fairAt = (x, z) => (x - z) / Math.SQRT2 >= -ballR() && (-x - z) / Math.SQRT2 >= -ballR();      // between the foul lines (on a line is fair)
+  const pastBases = (x, z) => (x - z) / Math.SQRT2 > P.path || (-x - z) / Math.SQRT2 > P.path;      // beyond first or third base along the lines
+  function insideYard(x, z, pad) { for (const e of yard().edges) if ((x - e.ax) * e.nx + (z - e.az) * e.nz < pad) return false; return true; }
+
+  const G = { t: 0, n: 0, kids: [], ball: null, events: [], phase: 'ready', pause: 0, after: '', inning: 1, half: 0, bat: 0, outs: 0, strikes: 0, balls: 0,
+    runs: [0, 0], next: [0, 0], kicker: -1, playT0: 0, pitchT0: 0, playId: 0, atBat: 0, held: 0, auto: 0, winner: -1, kickInfo: null, path: null, pathK: null, plan: null, matchNo: 0,
+    force: { kick: '', pitch: '' } };      // force: a card the panel puts into the player's next hand (seat 0's), once
+  const noCards = () => ({ stage: '', shown: G.t, kick: { hand: [], pick: -1, card: '' }, pitch: { hand: [], pick: -1, card: '' }, pitchShown: false });
+  const emit = (type, more) => G.events.push(Object.assign({ type, t: G.t }, more));
+  const lying = (k) => k.slideT > 0 || k.diveT > 0 || k.downT > 0;
+  const diving = (k) => k.lie === 'dive' && (k.diveT > 0 || k.downT > 0);
+  const slideAt = () => (P.walk + P.sprint) / 2;      // low at this pace or more is a slide; below it, on the move, a dive
+  const gaitOf = (pace) => clamp((pace - P.walk) / Math.max(.5, P.sprint - P.walk), 0, 1);      // 0 a walk, 1 a sprint
+  const tallOf = (k) => lerp(T.tall, T.low, k.duck);
+  const sight = (k) => { const c = Math.cos(k.pitch); return [Math.sin(k.yaw) * c, Math.sin(k.pitch), -Math.cos(k.yaw) * c]; };
+  const chest = (k) => [k.x, k.y + tallOf(k) * .62, k.z];
+  const handsAt = (k) => {
+    if (diving(k)) return [k.x + k.dx * .95, Math.max(ballR(), k.y + .32), k.z + k.dz * .95];      // a dive: hands out ahead, low
+    const c = chest(k); return [c[0] + Math.sin(k.yaw) * T.handOut, Math.max(ballR(), c[1] + Math.sin(k.pitch) * T.handLift), c[2] - Math.cos(k.yaw) * T.handOut];
+  };
+  const handOf = (k) => [k.x + Math.cos(k.yaw) * .36, k.y + tallOf(k) * .86, k.z + Math.sin(k.yaw) * .36];      // the throwing hand, up by the right shoulder
+  const carryAt = (k) => { const o = .2 + ballR(); return [k.x + Math.cos(k.yaw) * o * .8 + Math.sin(k.yaw) * o, k.y + tallOf(k) * .55, k.z + Math.sin(k.yaw) * o * .8 - Math.cos(k.yaw) * o]; };
+  const camAt = (k) => { const s = sight(k); return [k.x - s[0] * T.camBack + Math.cos(k.yaw) * T.camRight, Math.max(.3, k.y * .6 + T.eye + T.camUp - s[1] * T.camBack), k.z - s[2] * T.camBack + Math.sin(k.yaw) * T.camRight]; };
+  const speedOf = (b) => Math.hypot(b.vx, b.vy, b.vz);
+  const flat = (a, b) => Math.hypot(a[0] - b[0], a[a.length === 2 ? 1 : 2] - b[b.length === 2 ? 1 : 2]);
+  const at2 = (k) => [k.x, k.z];
+  const teamOf = (team) => G.kids.filter((k) => k.team === team);
+  const kidOf = (team, slot) => G.kids[team * 4 + slot];
+  const spotOf = (k) => (k.slot + G.inning - 1) % 4;      // fielding places turn each inning: 0 pitcher, 1 first, 2 third, 3 deep
+  const pitcherOf = (team) => teamOf(team).find((k) => spotOf(k) === 0);
+  const runners = () => G.kids.filter((k) => k.run && k.state === 'in');
+  function baseIndexAt(k) { for (let n = 0; n < 4; n++) { const b = baseAt(n); if (Math.hypot(k.x - b[0], k.z - b[1]) <= T.baseR) return n; } return -1; }
+  const inCircle = (k) => { const m = yard().mound; return Math.hypot(k.x - m[0], k.z - m[1]) <= T.circle; };
+  const standsSafe = (k) => baseIndexAt(k) >= 0 || inCircle(k);      // a fielder here catches a teammate's throw by itself
+
+  // The kid's shape, as the parts a ball can touch: head, trunk, two legs. Each is a rod with rounded ends: from one
+  // point to another, this thick, and (last) the share of its speed a ball keeps coming straight off it.
+  function parts(k) {
+    const out = [], lie = lying(k);
+    let fx = Math.sin(k.yaw), fz = -Math.cos(k.yaw);
+    if (lie) { fx = k.dx; fz = k.dz; }
+    const rx = -fz, rz = fx;
+    const rod = (s1, u1, f1, s2, u2, f2, r, keep) => out.push([k.x + rx * s1 + fx * f1, k.y + u1, k.z + rz * s1 + fz * f1, k.x + rx * s2 + fx * f2, k.y + u2, k.z + rz * s2 + fz * f2, r, keep]);
+    if (lie && k.lie === 'dive') {      // a dive: flat along the ground, head first (the dodgeball lab's)
+      rod(0, .3, .55, 0, .3, .55, T.head, .45); rod(0, .3, .2, 0, .3, -.1, T.trunk, .3);
+      rod(.11, .24, -.25, .11, .2, -.8, T.leg, .35); rod(-.11, .24, -.25, -.11, .2, -.8, T.leg, .35);
+    } else if (lie) {      // a slide: flat along the ground, feet first
+      rod(0, .3, -.55, 0, .3, -.55, T.head, .45); rod(0, .3, -.2, 0, .3, .1, T.trunk, .3);
+      rod(.11, .2, .25, .11, .16, .8, T.leg, .35); rod(-.11, .2, .25, -.11, .16, .8, T.leg, .35);
+    } else {
+      const d = k.duck, hip = lerp(.5, .3, d), foot = Math.min(hip, T.leg + Math.min(T.tuck, k.y * .5)), headUp = lerp(1.13, .53, d), headOut = lerp(0, .22, d);
+      rod(0, headUp, headOut, 0, headUp, headOut, T.head, .45); rod(0, hip + .1, 0, 0, lerp(.82, .5, d), lerp(0, .1, d), T.trunk, .3);
+      rod(.13, hip, 0, .13, foot, 0, T.leg, .35); rod(-.13, hip, 0, -.13, foot, 0, T.leg, .35);
+    }
+    return out;
+  }
+  function gap(s, x, y, z) {      // how far a point is from a rod's middle line, and the nearest point on that line
+    const bx = s[3] - s[0], by = s[4] - s[1], bz = s[5] - s[2], l2 = bx * bx + by * by + bz * bz;
+    const t = l2 ? clamp(((x - s[0]) * bx + (y - s[1]) * by + (z - s[2]) * bz) / l2, 0, 1) : 0, px = s[0] + bx * t, py = s[1] + by * t, pz = s[2] + bz * t;
+    return [Math.hypot(x - px, y - py, z - pz), px, py, pz];
+  }
+  // Does a ball of radius R, going in a straight line from `from` to `to` in one step, touch this rod on the way?
+  function sweep(s, from, to, R) {
+    const reach = s[6] + R;
+    const at = (t) => { const x = from[0] + (to[0] - from[0]) * t, y = from[1] + (to[1] - from[1]) * t, z = from[2] + (to[2] - from[2]) * t, g = gap(s, x, y, z); return [t, g[0], x, y, z, g[1], g[2], g[3]]; };
+    const start = at(0);
+    if (start[1] <= reach) return start;
+    if (at(.5)[1] > reach + Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) * .5) return null;
+    let lo = 0, hi = 1;
+    for (let n = 0; n < 18; n++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; if (at(a)[1] <= at(b)[1]) hi = b; else lo = a; }
+    const nearest = (lo + hi) / 2;
+    if (at(nearest)[1] > reach) return null;
+    lo = 0; hi = nearest;
+    for (let n = 0; n < 16; n++) { const mid = (lo + hi) / 2; if (at(mid)[1] > reach) lo = mid; else hi = mid; }
+    return at(hi);
+  }
+
+  function newKid(id, team, slot) {
+    return { id, team, slot, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, dist: 0, ph: 0, state: 'off', duck: 0, slideT: 0, slideV: 0, diveT: 0, diveCd: 0, lie: '', dx: 0, dz: -1, downT: 0,
+      winding: false, what: '', age: 0, charge: 0, kickT: 0, kickTap: false, kickCharge: 0, kickNear: false, kickDone: false, follow: 0, rest: 0, throwT: 0, throwWhat: '',
+      catchT: 0, catchCd: 0, run: null, hitT: 0, turn: 0, turnV: 0, hx: 0, hz: -1,
+      was: { main: false, hands: false, jump: false, low: false }, in: { wx: 0, wz: 0, yaw: 0, pitch: 0, main: false, hands: false, jump: false, low: false, sprint: false, at: null, pick: -1 }, ai: {} };
+  }
+  function newMatch(seed) {
+    if (seed !== undefined) rngState = seed | 0;
+    G.kids = [];
+    for (let team = 0; team < 2; team++) for (let slot = 0; slot < 4; slot++) G.kids.push(newKid(G.kids.length, team, slot));
+    G.ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, px: 0, py: 0, pz: 0, state: 'held', holder: -1, by: -1, team: -1, serial: 0, skip: {},
+      kick: false, fly: false, judged: '', crossed: false, lane: false, called: '', aimId: -1, landed: null, card: null, m: BT.mass, keep: 1, dead: 0, age: 0, rot: 0, ph: 0, plain: false };
+    G.t = 0; G.inning = 1; G.half = 0; G.runs = [0, 0]; G.next = [0, 0]; G.cards = noCards(); G.n = 0; G.events.length = 0; G.winner = -1; G.playId = 0; G.atBat = 0; G.matchNo++; G.plan = null; G.path = null; G.pathK = null;
+    G.bat = P.first ? 1 : 0;
+    startHalf();
+  }
+  function startHalf() {
+    const Y = yard();
+    G.outs = 0; G.strikes = 0; G.balls = 0; G.kicker = -1; G.kickInfo = null;
+    for (const k of G.kids) {
+      Object.assign(k, { run: null, vx: 0, vy: 0, vz: 0, y: 0, duck: 0, slideT: 0, downT: 0, diveT: 0, diveCd: 0, winding: false, kickT: 0, catchT: 0, catchCd: 0, throwT: 0, rest: 0, follow: 0, hitT: 0, turn: 0, knock: false, ai: {} });
+      if (k.team === G.bat) { k.state = 'off'; const s = benchAt(k); k.x = s[0]; k.z = s[1]; k.yaw = 0; }
+      else { k.state = 'in'; const s = Y.spots[spotOf(k)]; k.x = s[0]; k.z = s[1]; k.yaw = Math.atan2(-k.x, k.z); }
+      k.pitch = 0; k.in.yaw = k.yaw; k.in.pitch = 0;
+    }
+    G.phase = 'ready'; G.pause = T.ready; G.after = '';
+    giveBall(pitcherOf(1 - G.bat));
+    emit('half', { team: G.bat, inning: G.inning, half: G.half });
+  }
+  function benchAt(k) { return [-4.2 - k.slot * .95, 3.4]; }
+  function giveBall(k) { const b = G.ball, c = carryAt(k); Object.assign(b, { state: 'held', holder: k.id, x: c[0], y: c[1], z: c[2], px: c[0], py: c[1], pz: c[2], vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, kick: false, fly: false, fielded: false, judged: '', called: '', skip: {}, card: null }); plainBall(b); }
+  // The deal: one card from each family still in the bank, by the match's own dice, in family order (left to right). A
+  // card the panel forces goes into the player's next hand in place of the one of its family.
+  function deal(role, k) {
+    const bank = role === 'kick' ? KICKS : PITCHES, on = bank.filter((c) => !P.bankOff[c.id]), hand = [];
+    for (const fam of FAMS[role]) { const list = on.filter((c) => c.fam === fam); if (list.length) hand.push(list[Math.floor(rng() * list.length)].id); }
+    const rest = on.filter((c) => !hand.includes(c.id));
+    while (hand.length < 3 && rest.length) hand.push(rest.splice(Math.floor(rng() * rest.length), 1)[0].id);
+    if (!hand.length) hand.push(bank[0].id);      // the whole bank switched out: the honest card
+    const f = G.force[role];
+    if (f && k && k.id === 0) {
+      if (CARD[f] && !hand.includes(f)) { const n = hand.findIndex((id) => CARD[id].fam === CARD[f].fam); if (n >= 0) hand[n] = f; else if (hand.length < 3) hand.push(f); else hand[1] = f; }
+      G.force[role] = '';
+    }
+    return hand;
+  }
+  // The next kicker: whoever is next in the order and not on a base (in practice, you, whenever you are free).
+  function newAtBat() {
+    const team = G.bat;
+    let kicker = null;
+    if (P.practice && team === 0 && !G.kids[0].run) kicker = G.kids[0];
+    for (let n = 0; n < 4 && !kicker; n++) { const slot = (G.next[team] + n) % 4, k = kidOf(team, slot); if (!k.run) { kicker = k; G.next[team] = (slot + 1) % 4; } }
+    if (!kicker) kicker = kidOf(team, G.next[team]);
+    G.kicker = kicker.id; G.strikes = 0; G.balls = 0; G.atBat++;
+    setupPitch(true);
+  }
+  // Everyone to their places for a pitch: the kicker in the box, runners on their bases, the pitcher in the circle
+  // with the ball, the computer's fielders back at their spots. (Your own kid is left where it is, unless it pitches.)
+  function setupPitch(fresh) {
+    const Y = yard();
+    for (const k of G.kids) {
+      Object.assign(k, { vx: 0, vy: 0, vz: 0, y: 0, slideT: 0, downT: 0, diveT: 0, diveCd: 0, duck: 0, winding: false, kickT: 0, kickDone: false, catchT: 0, catchCd: 0, throwT: 0, rest: 0, follow: 0, ai: {} });
+      if (k.state === 'hit') { k.state = k.knock ? 'in' : 'off'; k.knock = false; k.turn = 0; }
+      if (k.team === G.bat) {
+        if (k.id === G.kicker) { k.run = null; k.state = 'in'; k.x = Y.box[0]; k.z = Y.box[1]; k.yaw = 0; }
+        else if (k.run) { const b = baseAt(k.run.last); Object.assign(k.run, { start: k.run.last, forced: false, free: false }); k.state = 'in'; k.x = b[0]; k.z = b[1] + (k.run.last === 0 ? 0 : .01); k.yaw = Math.atan2(-k.x, k.z); }
+        else { k.state = 'off'; if (fresh) { const s = benchAt(k); k.x = s[0]; k.z = s[1]; } }
+      } else {
+        k.state = 'in';
+        const spot = spotOf(k);
+        if (spot === 0 || k.id !== 0 || G.auto) { const s = Y.spots[spot]; k.x = s[0]; k.z = s[1]; }
+        k.yaw = Math.atan2(-k.x, k.z);
+      }
+      k.in.yaw = k.yaw; k.in.pitch = 0; k.pitch = 0;
+    }
+    giveBall(pitcherOf(1 - G.bat));
+    G.phase = 'pitch'; G.plan = null; G.path = null; G.pathK = null; G.held = 0; G.kickInfo = null;
+    G.cards = noCards();      // the two hands: dealt now, at the same moment; everything holds until both cards are down
+    if (P.cards) { G.cards.stage = 'pick'; G.cards.kick.hand = deal('kick', G.kids[G.kicker]); G.cards.pitch.hand = deal('pitch', pitcherOf(1 - G.bat)); }
+    if (fresh) emit('up', { seat: G.kicker });
+  }
+  function endPlay(after, pause) {
+    if (G.phase === 'dead' && (G.after === 'side' || G.after === 'over')) return;      // the half is already over
+    if (G.phase !== 'dead') emit('end', { after, kicked: G.ball.kick, since: G.t - (G.ball.kick ? G.playT0 : G.pitchT0) });
+    if (G.kickInfo && !G.kickInfo.done) { G.kickInfo.done = true; emit('result', { cls: G.kickInfo.cls, reach: G.kickInfo.reach, kind: G.kickInfo.kind, type2: G.kickInfo.type, dist: G.kickInfo.dist >= 0 ? G.kickInfo.dist : Math.hypot(G.ball.x, G.ball.z), playOut: G.outs > G.kickInfo.outs0, safe: !!G.kids[G.kickInfo.kicker].run }); }      // for the record: did the kicker end the play on a base?
+    G.phase = 'dead'; G.after = after; G.pause = pause;
+  }
+
+  function take(k, b) {
+    if (G.phase === 'play') { b.fielded = true; if (G.kickInfo && G.kickInfo.dist < 0) G.kickInfo.dist = Math.hypot(b.x, b.z); }      // for the record: how far the kick got before a fielder had it
+    b.state = 'held'; b.holder = k.id; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.card = null; plainBall(b);      // in a kid's hands it is the house ball again
+  }
+  function drop(k) { const b = G.ball; if (b.state !== 'held' || b.holder !== k.id) return; b.state = 'loose'; b.holder = -1; b.vx = k.vx * .5; b.vy = 2; b.vz = k.vz * .5; k.winding = false; }
+
+  // ==== THE BALL (Lab 06) ========================================================================================
+  // The ball is Astra's module, feel/07-kickball/ball.js (window.KickballBall, loaded before this script): one rubber
+  // playground ball, the house ball (48 cm, 0.40 kg, a hollow rubber shell), and one set of rules for it that every kick,
+  // pitch, throw and bounce goes through: its flight (drag, the lift of its spin, the knuckle of a ball with none), its
+  // bounce off the ground, the fence and the kids (the surface grips its skin and the rubber springs back), its skid and
+  // roll, and the foot striking it. Its numbers and its contract are in design/kickball/astra-ball-notes.md. A card may
+  // give it another sheet for one kick (b.m, b.keep, b.dead); it is the house ball again the moment a kid has it.
+  // This page keeps only the glue: the live dials are copied into one tune (BT, syncBall) whenever they change, and the
+  // page's own names below call the module with it and with the page's yard.
+  syncBall();
+  function plainBall(b) { return KB.plainBall(b, BT); }
+  function fly(b, h) { KB.fly(b, h, BT); }
+  function bounce(b, nx, ny, nz, e, bite, mu) { return KB.bounce(b, nx, ny, nz, e, bite, mu, BT); }
+  function groundHit(b) { return KB.groundHit(b, BT); }
+  function roll(b, h) { return KB.roll(b, h, BT); }
+  // The fence: a low kickboard, then chain-link above it. Over the top in the air is out of the yard ({ over }); off it,
+  // it comes back ({ into: how hard }). A `heavy` ball (a kicked CANNONBALL) is too heavy to clear it: it clangs off the rail.
+  function fenceHit(b, from, heavy) { return KB.fenceHit(b, from, heavy, yard().edges, BT); }
+  // One free step of a ball with nothing in its way but the ground (and, with `walls`, the yard's fence): for the kids'
+  // reads of it and for the measuring hook. Returns how hard it bounced off the ground (0 if it did not; -1 over the fence).
+  function freeStep(f, h, walls) { return KB.freeStep(f, h, walls ? yard().edges : null, BT); }
+  // A ball as a kid reads it. `know`: with the card in mind. A kid who has not read the card sees a plain house ball.
+  function copyBall(b, know) { return KB.copyBall(b, know, BT); }
+  function footHit(b, U, pa, pe, a, d, bs, bu, foot, tw) { return KB.footHit(b, U, pa, pe, a, d, bs, bu, foot, tw, BT); }
+  // How a throw leaves (at this speed, this way, with an overhand throw's backspin), and the throw that passes through `to`.
+  function thrown(from, ux, uz, rise, speed) { return KB.thrown(from, ux, uz, rise, speed, BT); }
+  function solve(from, to, speed, h) { return KB.solve(from, to, speed, h, BT); }
+  // A kid as the module's kick and pitch read it: where it stands, its look and run, and the point its dot is on.
+  function actorOf(k) { return { x: k.x, z: k.z, yaw: k.yaw, pitch: k.pitch || 0, vx: k.vx || 0, vz: k.vz || 0, hand: k.hand, in: { at: (k.in && k.in.at) || aimPoint(k, true) } }; }
+  // What the kid's dot is on: the first thing its line of sight (from where it is seen from) runs into. `bare`
+  // looks past the kids, at the ground or the fence.
+  function aimPoint(k, bare) {
+    const o = camAt(k), s = sight(k), r = ballR();
+    for (let t = T.camBack + .8; t < 80; t += .15) {
+      const x = o[0] + s[0] * t, y = o[1] + s[1] * t, z = o[2] + s[2] * t;
+      if (y <= r) return [x, r, z, -1];
+      if (!insideYard(x, z, r)) return [x, y, z, -1];
+      if (!bare) for (const f of G.kids) if (f !== k && f.state === 'in') for (const part of parts(f)) if (gap(part, x, y, z)[0] <= part[6] + .1) return [x, y, z, f.id];
+    }
+    return [o[0] + s[0] * 80, o[1] + s[1] * 80, o[2] + s[2] * 80, -1];
+  }
+
+  // What the main button does for this kid just now: kick, pitch, throw, or nothing.
+  function jobOf(k) {
+    const b = G.ball, mine = b.state === 'held' && b.holder === k.id;
+    if (mine) return G.phase === 'pitch' ? (spotOf(k) === 0 && !G.cards.stage ? 'pitch' : '') : G.phase === 'play' ? 'throw' : '';      // nobody pitches while the kicker is calling its shot
+    if (k.id === G.kicker && !k.run && (G.phase === 'pitch' || G.phase === 'pitched')) return G.cards.stage ? '' : 'kick';      // while choosing cards the main button slaps a card, it does not wind up
+    return '';
+  }
+  function release(k) {
+    const what = k.what; k.winding = false;
+    if (what === 'kick') {
+      const b = G.ball;
+      Object.assign(k, { kickT: P.kickWin, kickTap: k.age < .14, kickCharge: k.age < .14 ? 0 : k.charge, kickDone: false, kickGap: 9, kickErr: null, follow: .4,
+        kickNear: b.state === 'pitched' && Math.hypot(b.x - k.x, b.z - k.z) < 3.5 });
+      emit('swing', { seat: k.id, charge: k.charge, near: k.kickNear });
+    } else if (what === 'pitch') pitchBall(k);
+    else if (what === 'throw') throwBall(k);
+  }
+  // The sweet spot: a point just ahead of the kicking (right) foot, low, where the foot is at the bottom of its swing and
+  // fastest. Where the ball is against it when the foot meets it, along the kick (f: + still further out, the foot reaching
+  // and on its way up; - jammed in, the foot still coming down), across (s: + to the right) and how high it is off the
+  // ground (h), decides how clean the kick is AND where on the ball the foot lands. (For how clean, sideways counts a
+  // little more than along the kick, since it spins the ball away, and height only above shin height.)
+  function sweetErr(k, b) {
+    const dx = b.x - k.x, dz = b.z - k.z, f = dx * Math.sin(k.yaw) - dz * Math.cos(k.yaw), s = dx * Math.cos(k.yaw) + dz * Math.sin(k.yaw);
+    return { f: f - P.sweet, s: s - T.sweetSide, h: Math.max(0, b.y - ballR()) };
+  }
+  const gapOf = (e) => Math.hypot(e.f, e.s * 1.2, Math.max(0, e.h - .2));
+  const sweetGap = (k, b) => gapOf(sweetErr(k, b));
+  const quality = (gap, w) => { const c = Math.cos(Math.PI / 2 * Math.min(1, gap / Math.max(.05, P.sweetW * (w || 1)))); return c * c; };      // 1 at the sweet spot, falling smoothly to 0 at its width (each card has its own width)
+  // While the foot is live it finds the ball if it is within reach (contact is easy), and meets it where the ball comes
+  // nearest the sweet spot within the live moment: so it is the timing of the release, and where you stand, that make a
+  // clean kick. Let go too early and the foot meets it short of the spot; too late, past it.
+  function tryKick(k, last) {
+    const b = G.ball;
+    if (k.kickDone || b.state !== 'pitched' || b.called) return;      // one swing a pitch: a miss is a strike
+    const reach = Math.hypot(b.x - k.x, b.z - k.z) <= P.reach && b.y - ballR() <= T.hip && (b.x - k.x) * Math.sin(k.yaw) - (b.z - k.z) * Math.cos(k.yaw) >= -.15;      // near, no higher than the hip, not already behind
+    if (!reach) { if (k.kickGap < 9) kickBall(k, b, k.kickErr); return; }
+    const e = sweetErr(k, b), gap = gapOf(e);
+    if (gap > k.kickGap + 1e-4 || last) { kickBall(k, b, !k.kickErr || (last && gap <= k.kickGap) ? e : k.kickErr); return; }      // it has begun to move away from the spot, or the moment is up: the foot meets it
+    k.kickGap = gap; k.kickErr = e;
+  }
+  // The kick, worked out: the module's strike (ball.js kickOut). The page gives it the kid as it stands, the point its dot
+  // is on (k.in.at, or what aimPoint finds), the miss (err, as sweetErr: f reaching, s to the right, h off the ground) and
+  // the card's id ('plain' with cards off), so the module's own record of each card decides the strike: how hard (the
+  // charge, the kid's run into it, the card's pace, how clean), which way (the swing pointed so a clean strike leaves
+  // along the look at the card's height; a HOOK or SLICE so it comes down on the look's line), and where on the ball the
+  // foot lands (the card's place as far as the kick is clean, moved by the miss). Pure: it changes only the ball it is given.
+  function kickOut(k, b, err, type, tap, charge) {
+    const C = type && type !== 'plain' ? CARD[type] : null;
+    return KB.kickOut(actorOf(k), b, err, C && C.role === 'kick' ? type : 'plain', tap, charge, BT);
+  }
+  function kickBall(k, b, err) {
+    const r = ballR(), type = P.cards && G.cards.kick.card ? G.cards.kick.card : 'plain', C = type === 'plain' ? null : CARD[type];
+    const o = kickOut(k, b, err, type, k.kickTap, k.kickCharge);
+    Object.assign(b, { y: Math.max(b.y, r), state: 'kicked', kick: true, fly: true, fielded: false, by: k.id, team: k.team, judged: '', serial: b.serial + 1, skip: {}, landed: null, type,
+      card: C ? { id: type, role: 'kick', key: o.key, turn: o.turn } : null });
+    b.skip[k.id] = G.t + .5;
+    k.kickDone = true; k.kickT = 0; k.rest = T.kickRest + (C && C.rest ? C.rest : 0);      // a ball driven down hard, or a heavy one, takes the kid's balance a moment longer before it can run (half pace meanwhile)
+    const perfect = !k.kickTap && P.sweetOn > 0 && o.q >= .9;
+    const kind = k.kickTap ? 'bunt' : o.elev < .12 ? 'grounder' : o.elev < .32 ? 'liner' : 'fly';
+    const lookOff = Math.abs(wrap(Math.atan2(b.vx, -b.vz) - k.yaw));
+    startPlay(k);
+    const c = classify(b);
+    G.kickInfo = { kicker: k.id, kind, type, cls: c.cls, reach: c.reach, done: false, outs0: G.outs, dist: -1 };
+    emit('kick', { seat: k.id, speed: o.speed, elev: o.elev, kind, ktype: type, pcard: P.cards ? G.cards.pitch.card : '', perfect, q: o.q, lookOff, charge: k.kickCharge, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, heavy: !!(C && C.ball) });
+  }
+  // For the record only: is this kick straight at a fielder (where it is low enough to catch or pick up, in its first
+  // 2.5 s, it passes within 2 m of where a fielder stands), or well placed (no fielder within 5 m of it)?
+  // A second reading, "out of reach": no fielder, starting 0.4 s late at a sprint, can be under it before it lands or
+  // have it off the ground within 1.6 s.
+  function classify(b) {
+    const f = copyBall(b, true), field = teamOf(1 - G.bat);
+    let near = 99, reach = false, landed = false;
+    for (let s = 1; s <= 150; s++) {
+      const t = s / 60;
+      freeStep(f, 1 / 60);
+      if (f.y <= ballR()) landed = true;
+      if (!insideYard(f.x, f.z, 0)) break;
+      if (f.y <= 2.3 && Math.hypot(f.x, f.z) > 3) for (const k of field) { const d = Math.hypot(k.x - f.x, k.z - f.z); near = Math.min(near, d); if ((!landed || t <= 1.6) && d / P.sprint + .4 <= t) reach = true; }
+      if (f.stopped) break;
+    }
+    return { cls: near <= 2 ? 'at' : near >= 5 ? 'gap' : 'mid', reach };
+  }
+  function missKick(k) {
+    const b = G.ball;
+    if (k.kickNear && b.state === 'pitched' && !b.called) { b.called = 'strike'; emit('strike', { seat: k.id, why: 'swing', last: G.strikes >= 2, x: k.x, y: 1.6, z: k.z }); }
+  }
+  function startPlay(kicker) {
+    G.phase = 'play'; G.playT0 = G.t; G.playId++; G.held = 0; G.plan = null; G.path = null;
+    kicker.run = { last: 0, start: 0, forced: true, free: false };
+    // Forced: the kicker forces whoever is on first, who forces whoever is on second if first was taken, and so on.
+    let need = 1;
+    for (let n = 1; n <= 3; n++) {
+      const on = runners().find((k) => k !== kicker && k.run.last === n);
+      if (on) { on.run.start = n; on.run.forced = need === n; if (need === n) need = n + 1; }
+    }
+    for (const k of runners()) if (k !== kicker && k.run.last !== k.run.start) k.run.start = k.run.last;
+  }
+  // The pitch: the same button, from the pitcher's circle. It rolls the ball toward where the dot is, slow for a tap and
+  // fast for a full hold, and looking up lobs it. The hand puts a spin on it (with cards, the card's): that is the module's
+  // pitchOut (ball.js), given the pitch card's id ('plain' with cards off). Pure: it changes only the ball it is given.
+  function pitchOut(k, b, id, charge) {
+    const C = id ? CARD[id] : null;
+    return KB.pitchOut(actorOf(k), b, C && C.role === 'pitch' ? id : 'plain', charge, BT);
+  }
+  function pitchBall(k) {
+    const b = G.ball, id = P.cards && G.cards.pitch.card ? G.cards.pitch.card : '';
+    const o = pitchOut(k, b, id, k.charge);
+    Object.assign(b, { state: 'pitched', holder: -1, by: k.id, team: k.team, crossed: false, lane: false, called: '', serial: b.serial + 1, skip: {}, kick: false, fly: false, judged: '' });
+    k.throwT = T.throwRest; k.throwWhat = 'pitch';
+    G.phase = 'pitched'; G.pitchT0 = G.t;
+    emit('pitch', { seat: k.id, speed: o.speed, hop: o.hop, card: id, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
+  }
+  function throwBall(k) {
+    const b = G.ball, h = handOf(k), aim = k.in.at || aimPoint(k), s = sight(k), level = Math.hypot(s[0], s[2]) || 1;
+    const run = clamp((k.vx * s[0] + k.vz * s[2]) / level, -P.walk, P.sprint);      // running into it adds the runner's speed
+    const speed = Math.max(6, P.tap + (P.full - P.tap) * k.charge + run), v = solve(h, aim, speed, DT), Y = yard();
+    let x = h[0], z = h[2];
+    if (!insideYard(x, z, ballR() + .01)) { x = k.x; z = k.z; }
+    Object.assign(b, { x, y: h[1], z, vx: v.vx, vy: v.vy, vz: v.vz, wx: v.wx, wy: v.wy, wz: v.wz, state: 'thrown', holder: -1, by: k.id, team: k.team, serial: b.serial + 1, skip: {}, aimId: aim[3] === undefined ? -1 : aim[3], card: null }); plainBall(b);
+    b.skip[k.id] = G.t + .4;
+    k.throwT = T.throwRest; k.throwWhat = 'throw';
+    emit('throw', { seat: k.id, speed, charge: k.charge });
+  }
+
+  function keepIn(k) {
+    for (const e of yard().edges) {
+      const s = (k.x - e.ax) * e.nx + (k.z - e.az) * e.nz;
+      if (s < T.r) { k.x += e.nx * (T.r - s); k.z += e.nz * (T.r - s); const into = k.vx * e.nx + k.vz * e.nz; if (into < 0) { k.vx -= into * e.nx * (k.state === 'hit' ? 1.4 : 1); k.vz -= into * e.nz * (k.state === 'hit' ? 1.4 : 1); } }
+    }
+  }
+  function stepKid(k) {
+    const b = G.ball;
+    if (k.state === 'hit') {      // sent flying: it tumbles, turning over as it goes, until it comes to rest
+      k.vy -= T.kidGrav * DT; k.x += k.vx * DT; k.y += k.vy * DT; k.z += k.vz * DT; k.turn += k.turnV * DT;
+      if (k.y <= 0) {
+        k.y = 0;
+        if (k.vy < -3) { k.vy *= -.35; k.turnV *= .6; emit('thud', { seat: k.id }); } else k.vy = 0;
+        const f = Math.max(0, 1 - 4 * DT); k.vx *= f; k.vz *= f; k.turnV *= Math.max(0, 1 - 3 * DT);
+      }
+      keepIn(k);
+      k.hitT -= DT;
+      if (k.hitT <= 0 && k.y <= 0) { k.state = k.knock ? 'in' : 'off'; k.knock = false; k.turn = 0; }      // a fielder bowled over by a CANNONBALL gets up and plays on
+      return;
+    }
+    if (k.state === 'off') {      // out of the play: it walks to its side's bench
+      const s = k.team === G.bat ? benchAt(k) : yard().spots[spotOf(k)], dx = s[0] - k.x, dz = s[1] - k.z, d = Math.hypot(dx, dz), v = Math.min(3, d / DT);
+      k.vx = d > .01 ? dx / d * Math.min(v, 3) : 0; k.vz = d > .01 ? dz / d * Math.min(v, 3) : 0; k.vy = 0; k.y = 0;
+      k.x += k.vx * DT; k.z += k.vz * DT; k.dist += Math.hypot(k.vx, k.vz) * DT; k.ph += Math.hypot(k.vx, k.vz) * 2.6 * DT;
+      if (d > .3) k.yaw = Math.atan2(dx, -dz); else k.yaw = Math.atan2(-k.x, k.z) + Math.PI;
+      k.duck = 0; k.slideT = k.downT = k.diveT = 0; k.winding = false; k.catchT = 0;
+      return;
+    }
+    const i = k.in;
+    k.yaw = i.yaw; k.pitch = clamp(i.pitch, -1.2, 1.2);
+    const press = { main: i.main && !k.was.main, hands: i.hands && !k.was.hands, jump: i.jump && !k.was.jump, low: i.low && !k.was.low };
+    k.was.main = i.main; k.was.hands = i.hands; k.was.jump = i.jump; k.was.low = i.low;
+    k.throwT = Math.max(0, k.throwT - DT); k.catchCd = Math.max(0, k.catchCd - DT); k.rest = Math.max(0, k.rest - DT); k.follow = Math.max(0, k.follow - DT);
+    const live = G.phase === 'pitch' || G.phase === 'pitched' || G.phase === 'play', air = k.y > 0 || k.vy > 0;
+    let down = lying(k);
+    const mine = b.state === 'held' && b.holder === k.id;
+    if (k.catchT > 0) { k.catchT -= DT; if (k.catchT <= 0) { k.catchT = 0; k.catchCd = T.catchRest; emit('whiff', { seat: k.id }); } }
+    // The main button: hold to wind up, let go to kick, pitch or throw.
+    const job = live && !down ? jobOf(k) : '';
+    if (k.winding && k.what !== job) k.winding = false;
+    if (job && press.main && !k.winding && k.throwT <= 0 && k.kickT <= 0 && k.rest <= 0) { k.winding = true; k.what = job; k.age = 0; k.charge = 0; k.catchT = 0; }
+    if (k.winding) { k.age += DT; k.charge = Math.min(1, k.age / (k.what === 'kick' ? P.kickCharge : P.wind)); if (!i.main) release(k); }
+    if (k.kickT > 0) { tryKick(k, k.kickT <= DT + 1e-9); k.kickT -= DT; if (k.kickT <= 0) { k.kickT = 0; if (!k.kickDone) missKick(k); } }
+    // The other button: empty hands out, for a moment, where it looks.
+    if (live && !down && !mine && k.team !== G.bat && press.hands && k.catchT <= 0 && k.catchCd <= 0 && !k.winding) { k.catchT = P.catchWin; emit('reach', { seat: k.id }); }
+
+    const choosing = G.cards.stage && (k.id === G.kicker || mine);      // the kicker's and the pitcher's feet wait while the cards are out
+    let wx = live && !choosing ? i.wx : 0, wz = live && !choosing ? i.wz : 0;
+    const m = Math.hypot(wx, wz); if (m > 1) { wx /= m; wz /= m; }
+    const sprinting = live && i.sprint, pace = Math.hypot(k.vx, k.vz);      // winding up slows whatever pace it has to 0.8 (below)
+    k.diveCd = Math.max(0, k.diveCd - DT);
+    // Low is one committed move, chosen by pace: at a sprint a slide, feet first; on the move below that a dive, head
+    // first, hands out (a fielder can dive onto a ball, a runner back to a base); standing, a duck.
+    if (live && press.low && !air && !down && pace >= slideAt()) {
+      Object.assign(k, { dx: k.vx / pace, dz: k.vz / pace, slideV: pace, slideT: 2 * P.slide / pace, lie: 'slide', winding: false, catchT: 0 }); down = true;
+      emit('slide', { seat: k.id });
+    } else if (live && press.low && !air && !down && pace > 1.2 && k.diveCd <= 0) {
+      Object.assign(k, { dx: k.vx / pace, dz: k.vz / pace, diveT: T.diveTime, diveCd: T.diveCd, lie: 'dive', winding: false, vy: T.diveUp }); down = true;
+      if (k.team !== G.bat && !mine) k.catchT = T.diveTime + .12;
+      emit('dive', { seat: k.id });
+    }
+    k.duck = clamp(k.duck + (live && i.low && !air && !down && (k.duck > 0 || pace <= 1.2) ? 1 : -1) * DT / .08, 0, 1);
+    if (k.slideT > 0) {
+      const v = Math.max(0, Math.hypot(k.vx, k.vz) - k.slideV * k.slideV / (2 * P.slide) * DT); k.vx = k.dx * v; k.vz = k.dz * v; k.slideT -= DT;
+      if (k.slideT <= 0 || v < .8) { k.slideT = 0; k.downT = T.getUp; }
+    } else if (k.diveT > 0) {
+      k.diveT -= DT; const v = P.dive / T.diveTime * .85; k.vx = k.dx * v; k.vz = k.dz * v;
+      if (k.diveT <= 0) { k.diveT = 0; k.downT = T.getUp; }
+    } else if (k.downT > 0) {
+      k.downT = Math.max(0, k.downT - DT); const f = Math.max(0, 1 - 9 * DT); k.vx *= f; k.vz *= f;
+    } else {
+      const top = (sprinting ? P.sprint : P.walk) * (1 - .55 * k.duck) * (k.winding ? T.windSlow : 1) * (k.catchT > 0 || k.catchCd > 0 ? T.reachSlow : 1) * (k.rest > 0 ? .5 : 1);
+      const tx = wx * top, tz = wz * top;
+      if (air) { const a = T.airAccel * DT, ex = tx - k.vx, ez = tz - k.vz, el = Math.hypot(ex, ez); if (el <= a) { k.vx = tx; k.vz = tz; } else { k.vx += ex / el * a; k.vz += ez / el * a; } }
+      else { const f = 1 - Math.exp(-DT / (Math.hypot(tx, tz) >= pace - .05 ? T.upTime : T.stopTime)); k.vx += (tx - k.vx) * f; k.vz += (tz - k.vz) * f; }      // a short build-up and a short stop
+    }
+    if (live && press.jump && !air && !down) { k.vy = Math.sqrt(2 * T.kidGrav * P.jump); emit('jump', { seat: k.id }); }
+    k.x += k.vx * DT; k.z += k.vz * DT; k.y += k.vy * DT;
+    if (k.y > 0 || k.vy > 0) k.vy -= T.kidGrav * DT;
+    if (k.y <= 0) { k.y = 0; if (k.vy < 0) k.vy = 0; }
+    k.dist += Math.hypot(k.vx, k.vz) * DT;
+    k.ph += Math.hypot(k.vx, k.vz) * lerp(2.6, 1.7, gaitOf(Math.hypot(k.vx, k.vz))) * DT;      // the stride's phase: short quick steps at a walk, long ones at a sprint (for the drawing)
+    keepIn(k);
+    // Before the kick: the kicker in its box (room for a run-up), runners on their bases, the pitcher in the circle.
+    if (G.phase === 'pitch' || G.phase === 'pitched') {
+      const px = k.x, pz = k.z;
+      if (k.id === G.kicker && !k.run) { k.x = clamp(k.x, -2.2, 2.2); k.z = clamp(k.z, -.6, 4.5); }
+      else if (k.run) { const s = baseAt(k.run.last), dx = k.x - s[0], dz = k.z - s[1], d = Math.hypot(dx, dz); if (d > .45) { k.x = s[0] + dx / d * .45; k.z = s[1] + dz / d * .45; } }
+      else if (mine && G.phase === 'pitch') { const s = yard().mound, dx = k.x - s[0], dz = k.z - s[1], d = Math.hypot(dx, dz), lim = T.circle - .2; if (d > lim) { k.x = s[0] + dx / d * lim; k.z = s[1] + dz / d * lim; } }
+      if (k.x !== px) k.vx = 0;
+      if (k.z !== pz) k.vz = 0;
+    }
+    // A fielder with empty hands picks up a ball on the ground by running onto it.
+    if (G.phase === 'play' && k.team !== G.bat && b.state === 'loose' && (k.catchT <= 0 || diving(k)) && (!down || diving(k)) && b.y - ballR() < .5 && speedOf(b) <= (b.y <= ballR() + .02 && b.vy === 0 ? T.stopSpeed : T.pickSpeed) && Math.hypot(b.x - k.x, b.z - k.z) <= T.pickup + ballR() * .5) {
+      touchedBy(b);
+      take(k, b); emit('pickup', { seat: k.id });
+    }
+  }
+
+  // A kicked ball that a fielder touches is fair or foul by where it is at that moment.
+  function touchedBy(b) { if (b.kick && !b.judged) judge(b, fairAt(b.x, b.z) ? 'fair' : 'foul'); }
+  function judge(b, verdict) {
+    if (b.judged) return;
+    b.judged = verdict;
+    if (verdict === 'foul') foulBall();
+  }
+  function foulBall() {
+    const b = G.ball, kicker = G.kids[G.kicker];
+    emit('foul', { x: b.x, y: b.y + .4, z: b.z });
+    G.strikes++;
+    for (const k of runners()) if (k !== kicker) { k.run.last = k.run.start; k.run.forced = false; k.run.free = false; }
+    if (G.strikes >= 3) { kicker.run = null; out(kicker, 'strikes'); endPlay('next', T.between); }
+    else { kicker.run = null; endPlay('same', T.between); }
+    G.kickInfo = null;
+  }
+  // Out. Whoever was behind it no longer forces anyone ahead of it.
+  function out(k, why, by) {
+    if (k.run) for (const o of runners()) if (o !== k && o.run.forced && o.run.start > k.run.start) o.run.forced = false;
+    k.run = null;
+    if (why !== 'hit') k.state = 'off';
+    G.outs++;
+    emit('out', { seat: k.id, why, by, x: k.x, y: k.y + 1.6, z: k.z, outs: G.outs });
+    if (G.kickInfo && G.kickInfo.kicker === k.id && !G.kickInfo.done) { G.kickInfo.done = true; emit('result', { cls: G.kickInfo.cls, reach: G.kickInfo.reach, kind: G.kickInfo.kind, type2: G.kickInfo.type, dist: G.kickInfo.dist >= 0 ? G.kickInfo.dist : Math.hypot(G.ball.x, G.ball.z), playOut: G.outs > G.kickInfo.outs0, safe: false, why }); }
+    if (G.outs >= 3) endPlay('side', T.after);
+  }
+  function score(k) {
+    G.runs[k.team]++; k.run = null; k.state = 'off';
+    emit('score', { seat: k.id, team: k.team, x: k.x, y: 1.8, z: k.z });
+    if (G.kickInfo && G.kickInfo.kicker === k.id && !G.kickInfo.done) { G.kickInfo.done = true; emit('result', { cls: G.kickInfo.cls, reach: G.kickInfo.reach, kind: G.kickInfo.kind, type2: G.kickInfo.type, dist: G.kickInfo.dist >= 0 ? G.kickInfo.dist : Math.hypot(G.ball.x, G.ball.z), playOut: G.outs > G.kickInfo.outs0, safe: true }); }
+  }
+  // Sent flying, the way the ball was going, turning over: the reference lab's launch and tumble.
+  function strike(k, b, speed, nx, ny, nz, keep, at) {
+    const high = clamp((at[3] - (k.y + .7)) / .7, -1, 1), level = Math.hypot(b.vx, b.vz) || 1;
+    emit('hit', { seat: k.id, from: b.by, speed, x: at[2], y: at[3], z: at[4], high });
+    Object.assign(k, { state: 'hit', hitT: T.tumble, vx: b.vx * .38, vy: 4.2 + speed * .1, vz: b.vz * .38, hx: b.vx / level, hz: b.vz / level,
+      turn: 0, turnV: (high > -.15 ? -1 : 1) * (5 + speed * .2) * (.4 + .6 * Math.abs(high)), winding: false, catchT: 0, slideT: 0, downT: 0, diveT: 0, duck: 0 });
+    bounce(b, nx, ny, nz, keep, T.kidBite, T.kidGrip); b.skip[k.id] = G.t + .6; b.state = 'loose';
+    out(k, 'hit', b.by);
+  }
+  // Bowled over (a CANNONBALL): the same tumble as a struck runner, but nobody is out by it; a catch still holds.
+  function knock(k, vx, vz, speed) {
+    const level = Math.hypot(vx, vz) || 1;
+    emit('hit', { seat: k.id, from: G.ball.by, speed, x: k.x, y: k.y + 1, z: k.z, high: .3, knock: true });
+    Object.assign(k, { state: 'hit', knock: true, hitT: T.tumble, vx: vx * .3, vy: 3.4 + speed * .08, vz: vz * .3, hx: vx / level, hz: vz / level,
+      turn: 0, turnV: -(5 + speed * .2) * .6, winding: false, catchT: 0, slideT: 0, downT: 0, diveT: 0, duck: 0 });
+  }
+  function catchBall(k, b) {
+    const flyKick = b.state === 'kicked' && b.fly, was = b.state;
+    take(k, b); k.catchT = 0; k.catchCd = .12;
+    if (flyKick) {
+      b.judged = b.judged || 'caught';
+      const kicker = G.kids[b.by];
+      emit('caught', { seat: k.id, kicker: kicker.id, kind: G.kickInfo ? G.kickInfo.kind : '', ktype: G.kickInfo ? G.kickInfo.type : '', x: k.x, y: k.y + 1.9, z: k.z });
+      for (const o of runners()) if (o !== kicker) { o.run.free = true; o.run.forced = false; o.run.last = o.run.start; }      // back to their bases, free
+      if (kicker.run) out(kicker, 'caught', k.id);
+    } else {
+      if (was !== 'thrown') touchedBy(b);
+      emit('catch', { seat: k.id, x: k.x, y: k.y + 1.9, z: k.z });
+    }
+  }
+  // What the ball touches first on its way from `from` to where it is now: hands that are out, a fielder on a base
+  // taking a teammate's throw, or a part of a kid. Whichever comes first along its path is what happens.
+  function touch(b, from) {
+    const r = ballR(), speed = speedOf(b), to = [b.x, b.y, b.z];
+    let first = null;
+    for (const k of G.kids) {
+      if (k.state !== 'in' || b.skip[k.id] > G.t) continue;
+      const field = k.team !== G.bat, offer = (kind, hit, part) => { if (hit && (!first || hit[0] < first.hit[0])) first = { k, kind, hit, part }; };
+      if (field && k.catchT > 0 && (!lying(k) || diving(k))) { const h = handsAt(k); offer('catch', sweep([h[0], h[1], h[2], h[0], h[1], h[2], 0, 0], from, to, catchR()), null); }
+      if (field && b.state === 'thrown' && b.team === k.team && !lying(k) && standsSafe(k)) { const c = chest(k); offer('catch', sweep([c[0], c[1] - .35, c[2], c[0], c[1] + .45, c[2], .38, 0], from, to, r), null); }
+      if (!field && b.state !== 'thrown') continue;      // a kicked or loose ball goes by a runner
+      for (const part of parts(k)) offer(field ? 'body' : 'hit', sweep(part, from, to, r), part);
+    }
+    if (!first) return;
+    const hit = first.hit, k = first.k, n = hit[1] || 1, nx = (hit[2] - hit[5]) / n, ny = (hit[3] - hit[6]) / n, nz = (hit[4] - hit[7]) / n;
+    b.x = hit[2]; b.y = hit[3]; b.z = hit[4];
+    const cannon = b.state === 'kicked' && b.fly && b.card && b.card.id === 'cannon', bvx = b.vx, bvz = b.vz;      // a CANNONBALL in the air bowls over whoever catches it or is struck by it
+    if (first.kind === 'catch') { catchBall(k, b); if (cannon) knock(k, bvx, bvz, speed); return; }
+    if (first.kind === 'hit' && k.run && !k.run.free && baseIndexAt(k) < 0) return strike(k, b, speed, nx, ny, nz, first.part[7], hit);
+    bounce(b, nx, ny, nz, first.part[7], T.kidBite, T.kidGrip); b.skip[k.id] = G.t + .3;
+    if (cannon && first.kind === 'body') knock(k, bvx, bvz, speed);
+    if (first.kind === 'body' && b.state === 'kicked') touchedBy(b);      // off a fielder: still in the air, still a catch
+    else if (b.state === 'thrown') b.state = 'loose';
+    if (first.kind === 'body') emit('deflect', { seat: k.id, speed, nx, ny, nz, heavy: cannon });
+  }
+  function stepBall() {
+    const b = G.ball, r = ballR();
+    b.px = b.x; b.py = b.y; b.pz = b.z;
+    if (b.state === 'held') {
+      const k = G.kids[b.holder], carry = carryAt(k), h = handOf(k), s = Math.sin(k.yaw), c = Math.cos(k.yaw);
+      let at = carry;
+      if (k.winding && k.what === 'throw') at = [h[0] - s * .3 * k.charge, h[1], h[2] + c * .3 * k.charge];
+      else if (k.winding && k.what === 'pitch') { const q = .45 * k.charge - .1; at = [k.x + c * .32 - s * q, k.y + .5 - .12 * k.charge, k.z + s * .32 + c * q]; }      // swung back low, to roll it
+      b.x = at[0]; b.y = Math.max(r, at[1]); b.z = at[2];
+      if (!insideYard(b.x, b.z, r)) { b.x = k.x; b.z = k.z; }
+      b.px = b.x; b.py = b.y; b.pz = b.z; return;
+    }
+    if (b.state === 'gone') return;
+    const from = [b.x, b.y, b.z];
+    fly(b, DT);
+    if (b.state === 'kicked' || b.state === 'thrown' || b.state === 'loose') touch(b, from);
+    if (b.state === 'held') return;
+    if (fence(b, from)) return;
+    if (b.y < r) {      // the ground
+      b.y = r;
+      if (b.vy < -1) emit('bounce', { speed: groundHit(b), x: b.x, z: b.z, heavy: !!(b.card && CARD[b.card.id].ball) }); else b.vy = 0;
+      if (b.state === 'kicked') { b.fly = false; b.state = 'loose'; b.landed = [b.x, b.z]; if (pastBases(b.x, b.z)) judge(b, fairAt(b.x, b.z) ? 'fair' : 'foul'); }
+      else if (b.state === 'thrown') b.state = 'loose';
+    }
+    if (b.y <= r && b.vy === 0) roll(b, DT);
+  }
+  // The fence in play: over the top in the air is out of the yard (a CANNONBALL is too heavy for a home run: it clangs
+  // off the top rail); off it, the ball is live and judged where it is.
+  function fence(b, from) {
+    const hit = fenceHit(b, from, !!(b.card && b.card.id === 'cannon' && b.state === 'kicked'));
+    if (!hit) return false;
+    if (hit.over) { over(b, hit.x, hit.z); return true; }
+    emit('fence', { speed: hit.into, x: hit.x, y: hit.y, z: hit.z, nx: hit.nx, nz: hit.nz, heavy: !!(b.card && CARD[b.card.id].ball) });
+    if (b.state === 'kicked') { b.fly = false; b.state = 'loose'; touchedBy(b); }
+    else if (b.state === 'thrown') b.state = 'loose';
+    return false;
+  }
+  function over(b, x, z) {
+    const was = b.state, kicked = b.kick && was === 'kicked' && b.fly;
+    b.state = 'gone'; b.vx = b.vy = b.vz = 0;
+    emit('gone', { x, y: T.fenceTall, z });
+    if (G.phase === 'pitched') return;
+    if (G.phase !== 'play') return;
+    if (kicked) { if (fairAt(x, z)) homeRun(x, z); else judge(b, 'foul'); return; }
+    if (b.kick && was !== 'thrown' && !b.fielded && b.judged !== 'foul') { if (b.judged === 'fair' || fairAt(x, z)) { b.judged = 'fair'; twoBases(); } else judge(b, 'foul'); return; }
+    deadBall();
+  }
+  function homeRun(x, z) {
+    const b = G.ball; b.judged = 'fair';
+    emit('hr', { x, y: 3, z, seat: G.kicker });
+    for (const k of runners().sort((a, c) => c.run.last - a.run.last)) score(k);
+    walkOff();
+    endPlay('next', T.after + .6);
+    G.kickInfo = null;
+  }
+  // A fair kick that bounces over the fence: everyone takes two bases from where they started.
+  function twoBases() {
+    emit('two', { seat: G.kicker });
+    const list = runners().sort((a, c) => c.run.start - a.run.start);
+    for (const k of list) { k.run.last = k.id === G.kicker ? 2 : k.run.start + 2; if (k.run.last >= 4) score(k); }
+    for (const k of runners()) { k.run.free = false; k.run.forced = false; }
+    walkOff();
+    endPlay('next', T.after);
+  }
+
+  // Runners touching bases in order, scoring, and the outs a fielder holding the ball makes.
+  function stepBases() {
+    const b = G.ball;
+    for (const k of runners()) {
+      const r = k.run, on = baseIndexAt(k);
+      if (r.free) { if (on === r.start % 4) r.free = false; continue; }
+      if (on < 0) continue;
+      const next = r.last + 1;
+      if (next <= 4 && on === next % 4) {
+        r.last = next;
+        if (r.forced && next === r.start + 1) r.forced = false;
+        if (next === 4) { score(k); continue; }
+        const p = baseAt(next), close = (b.state === 'thrown' && Math.hypot(b.x - p[0], b.z - p[1]) < 6) || (b.state === 'held' && G.kids[b.holder].team !== k.team && Math.hypot(G.kids[b.holder].x - p[0], G.kids[b.holder].z - p[1]) < 5);
+        if (close) emit('safe', { seat: k.id, x: k.x, y: 1.8, z: k.z });
+      }
+    }
+    if (b.state !== 'held' || G.phase !== 'play') return;
+    const f = G.kids[b.holder];
+    if (f.team === G.bat || f.state !== 'in') return;
+    const fb = baseIndexAt(f);
+    for (const k of runners()) {
+      if (G.phase !== 'play') return;
+      const r = k.run;
+      if (r.forced && fb >= 0 && fb === (r.start + 1) % 4 && r.last === r.start) { out(k, 'force', f.id); continue; }      // beaten to the base it had to reach
+      if (!r.free && baseIndexAt(k) < 0 && Math.hypot(f.x - k.x, f.z - k.z) < T.tagR && Math.abs(f.y - k.y) < 1.2) out(k, 'tag', f.id);      // touched with the ball
+    }
+  }
+  // Dead ball: a runner less than halfway to the next base goes back, otherwise on; a runner who must move up for the
+  // one behind it does.
+  function deadBall() {
+    const list = runners().map((k) => {
+      const r = k.run, on = baseIndexAt(k);
+      let to;
+      if (r.free) to = r.start;
+      else if (on >= 0 && (on === r.last % 4)) to = r.last;
+      else { const a = baseAt(r.last), c = baseAt(r.last + 1), lx = c[0] - a[0], lz = c[1] - a[1], p = ((k.x - a[0]) * lx + (k.z - a[1]) * lz) / (lx * lx + lz * lz); to = p < .5 ? r.last : r.last + 1; }
+      if (k.id === G.kicker && to < 1) to = 1;      // the kicker cannot go back to the plate
+      return { k, to, s: r.last + (to > r.last ? .5 : 0) };
+    }).sort((a, c) => a.s - c.s || a.to - c.to);
+    let prev = 0;
+    for (const e of list) { e.to = Math.max(e.to, prev + 1); prev = e.to; }
+    for (const e of list.sort((a, c) => c.to - a.to)) {
+      e.k.run.last = e.to; e.k.run.free = false; e.k.run.forced = false;
+      if (e.to >= 4) score(e.k);
+    }
+    emit('dead', {});
+    walkOff();
+    endPlay('next', T.between);
+  }
+  function walkOff() {
+    if (P.practice || G.half !== 1 || G.inning < P.innings) return;
+    if (G.runs[G.bat] > G.runs[1 - G.bat]) { G.winner = G.bat; G.phase = 'dead'; G.after = 'over'; G.pause = T.after; }
+  }
+  function walk() {
+    const kicker = G.kids[G.kicker];
+    emit('walk', { seat: kicker.id, x: kicker.x, y: 1.8, z: kicker.z });
+    let prev = 1;
+    const list = runners().sort((a, c) => a.run.last - c.run.last);
+    for (const k of list) { if (k.run.last === prev) { k.run.last = prev + 1; prev = k.run.last; if (k.run.last >= 4) score(k); } else break; }
+    kicker.run = { last: 1, start: 1, forced: false, free: false };
+    walkOff();
+    endPlay('next', T.between);
+  }
+  function callPitch(c) {
+    const kicker = G.kids[G.kicker];
+    if (c === 'strike') {
+      if (!G.ball.called) emit('strike', { seat: kicker.id, why: 'looking', last: G.strikes >= 2, x: kicker.x, y: 1.6, z: kicker.z });
+      G.strikes++;
+      if (G.strikes >= 3) { out(kicker, 'strikes'); endPlay('next', T.between); } else endPlay('same', T.between);
+    } else {
+      emit('ball', { seat: kicker.id, last: G.balls >= 2, x: 0, y: 1, z: 0 });
+      G.balls++;
+      if (G.balls >= 3) walk(); else endPlay('same', T.between);
+    }
+  }
+  function halfOver() {
+    const firstTeam = P.first ? 1 : 0, secondTeam = 1 - firstTeam;
+    for (const k of G.kids) k.run = null;
+    if (P.practice) { G.outs = 0; G.phase = 'ready'; G.pause = T.ready; emit('half', { team: G.bat, inning: G.inning, half: G.half }); for (const k of teamOf(G.bat)) k.state = 'off'; return; }
+    if (G.half === 0) {
+      if (G.inning >= P.innings && G.runs[secondTeam] > G.runs[firstTeam]) return matchOver(secondTeam);
+      G.half = 1; G.bat = secondTeam;
+    } else {
+      if (G.inning >= P.innings && G.runs[0] !== G.runs[1]) return matchOver(G.runs[0] > G.runs[1] ? 0 : 1);
+      G.inning++; G.half = 0; G.bat = firstTeam;
+    }
+    startHalf();
+  }
+  function matchOver(team) { G.winner = team; G.phase = 'over'; G.pause = T.end; emit('match', { team, runs: G.runs.slice() }); }
+
+  function step() {
+    G.t += DT; G.n++;
+    if (G.phase === 'ready' || G.phase === 'dead' || G.phase === 'over') {
+      G.pause -= DT;
+      if (G.pause <= 0) {
+        if (G.phase === 'ready') newAtBat();
+        else if (G.phase === 'over') newMatch();
+        else if (G.after === 'side') halfOver();
+        else if (G.after === 'over') matchOver(G.winner);
+        else if (G.after === 'next') newAtBat();
+        else setupPitch(false);
+      }
+    }
+    // The cards: while both hands are out, the kicker and the pitcher each play one (a kid's `pick` is the card it slaps
+    // down). Nothing is pitched until both are down. With a time limit, an unpicked hand plays its middle card.
+    if (G.cards.stage) {
+      if (G.phase !== 'pitch') G.cards.stage = '';
+      else {
+        const late = P.cardLimit > 0 && G.t - G.cards.shown >= P.cardLimit;
+        for (const role of ['kick', 'pitch']) {
+          const h = G.cards[role], k = role === 'kick' ? G.kids[G.kicker] : pitcherOf(1 - G.bat);
+          if (h.pick >= 0 || !k) continue;
+          const p = late ? Math.min(1, h.hand.length - 1) : k.in.pick;
+          if (p >= 0 && p < h.hand.length) { h.pick = p; h.card = h.hand[p]; emit('card', { seat: k.id, role, pick: p, card: h.card }); }
+        }
+        if (G.cards.kick.pick >= 0 && G.cards.pitch.pick >= 0) G.cards.stage = '';
+      }
+    }
+    const order = G.n % 2 ? G.kids : G.kids.slice().reverse();      // the turn order flips each step, so neither side wins every race to the ball
+    for (const k of order) stepKid(k);
+    for (let a = 0; a < G.kids.length; a++) for (let c = a + 1; c < G.kids.length; c++) {
+      const p = G.kids[a], q = G.kids[c];
+      if (p.state !== 'in' || q.state !== 'in') continue;
+      const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);
+      if (d >= T.r * 2 || d === 0) continue;
+      const push = (T.r * 2 - d) / 2; p.x -= dx / d * push; p.z -= dz / d * push; q.x += dx / d * push; q.z += dz / d * push;
+    }
+    stepBall();
+    const b = G.ball, r = ballR();
+    if (G.phase === 'pitched') {      // the pitch: across the plate inside the lane, or not
+      if (!b.crossed && b.state === 'pitched' && b.z >= 0) { b.crossed = true; b.lane = Math.abs(b.x) <= P.lane && b.y - r <= T.laneTop; }
+      if (b.state === 'gone' || b.z > 3.6 || (speedOf(b) < .25 && b.y <= r + .01) || G.t - G.pitchT0 > 6) callPitch(b.called || (b.crossed && b.lane ? 'strike' : 'ball'));
+    }
+    // The pitch card turns over when the ball reaches the plate (kicked, missed or let go): until then the kicker reads the ball.
+    if (G.cards.pitch.card && !G.cards.pitchShown && G.phase !== 'pitch' && (G.phase !== 'pitched' || b.z >= -.3)) { G.cards.pitchShown = true; emit('reveal', { role: 'pitch', card: G.cards.pitch.card }); }
+    if (G.phase === 'play') {
+      stepBases();
+      if (G.phase === 'play' && b.kick && !b.judged && b.state === 'loose' && (pastBases(b.x, b.z) || (speedOf(b) < .4 && b.y <= r + .02))) judge(b, fairAt(b.x, b.z) ? 'fair' : 'foul');
+    }
+    if (G.phase === 'play') {      // dead when the pitcher holds the ball in the circle
+      if (b.state === 'held' && G.kids[b.holder].team !== G.bat) {
+        const f = G.kids[b.holder];
+        G.held = runners().every((k) => k.run.free || baseIndexAt(k) === k.run.last % 4) ? G.held + DT : 0;
+        const forcedShort = runners().some((k) => k.run.forced && k.run.last === k.run.start);      // a forced runner still has to reach its base: the play goes on until it does or is out
+        if (!forcedShort && ((spotOf(f) === 0 && inCircle(f)) || G.held > T.stall)) deadBall();
+      } else G.held = 0;
+      if (G.phase === 'play' && G.t - G.playT0 > T.longest) deadBall();
+    }
+  }
+
+  // ---- The computer's kids --------------------------------------------------------------------------------------
+  // `skill` runs 0 to 1. A computer kid presses the same buttons a person does and moves with the same keys; the one
+  // thing it is spared is the dot: it names the point it throws, kicks or pitches at.
+  // The ball's way ahead, as a kid would read it (shared by everyone on the field, read again a few times a second).
+  // `know`: read with the card in mind. Without it a kid reads the ball as a plain one: not its spin, its weight or its
+  // knuckle, so a HOOK fools it until it bends, a SKITTER until it jinks, a DEAD DROP until it bites, a CHANGE-UP until
+  // it brakes. Once the card has flipped, a kid who has read it (by its level, and a moment late) reads the real ball.
+  // Each point carries how many times the ball has bounced by then (h).
+  function ahead(know) {
+    const b = G.ball, sig = G.matchNo + ':' + b.serial + ':' + b.state + ':' + b.holder, slot = know && b.card ? 'pathK' : 'path';
+    if (G[slot] && G[slot].sig === sig && G.n - G[slot].n < 6) return G[slot].pts;
+    const f = copyBall(b, slot === 'pathK'), pts = [];
+    let h = 0;
+    if (b.state === 'held') { const k = G.kids[b.holder]; pts.push({ t: 0, x: k.x, y: 1, z: k.z, vy: 0 }); }
+    else for (let s = 1; s <= 240; s++) {
+      if (freeStep(f, 1 / 60) > 0) h++;
+      if (f.stopped) { pts.push({ t: s / 60, x: f.x, y: f.y, z: f.z, vy: 0, h, stop: true }); break; }
+      if (!insideYard(f.x, f.z, 0)) { f.x = clamp(f.x, -40, 40); pts.push({ t: s / 60, x: f.x, y: f.y, z: f.z, vy: f.vy, h, stop: true }); break; }
+      pts.push({ t: s / 60, x: f.x, y: f.y, z: f.z, vy: f.vy, h });
+    }
+    G[slot] = { sig, n: G.n, pts };
+    return pts;
+  }
+  function goTo(k, x, z, share) {
+    const dx = x - k.x, dz = z - k.z, d = Math.hypot(dx, dz);
+    if (d < .12) { k.in.wx = k.in.wz = 0; return d; }
+    const ease = Math.min(1, d / .6);
+    k.in.wx = dx / d * (share || 1) * ease; k.in.wz = dz / d * (share || 1) * ease; return d;
+  }
+  const face = (k, x, z) => { k.in.yaw = Math.atan2(x - k.x, -(z - k.z)); };
+  // How soon this kid can be where the ball will be, and where.
+  function meet(k, pts, late) {
+    for (const p of pts) if (p.y < 2.3 && Math.hypot(p.x - k.x, p.z - k.z) / P.sprint + late <= p.t + .04) return { t: p.t, p };
+    const p = pts[pts.length - 1];
+    return { t: p.t + Math.hypot(p.x - k.x, p.z - k.z) / P.sprint + late, p };
+  }
+  // The quickest a throw can be on its way and across `d` metres: the wind-up against the speed it buys.
+  function throwTime(d) {
+    let best = 9, charge = 0;
+    for (const c of [0, .2, .4, .6, .8, 1]) { const v = P.tap + (P.full - P.tap) * c, k = Math.max(1e-4, air()), t = c * P.wind + (Math.exp(Math.min(8, k * d)) - 1) / (k * v); if (t < best) { best = t; charge = c; } }
+    return { t: best, charge };
+  }
+  // Who on the fielding side goes for the ball, and who covers which base (read again ten times a second).
+  function teamPlan(team) {
+    const key = G.playId + ':' + Math.floor(G.n / 12) + ':' + G.ball.serial;
+    if (G.plan && G.plan.key === key) return G.plan;
+    const b = G.ball, pts = ahead(), field = teamOf(team).filter((k) => k.state === 'in' && !lying(k));
+    const plan = { key, chaser: -1, receiver: -1, cover: {} };
+    const mineAuto = (k) => k.id !== 0 || G.auto;
+    if (b.state === 'thrown' && b.team === team) {
+      const aimed = G.kids[b.aimId];
+      plan.receiver = aimed && aimed.team === team ? aimed.id : -1;
+      if (plan.receiver < 0 && field.length) { const p = pts[Math.min(pts.length - 1, 40)]; plan.receiver = field.slice().sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z))[0].id; }
+    } else if (!(b.state === 'held' && G.kids[b.holder].team === team)) {
+      let best = 99;
+      // Your own kid is left the ball when it is nearest and going for it; standing still, the others take it.
+      const going = (k) => { const p = pts[Math.min(pts.length - 1, 30)], dx = p.x - k.x, dz = p.z - k.z, l = Math.hypot(dx, dz) || 1; return (k.vx * dx + k.vz * dz) / l > 1.5 || l < 1.5; };
+      for (const k of field) { const late = mineAuto(k) ? Math.max(0, (k.ai.seen || 0) - G.t) : 0, e = meet(k, pts, late).t * (mineAuto(k) ? 1 : going(k) ? .85 : 1.6); if (e < best) { best = e; plan.chaser = k.id; } }
+    }
+    const need = [];
+    for (const k of runners()) { const r = k.run; const tgt = r.free ? -1 : (r.last + 1) % 4; if (tgt >= 0 && !need.includes(tgt)) need.push(tgt); }
+    need.sort((a, c) => (a || 4) - (c || 4));
+    const free = field.filter((k) => k.id !== plan.chaser && k.id !== plan.receiver && mineAuto(k) && !(b.state === 'held' && b.holder === k.id));
+    for (const base of need) {
+      if (!free.length) break;
+      const p = baseAt(base); free.sort((a, c) => Math.hypot(a.x - p[0], a.z - p[1]) - Math.hypot(c.x - p[0], c.z - p[1]));
+      plan.cover[free.shift().id] = base;
+    }
+    G.plan = plan;
+    return plan;
+  }
+  // Hands to a ball in the air (or a hard one along the ground) that will come by within reach.
+  function hands(k, skill, pts) {
+    const ai = k.ai, b = G.ball, i = k.in;
+    if (!ai.hp || ai.hp.key !== b.serial) ai.hp = { key: b.serial, late: bell() * (.05 + (1 - skill) * .16), off: bell() * (.12 + (1 - skill) * .6) };      // hands a little early or late, a little high or low
+    const c = chest(k);
+    let best = null;
+    for (const p of pts) { if (p.t > .6) break; const d = Math.hypot(p.x - k.x, p.z - k.z), up = p.y - c[1]; if (d < 1 && up > -1.1 && up < 1.1 && (!best || d < best.d)) best = { d, p }; }
+    if (!best) return false;
+    const airborne = b.y > ballR() + .08 || speedOf(b) > T.pickSpeed * .8;
+    if (!airborne) return false;
+    face(k, best.p.x, best.p.z);
+    i.pitch = Math.asin(clamp((best.p.y - c[1]) / T.handLift + ai.hp.off, -1, 1));
+    if (best.p.t <= P.catchWin * .55 + ai.hp.late && k.catchT <= 0 && k.catchCd <= 0) i.hands = true;
+    return true;
+  }
+  function think(k, skill) {
+    const i = k.in;
+    i.main = i.hands = i.jump = i.low = i.sprint = false; i.wx = i.wz = 0; i.at = null; i.pick = -1;
+    if (k.state !== 'in') return;
+    if (!(G.phase === 'pitch' || G.phase === 'pitched' || G.phase === 'play')) return;
+    if (k.team === G.bat) { if (k.id === G.kicker && !k.run) kicker(k, skill); else if (k.run) runner(k, skill); return; }
+    fielder(k, skill);
+  }
+  // How a computer kicker plays each kick card: the kind of kick it is for finding room, how far (Lab 06: where a clean
+  // full one comes down, or for a ball along the ground how far it runs before a fielder must have it), its charge and look.
+  const KICK_AI = {
+    liner: { kind: 'liner', far: 22, c: [.7, 1], look: [-.1, .1] }, moon: { kind: 'fly', far: 18, c: [.75, 1], look: [-.1, .15] },
+    cannon: { kind: 'liner', far: 17, c: [.8, 1], look: [-.05, .15] }, hook: { kind: 'fly', far: 20, c: [.7, 1], look: [-.05, .15] },
+    slice: { kind: 'fly', far: 20, c: [.7, 1], look: [-.05, .15] }, wobbler: { kind: 'fly', far: 19, c: [.65, 1], look: [-.05, .2] },
+    chip: { kind: 'fly', far: 13, c: [.8, 1], look: [-.1, .1] }, skitter: { kind: 'grounder', far: 12, c: [.7, 1], look: [0, 0] },
+    worm: { kind: 'grounder', far: 16, c: [.7, 1], look: [0, 0] }, dead: { kind: 'fly', far: 14, c: [.75, 1], look: [-.1, .15] },
+    hopper: { kind: 'grounder', far: 14, c: [.7, 1], look: [-.05, .1] },
+  };
+  // The right card for the moment, as its level reads it: runners on and how many out, how deep the fielders stand.
+  // A low level mostly picks by whim.
+  function chooseKick(hand, skill) {
+    const on = runners(), third = on.some((r) => r.run.last === 3), few = G.outs < 2, field = teamOf(1 - G.bat).filter((f) => spotOf(f) !== 0);
+    const depth = field.reduce((a, f) => a + Math.hypot(f.x, f.z), 0) / Math.max(1, field.length);
+    const base = { boot: .9 + (on.length ? 0 : .2), liner: .85, moon: .55 + (on.length && few ? .35 : 0), cannon: .6 + (on.length ? .2 : 0), hook: .75, slice: .75, wobbler: .65,
+      chip: .5 + (depth > 17 ? .5 : 0), skitter: .6 + (third && few ? .5 : 0), worm: .7 + (depth < 14 ? .3 : 0), dead: .65 + (depth > 17 ? .25 : 0), hopper: .65 };
+    let best = 0, top = -9;
+    hand.forEach((id, n) => { const s = (base[id] || .7) + (rng() - .5) * (.3 + (1 - skill) * 1.2); if (s > top) { top = s; best = n; } });
+    return best;
+  }
+  // A computer pitcher's card: pitchers vary; a better one leans to the pitches that are harder to read.
+  function choosePitch(hand, skill) {
+    const base = { roller: .5, heater: .8, change: .7, bouncer: .6, latehop: .75, stall: .6, jitter: .65, incurve: .7, outcurve: .7, spinner: .65 };
+    let best = 0, top = -9;
+    hand.forEach((id, n) => { const s = (base[id] || .6) * (.4 + .6 * skill) + rng() * .6; if (s > top) { top = s; best = n; } });
+    return best;
+  }
+  // The kicker: picks a card and a gap, reads the pitch, runs up into it and lets go as it arrives.
+  function kicker(k, skill) {
+    const i = k.in, ai = k.ai, b = G.ball, Y = yard();
+    if (!ai.plan) {
+      // Its card first (with cards on): the one that suits the moment, as well as its level reads it.
+      const hand = P.cards ? G.cards.kick.hand : [], pickN = hand.length ? chooseKick(hand, skill) : -1, card = pickN >= 0 ? hand[pickN] : '', prof = card ? KICK_AI[card] : null;
+      const kinds = ['bunt', 'grounder', 'liner', 'fly'], roll = rng();
+      let kind = kinds[roll < .05 ? 0 : roll < .45 ? 1 : roll < .88 - .05 * (1 - skill) ? 2 : 3];      // (Lab 06: a clean fly hangs, and is mostly caught, so it goes for fewer)
+      if (prof) kind = roll < .04 ? 'bunt' : prof.kind;
+      const far = prof && kind !== 'bunt' ? prof.far : kind === 'bunt' ? 5 : kind === 'grounder' ? 10 : kind === 'liner' ? 16 : 25 + rng() * 4;
+      const field = teamOf(1 - G.bat);
+      let best = null;
+      // The room a kick has: how near any fielder comes to its way (along the ground for a grounder or a liner; where it
+      // comes down for a fly, which goes over the infield).
+      const lanes = Array.from({ length: 15 }, (_, n) => -.7 + 1.4 * n / 14);
+      for (const yaw of lanes) {
+        const ux = Math.sin(yaw), uz = -Math.cos(yaw);
+        const room = Math.min(...field.map((f) => {
+          if (kind === 'fly') return Math.hypot(f.x - ux * far, f.z - uz * far);
+          const along = clamp(f.x * ux + f.z * uz, 0, far);
+          return Math.hypot(f.x - ux * along, f.z - uz * along) * (along < far ? 1 : .8);
+        })) + rng() * (1 - skill) * 6;
+        if (!best || room > best.room) best = { yaw, room };
+      }
+      const elev = { bunt: -.05, grounder: -.08 + rng() * .05, liner: .03 + rng() * .08, fly: .26 + rng() * .12 }[kind];      // a clean kick leaves at the height it looks for (Lab 06: no loft lost to the sweet spot to make up; a ball off a roller carries backspin and floats, so a grounder is driven down into the ground)
+      ai.cards = { n: pickN, wait: .25 + (1 - skill) * .35 + rng() * .15 };      // picked after a moment's thought
+      ai.plan = { kind, yaw: best.yaw + bell() * (.03 + (1 - skill) * .12), elev: elev + bell() * (.03 + (1 - skill) * .08), charge: kind === 'bunt' ? 0 : kind === 'grounder' ? .5 + rng() * .5 : kind === 'liner' ? .65 + rng() * .35 : .7 + rng() * .3,
+        late: bell() * (.03 + (1 - skill) * .3), side: bell() * (.04 + (1 - skill) * .5), swing: null, look: null };      // its release, early or late; and how well it lines the ball up with its kicking foot
+      if (prof && kind !== 'bunt') { ai.plan.charge = lerp(prof.c[0], prof.c[1], rng()); ai.plan.look = lerp(prof.look[0], prof.look[1], rng()) + bell() * (.03 + (1 - skill) * .08); }
+      ai.plan.runIn = { bunt: 0, grounder: 3.5, liner: 5.5, fly: 7.5 }[kind] * (.6 + .4 * skill) * (.8 + .4 * rng());      // how fast it means to be running when it meets the ball
+      // It waits on the line its run will take: behind the plate along its kick, the ball's way just to its right.
+      const ux0 = Math.sin(ai.plan.yaw), uz0 = -Math.cos(ai.plan.yaw), off0 = T.sweetSide + ai.plan.side, back = 1.2 + ai.plan.runIn * .3;
+      ai.plan.stand = [clamp(-ux0 * (P.sweet + back) + uz0 * off0, -2.2, 2.2), clamp(-.3 - uz0 * (P.sweet + back) - ux0 * off0, -.6, 4.5)];
+    }
+    const plan = ai.plan;
+    i.yaw = plan.yaw; i.at = [k.x + Math.sin(plan.yaw) * 40, 0, k.z - Math.cos(plan.yaw) * 40];
+    if (G.cards.stage && G.phase === 'pitch') {      // its pick, slapped down as a person does
+      if (G.cards.kick.pick < 0 && G.t - G.cards.shown >= ai.cards.wait) i.pick = ai.cards.n;
+      return;
+    }
+    if (G.phase === 'pitch' || b.state !== 'pitched') { goTo(k, plan.stand[0], plan.stand[1], .5); i.pitch = 0; return; }
+    if (plan.reads === undefined) { plan.reads = rng() < .3 + .7 * skill; plan.readAt = G.pitchT0 + .25 + (1 - skill) * .45; }      // reading the pitch from its first metres (the card is face down): by its level, and a moment late
+    const pts = ahead(plan.reads && G.t >= plan.readAt);
+    const known = plan.reads && G.t >= plan.readAt;
+    if (plan.swing === null || (known && !plan.swingKnown)) {      // is it a pitch to kick? Read where it crosses the plate (and again once it has read the ball for what it is).
+      plan.swingKnown = known;
+      const cross = pts.find((p) => p.z >= 0);
+      const fair = cross && Math.abs(cross.x) <= P.lane && cross.y - ballR() <= T.laneTop;
+      plan.swing = rng() < (fair ? .82 + .18 * skill : (1 - skill) * .35);
+    }
+    if (!plan.swing) { goTo(k, plan.stand[0], plan.stand[1], .5); return; }
+    // Meet it a little in front of the plate, from just behind it along the kick.
+    const ux = Math.sin(plan.yaw), uz = -Math.cos(plan.yaw), now = pts.find((p) => p.z >= -.3) || pts[pts.length - 1];
+    const tLeft = now.t, dm = Math.hypot(now.x - k.x, now.z - k.z);
+    // (Lab 06: a clean kick leaves exactly as high as the look and the card say, so it looks for that height)
+    i.pitch = plan.look !== null ? plan.look : plan.elev - P.lift * Math.PI / 180;
+    // The run-up: it lines up behind where it will meet the ball, with the ball coming to its kicking foot, waits, then
+    // goes late and fast and runs through the ball, so it is running into it when its foot meets it (step into it).
+    // Where its middle has to be when its foot meets the ball: the ball's meeting point less the sweet spot's place in
+    // front of it and to its right. It runs to arrive there just as the ball does.
+    const off = T.sweetSide + plan.side, pkx = now.x - ux * P.sweet + uz * off, pkz = now.z - uz * P.sweet - ux * off;
+    const dk = Math.hypot(pkx - k.x, pkz - k.z), need = dk / Math.max(.05, tLeft);
+    if (!plan.going && (need >= plan.runIn || tLeft < .15)) plan.going = true;
+    if (plan.going) { goTo(k, pkx + ux * .8, pkz + uz * .8, clamp(need / P.sprint, .2, 1)); i.sprint = true; }
+    else goTo(k, pkx - ux * dk, pkz - uz * dk, 1);
+    const hold = plan.kind === 'bunt' ? .06 : plan.charge * P.kickCharge;
+    // Let go so the ball reaches the sweet spot inside the live moment: early or late by its level.
+    const sx = k.x + Math.sin(k.yaw) * P.sweet + Math.cos(k.yaw) * T.sweetSide, sz = k.z - Math.cos(k.yaw) * P.sweet + Math.sin(k.yaw) * T.sweetSide;
+    const rx = b.x - sx, rz = b.z - sz, vx = b.vx - k.vx, vz = b.vz - k.vz, until = -(rx * vx + rz * vz) / Math.max(.01, vx * vx + vz * vz);      // time until the ball is nearest the spot
+    if (!k.winding && k.kickT <= 0 && !k.kickDone) i.main = tLeft <= hold + .1;
+    else if (k.winding) i.main = !(until <= .09 + plan.late && k.age >= Math.min(hold, .1));
+  }
+  // A runner: forced runners go; the rest go when the ball cannot beat them there, and hold or go back when it can.
+  // A throw at it is answered with the body: over a low one, under a high one, a slide into the base.
+  function runner(k, skill) {
+    const i = k.in, ai = k.ai, r = k.run, b = G.ball;
+    if (G.phase !== 'play') { const p = baseAt(r.last); goTo(k, p[0], p[1], .5); face(k, 0, -yard().d); return; }
+    if (ai.play !== G.playId) { ai.play = G.playId; ai.go = k.id === G.kicker ? G.t : G.t + .08 + (1 - skill) * .22 + rng() * .08; ai.nerve = bell() * (.2 + (1 - skill) * .35); ai.dt = 0; ai.tgt = r.last; ai.dodge = null; }
+    if (G.t < ai.go) return;
+    let tgt;
+    if (r.free) tgt = r.start;
+    else if (r.forced) tgt = r.start + 1;
+    else { ai.dt -= DT; if (ai.dt <= 0) { ai.dt = .2; ai.tgt = choose(k, skill); } tgt = ai.tgt; }
+    const p = baseAt(tgt), d = goTo(k, p[0], p[1]);
+    i.sprint = d > .4;
+    if (d > .4) face(k, p[0], p[1]);
+    // A throw coming at it: noticed a moment late, then the body answers.
+    if (b.state === 'thrown' && b.team !== k.team && !r.free && baseIndexAt(k) < 0) {
+      if (!ai.dodge || ai.dodge.key !== b.serial) ai.dodge = { key: b.serial, seen: G.t + .14 + (1 - skill) * .26 + rng() * .06, late: bell() * (.04 + (1 - skill) * .1) };
+      if (G.t >= ai.dodge.seen) {
+        const hit = ahead().find((q) => q.t < 1 && Math.hypot(q.x - k.x - k.vx * q.t, q.z - k.z - k.vz * q.t) < T.r + ballR() + .1 && q.y < k.y + T.tall + ballR());
+        if (hit) {
+          const high = hit.y, kind = ai.dodge.kind || (ai.dodge.kind = high > 1.05 ? 'duck' : high < .55 ? 'jump' : d < 4.5 && Math.hypot(k.vx, k.vz) >= slideAt() ? 'slide' : rng() < .5 ? 'jump' : 'duck');
+          const soon = hit.t <= .3 + ai.dodge.late;
+          if (kind === 'duck') { i.low = hit.t < .4; i.sprint = false; }
+          else if (kind === 'jump') i.jump = soon;
+          else i.low = soon;
+        }
+      }
+    }
+  }
+  function choose(k, skill) {
+    const r = k.run, b = G.ball, on = baseIndexAt(k), next = r.last + 1;
+    if (next > 4) return r.last;
+    if (b.state === 'kicked' && b.fly) return next;      // a catch sends everyone back free, so run
+    const room = (n) => ballThere(baseAt(n)) - Math.hypot(baseAt(n)[0] - k.x, baseAt(n)[1] - k.z) / P.sprint;
+    const ahead = room(next);
+    if (ahead > .3 - .25 * skill + k.ai.nerve) return next;
+    if (on === r.last % 4) return r.last;
+    return room(r.last) > ahead ? r.last : next;
+  }
+  // The soonest the fielding side can have the ball at this point.
+  function ballThere(pt) {
+    const b = G.ball, field = teamOf(1 - G.bat).filter((f) => f.state === 'in');
+    if (b.state === 'held') { const f = G.kids[b.holder]; if (f.team === G.bat) return 9; const d = Math.hypot(f.x - pt[0], f.z - pt[1]); return Math.min(d / P.sprint, .2 + throwTime(d).t); }
+    let get = 9;
+    for (const f of field) get = Math.min(get, Math.hypot(f.x - b.x, f.z - b.z) / P.sprint + .15);
+    if (b.state === 'kicked' && b.fly) get = Math.max(get, (b.vy + Math.sqrt(Math.max(0, b.vy * b.vy + 2 * P.grav * b.y))) / P.grav);
+    return get + .2 + throwTime(Math.hypot(b.x - pt[0], b.z - pt[1])).t;
+  }
+  function fielder(k, skill) {
+    const i = k.in, ai = k.ai, b = G.ball, Y = yard(), mine = b.state === 'held' && b.holder === k.id;
+    i.pitch = 0;
+    if (G.phase === 'pitch' || G.phase === 'pitched') {
+      if (mine && G.phase === 'pitch') return pitcher(k, skill);
+      const s = Y.spots[spotOf(k)], wait = G.cards.stage && G.phase === 'pitch';      // while the kicker calls its shot, fielders shuffle and creep about their places
+      goTo(k, s[0] + (wait ? Math.sin(G.t * .8 + k.id * 2.1) * .6 : 0), s[1] + (wait ? Math.cos(G.t * .6 + k.id * 1.7) * .4 - .15 * Math.sin(G.t * .35 + k.id) : 0), wait ? .3 : .6);
+      if (G.phase === 'pitched') face(k, b.x, b.z); else face(k, 0, 0);
+      return;
+    }
+    if (ai.play !== G.playId) {      // a human first step after the kick; and whether (by its level) it reads the flipped kick card, and how late
+      ai.play = G.playId; ai.seen = G.t + .18 + (1 - skill) * .36 + rng() * .1; ai.wb = null;
+      ai.know = rng() < clamp(.1 + Math.pow(skill, 1.3), 0, 1); ai.knowAt = G.t + .15 + (1 - skill) * .6 + rng() * .1;
+    }
+    face(k, b.x, b.z);
+    if (G.t < ai.seen) return;
+    if (mine) return withBall(k, skill);
+    const cid = b.card && b.state !== 'held' ? b.card.id : '', knows = !!cid && ai.know && G.t >= ai.knowAt;
+    const plan = teamPlan(k.team), pts = ahead(knows);
+    if (plan.receiver === k.id) { hands(k, skill, pts); return; }
+    if (plan.chaser === k.id) {
+      // A kid misreads where a ball in the air is coming down, and puts it right as it falls.
+      // Mostly in depth (short or long), as people misjudge a ball coming at them; put right in the last moments.
+      if (!ai.read || ai.read.key !== G.ball.serial) {
+        const b = G.ball, l = Math.hypot(b.vx, b.vz) || 1, depth = bell() * (1.5 + (1 - skill) * 8), side = bell() * (.4 + (1 - skill) * 2);
+        ai.read = { key: b.serial, x: b.vx / l * depth - b.vz / l * side, z: b.vz / l * depth + b.vx / l * side };
+      }
+      // The answer to the card, for a kid who has read it: get under a MOON BALL (it misjudges it far less), play a HOPPER
+      // late (where it has done its second bounce), dive at a SKITTER as it comes by.
+      let way = pts;
+      if (knows && cid === 'hopper') { const late = pts.filter((p) => p.h >= 2); if (late.length) way = late; }
+      const m = meet(k, way, 0), up = G.ball.state === 'kicked' || G.ball.state === 'thrown' ? clamp((m.t - .1) / .45, 0, 1) : 0, sc = cid === 'moon' || cid === 'wobbler' ? (knows ? .3 : 2) : 1;      // a MOON BALL (it hangs) and a WOBBLER (it knuckles) are hard to judge, unless read for what they are
+      const tx = m.p.x + ai.read.x * up * sc, tz = m.p.z + ai.read.z * up * sc;
+      goTo(k, tx, tz); i.sprint = Math.hypot(tx - k.x, tz - k.z) > 1;
+      if (knows && cid === 'skitter' && b.state === 'loose' && b.y < .7) { const d = Math.hypot(b.x - k.x, b.z - k.z); if (d < 2.6 && d > .8 && Math.hypot(k.vx, k.vz) > 2) i.low = true; }
+      hands(k, skill, pts);
+      return;
+    }
+    const cov = plan.cover[k.id];
+    if (cov !== undefined) { const p = baseAt(cov), d = goTo(k, p[0], p[1]); i.sprint = d > 1.5; if (!hands(k, skill, pts)) face(k, b.x, b.z); return; }
+    if (spotOf(k) === 0) { const d = goTo(k, Y.mound[0], Y.mound[1]); i.sprint = d > 3; return; }      // the pitcher goes home to the circle
+    const s = Y.spots[spotOf(k)], tx = lerp(s[0], b.x, .25), tz = lerp(s[1], b.z, .25);
+    goTo(k, tx, tz, .7);
+    hands(k, skill, pts);
+  }
+  // With the ball: the sensible out (beat a forced runner to its base, peg a runner who is close and off a base, run
+  // a runner down), and if there is none, the ball back to the pitcher.
+  function withBall(k, skill) {
+    const i = k.in, ai = k.ai, Y = yard();
+    if (!ai.wb || ai.wb.serial !== G.ball.serial) ai.wb = { serial: G.ball.serial, wait: .08 + (1 - skill) * .3 + rng() * .12, choice: null, at: 0 };
+    const wb = ai.wb;
+    if (!k.winding && (wb.at <= G.t || !wb.choice)) { wb.choice = pick(k, skill); wb.at = G.t + .25; }
+    const c = wb.choice;
+    if (!c) return;
+    if (c.kind === 'run' || c.kind === 'tag') {
+      const p = c.kind === 'run' ? c.to : [c.runner.x + c.runner.vx * .25, c.runner.z + c.runner.vz * .25];
+      const d = goTo(k, p[0], p[1]); i.sprint = d > .3; face(k, p[0], p[1]);
+      return;
+    }
+    const target = c.kind === 'peg' ? c.runner : G.kids[c.id];
+    if (!target || target.state !== 'in') { wb.choice = null; return; }
+    const d = Math.hypot(target.x - k.x, target.z - k.z), flight = throwTime(d).t, lead = c.kind === 'peg' ? flight * (.45 + .45 * skill) : 0;
+    if (!wb.err || wb.err.key !== c.kind + c.id) wb.err = { key: c.kind + c.id, side: bell() * (.02 + (1 - skill) * .07), up: bell() * (.012 + (1 - skill) * .035), high: c.kind === 'peg' ? [.25, .45, .65][Math.floor(rng() * 3)] : .62 };
+    const tall = tallOf(target);
+    i.at = [target.x + target.vx * lead + (target.z - k.z) / (d || 1) * wb.err.side * d, Math.max(ballR(), target.y + tall * wb.err.high + wb.err.up * d), target.z + target.vz * lead - (target.x - k.x) / (d || 1) * wb.err.side * d, target.id];
+    face(k, i.at[0], i.at[2]);
+    wb.wait -= DT;
+    if (wb.wait > 0) return;
+    if (!k.winding) i.main = k.throwT <= 0;
+    else i.main = k.age < c.charge * P.wind;
+  }
+  function pick(k, skill) {
+    const opts = [], field = teamOf(k.team).filter((f) => f.state === 'in' && f !== k && !lying(f)), Y = yard();
+    const coverAt = (base) => { const p = baseAt(base); return field.filter((f) => Math.hypot(f.x - p[0], f.z - p[1]) < 1.6).sort((a, c) => Math.hypot(a.x - p[0], a.z - p[1]) - Math.hypot(c.x - p[0], c.z - p[1]))[0]; };
+    for (const r of runners()) {
+      if (r.run.free || r.state !== 'in') continue;
+      const tgt = r.run.forced && r.run.last === r.run.start ? r.run.start + 1 : -1;
+      if (tgt > 0) {
+        const p = baseAt(tgt), tRun = Math.hypot(r.x - p[0], r.z - p[1]) / P.sprint;
+        opts.push({ kind: 'run', to: p, margin: tRun - (Math.hypot(k.x - p[0], k.z - p[1]) / P.sprint + .05) - .1 });
+        const c = coverAt(tgt);
+        if (c) { const tt = throwTime(Math.hypot(c.x - k.x, c.z - k.z)); opts.push({ kind: 'throw', id: c.id, charge: tt.charge, margin: tRun - tt.t - .08 }); }
+      }
+      if (baseIndexAt(r) < 0) {
+        const d = Math.hypot(r.x - k.x, r.z - k.z), safe = Math.min(...[r.run.last, r.run.last + 1].map((n) => Math.hypot(r.x - baseAt(n)[0], r.z - baseAt(n)[1]))) / P.sprint;
+        if (d < 2.4) opts.push({ kind: 'tag', runner: r, margin: safe - d / P.sprint + .2 });
+        if (d < 20) { const tt = throwTime(d); opts.push({ kind: 'peg', runner: r, id: r.id, charge: Math.max(tt.charge, .4), margin: safe - tt.t - .2 }); }
+        const nb = (r.run.last + 1) % 4, c = coverAt(nb);
+        if (c) { const tt = throwTime(Math.hypot(c.x - k.x, c.z - k.z)), tR = Math.hypot(r.x - baseAt(nb)[0], r.z - baseAt(nb)[1]) / P.sprint; opts.push({ kind: 'throw', id: c.id, charge: tt.charge, margin: tR - tt.t - .35 }); }
+      }
+    }
+    for (const o of opts) o.score = o.margin + bell() * (1 - skill) * .35;
+    opts.sort((a, c) => c.score - a.score);
+    if (opts.length && opts[0].score > -.05 - (1 - skill) * .2) return opts[0];
+    // Nothing on: home to the circle with it.
+    const p = pitcherOf(k.team);
+    if (p === k || p.state !== 'in' || Math.hypot(p.x - k.x, p.z - k.z) < 1.5) return { kind: 'run', to: Y.mound };
+    return { kind: 'throw', id: p.id, charge: throwTime(Math.hypot(p.x - k.x, p.z - k.z)).charge * .6 };
+  }
+  // The pitcher: waits a moment, then rolls it at the plate, faster or slower, flatter or bouncier.
+  function pitcher(k, skill) {
+    const i = k.in, ai = k.ai;
+    if (!ai.pp) {
+      ai.pp = { wait: .3 + rng() * .6, charge: .2 + rng() * .8, hop: rng() < .45 ? rng() * .2 : .25 + rng() * (.35 + .25 * skill), side: bell() * (.1 + (1 - skill) * .55) };      // about half flat rollers, half bouncers
+      if (P.cards) {      // with cards: it picks its own after a moment, holds the ball until both are down, then rolls it 0.65 to 0.8 s later
+        ai.pp.wait = Math.max(.05, .65 + rng() * .15 - ai.pp.charge * P.wind);
+        ai.pp.pickN = choosePitch(G.cards.pitch.hand, skill); ai.pp.pickWait = .3 + (1 - skill) * .4 + rng() * .25;
+      }
+    }
+    const p = ai.pp;
+    face(k, 0, 0);
+    if (G.cards.stage) { if (G.cards.pitch.pick < 0 && G.t - G.cards.shown >= p.pickWait) i.pick = p.pickN; return; }      // the cards are out: hold the ball
+    if (P.cards && G.cards.pitch.card && !p.card) {      // how it rolls the card it played: a flat one flat, a fast one hard, a curve aimed to the other side so it bends in
+      const C = CARD[p.card = G.cards.pitch.card];
+      if (C.speed > 1.2) p.charge = .75 + .25 * rng(); else if (C.stall || C.bend) p.charge = .5 + .5 * rng();
+      if (!C.up && C.id !== 'roller') p.hop = 0;
+      if (C.bend) p.side -= C.bend * BEND_PITCH;
+      p.wait = Math.max(.05, .65 + rng() * .15 - p.charge * P.wind);
+    }
+    i.at = [p.side, 0, 0]; i.pitch = p.hop * .6 - .25;
+    p.wait -= DT;
+    if (p.wait > 0) return;
+    if (!k.winding) i.main = true; else i.main = k.age < p.charge * P.wind;
+  }
+
+  // A stand-in for a person, for checks only. Its eyes are `lag` steps behind the game (it sees where the ball was,
+  // and carries it forward in a straight line under gravity: it does not foresee bounces or the air), and it puts its
+  // dot on what it aims at, as a person must. It names nothing.
+  function standIn(k, lag) {
+    const i = k.in, ai = k.ai, b = G.ball, Y = yard(), r = ballR();
+    ai.mem = ai.mem || [];
+    ai.mem.push({ n: G.n, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, state: b.state, holder: b.holder, phase: G.phase });
+    while (ai.mem.length > lag + 1) ai.mem.shift();
+    const seen = ai.mem[0], age = (G.n - seen.n) * DT;
+    const guess = (t) => { const s = age + t, y = seen.state === 'held' ? seen.y : Math.max(r, seen.y + seen.vy * s - .5 * P.grav * s * s); return [seen.x + seen.vx * s, y, seen.z + seen.vz * s]; };
+    const dotOn = (to) => { let yaw = k.yaw, pitch = k.pitch; for (let m = 0; m < 5; m++) { const c = camAt({ x: k.x, y: k.y, z: k.z, yaw, pitch }); yaw = Math.atan2(to[0] - c[0], -(to[2] - c[2])); pitch = Math.atan2(to[1] - c[1], Math.hypot(to[0] - c[0], to[2] - c[2])); } i.yaw = yaw; i.pitch = pitch; };
+    i.main = i.hands = i.jump = i.low = i.sprint = false; i.wx = i.wz = 0; i.at = null; i.pick = -1;
+    if (k.state !== 'in' || !(G.phase === 'pitch' || G.phase === 'pitched' || G.phase === 'play')) { ai.kick = null; return; }
+    const role = G.cards.stage && G.phase === 'pitch' ? (k.id === G.kicker && !k.run ? 'kick' : b.state === 'held' && b.holder === k.id ? 'pitch' : '') : '';
+    if (role) {      // its card: seen late, then a quarter second to choose (ai.cardPick picks for it, for checks; otherwise it goes round the hand)
+      const h = G.cards[role];
+      if (h.pick < 0 && G.t - G.cards.shown >= lag * DT + .25) i.pick = ai.cardPick ? ai.cardPick(h.hand, role) : G.atBat % h.hand.length;
+      return;
+    }
+    if (k.team === G.bat && k.id === G.kicker && !k.run) {
+      if (!ai.kick || ai.kick.atBat !== G.atBat + ':' + G.strikes + ':' + G.balls) ai.kick = { atBat: G.atBat + ':' + G.strikes + ':' + G.balls, yaw: Math.sin(G.atBat * 1.7 + G.strikes) * .5, up: .08 + .25 * ((G.atBat * 7) % 3) / 2 };
+      i.yaw = ai.kick.yaw; i.pitch = ai.kick.up;
+      if (seen.state !== 'pitched') { goTo(k, 0, 2.4, .5); return; }
+      const g = guess(0), d = Math.hypot(g[0] - k.x, g[2] - k.z), close = Math.max(1, -((g[0] - k.x) * seen.vx + (g[2] - k.z) * seen.vz) / Math.max(.1, d)), when = (d - P.reach * .7) / close;
+      goTo(k, g[0] - Math.sin(ai.kick.yaw) * .7, Math.max(k.z - .02, g[2] + .7), .45);
+      if (!k.winding && !k.kickDone && k.kickT <= 0) i.main = when <= P.kickCharge + .05;
+      else if (k.winding) i.main = when > 0;
+      return;
+    }
+    if (k.run) {
+      const run = k.run, nb = run.free ? run.start : run.forced ? run.start + 1 : (seen.state === 'held' ? run.last : run.last + 1);
+      const p = baseAt(nb); goTo(k, p[0], p[1]); i.sprint = true; dotOn([p[0], 1, p[1]]);
+      return;
+    }
+    if (k.team === G.bat) return;
+    const mine = b.state === 'held' && b.holder === k.id;
+    if (mine && G.phase === 'pitch') { dotOn([0, r, 0]); ai.hold = (ai.hold || 0) + DT; i.main = ai.hold < .35; if (!i.main) ai.hold = 0; return; }
+    if (mine) {
+      const target = pitcherOf(k.team) === k ? null : teamOf(k.team).find((f) => f !== k && f.state === 'in' && baseIndexAt(f) === 1) || pitcherOf(k.team);
+      if (!target) { goTo(k, Y.mound[0], Y.mound[1]); return; }
+      dotOn(chest(target)); ai.hold = (ai.hold || 0) + DT; i.main = ai.hold < .3; if (!i.main) ai.hold = 0;
+      return;
+    }
+    if (G.phase !== 'play' || seen.state === 'held') { ai.hold = 0; return; }
+    // The ball: go to where it is coming down (as it looks from its late view) and put the hands on it.
+    let land = guess(0);
+    for (let t = 0; t < 4; t += 1 / 30) { const g = guess(t); land = g; if (g[1] <= 1.1 && seen.vy - P.grav * (age + t) < 0) break; }
+    goTo(k, land[0], land[2]); i.sprint = Math.hypot(land[0] - k.x, land[2] - k.z) > 1;
+    const now = guess(0), c = chest(k), d = Math.hypot(now[0] - k.x, now[2] - k.z);
+    i.yaw = Math.atan2(now[0] - k.x, -(now[2] - k.z)); i.pitch = Math.asin(clamp((now[1] - c[1]) / T.handLift, -1, 1));
+    i.hands = d < 1.1 && Math.abs(now[1] - c[1]) < 1.2 && now[1] > r + .05;
+  }
+  // ---- Measuring (for checks only: nothing in play calls these, and they leave the match alone) ----------------------
+  // traceKick(card, options): a full kick of `card` ('plain' is the kick with cards off) off a pitch, set up the same
+  // way every time and played through the real pitch, the real kick and the real ball, then followed until the ball comes
+  // to rest or leaves the yard. The pitch is rolled from the middle of the circle at the plate; the kicker stands so the
+  // ball reaches its sweet spot just in front of the plate (or where a pitch stops short), missed by `err`.
+  //   options: pitch ('roller'; a pitch card, 'plain', or 'none' for a still ball at the plate), pitchCharge (.7),
+  //   pitchLook (0: the pitcher's look up, rad), charge (1), look (.05: the kicker's look up, rad), yaw (0: straight out),
+  //   run (0: the kicker's own speed into the kick, m/s), tap (false: a bunt), err ({ f, s }: the miss, m: f + reaching,
+  //   - jammed; s + the ball to the right of the spot), samples (0, or the time between path samples, s).
+  //   returns: speed, elev (deg) and spin (back, side, gyro, rad/s: back + is backspin, side + bends it left, gyro + kicks
+  //   it right off a bounce, - left) as it leaves the foot; maxHeight (of its middle, m), hang (s in the air before it first
+  //   comes down), carry (m to there), bounces (off the ground, until it rests), curve (the most it strays from the line
+  //   it left on, m, + to the kicker's right), bend (where it ends up against the look's line, m, + right), distance (m
+  //   from the kick to where it ends), restX, restZ, end ('rest', 'over' the fence in the air, or 'out'), q (how clean),
+  //   pitchIn (the ball as the foot met it), path (if asked: [t, x, y, z] samples).
+  function traceKick(id, o) {
+    o = Object.assign({ pitch: 'roller', pitchCharge: .7, pitchLook: 0, charge: 1, look: .05, yaw: 0, run: 0, tap: false, err: null, samples: 0 }, o || {});
+    const Y = yard(), r = ballR(), b = plainBall({ x: 0, y: r, z: -.3, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0 });
+    if (o.pitch && o.pitch !== 'none') {
+      const pk = { x: Y.mound[0], z: Y.mound[1], yaw: Math.PI, pitch: o.pitchLook, in: { at: [0, r, 0] } };
+      pitchOut(pk, b, o.pitch === 'plain' ? '' : o.pitch, o.pitchCharge);
+      for (let s = 0; s < 1200; s++) { freeStep(b, DT); if (b.z >= -.3 || (Math.hypot(b.vx, b.vz) < 1 && b.y <= r + .01) || b.stopped) break; }
+    }
+    const fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = Math.cos(o.yaw), rz = Math.sin(o.yaw), e = Object.assign({ f: 0, s: 0 }, o.err);
+    const sp = P.sweet + e.f, ss = T.sweetSide + e.s;
+    const k = { x: b.x - fx * sp - rx * ss, y: 0, z: b.z - fz * sp - rz * ss, vx: fx * o.run, vz: fz * o.run, yaw: o.yaw, pitch: o.look, in: { at: [b.x + fx * 40, 0, b.z + fz * 40] } };
+    const pitchIn = { speed: +Math.hypot(b.vx, b.vz).toFixed(2), vy: +b.vy.toFixed(2), height: +(b.y - r).toFixed(3), spin: [+b.wx.toFixed(1), +b.wy.toFixed(1), +b.wz.toFixed(1)] };
+    const out = kickOut(k, b, { f: e.f, s: e.s, h: Math.max(0, b.y - r) }, CARD[id] && CARD[id].role === 'kick' ? id : 'plain', o.tap, o.tap ? 0 : o.charge);
+    const x0 = b.x, z0 = b.z, hv = Math.hypot(b.vx, b.vz) || 1e-6, dx = b.vx / hv, dz = b.vz / hv;
+    const spin = { back: +(b.wx * -dz + b.wz * dx).toFixed(1), side: +b.wy.toFixed(1), gyro: +(b.wx * dx + b.wz * dz).toFixed(1) };
+    const res = { id, pitch: o.pitch, speed: +out.speed.toFixed(2), elev: +(out.elev * 180 / Math.PI).toFixed(1), spin, q: +out.q.toFixed(3), pitchIn };
+    let maxH = b.y, hang = -1, carry = -1, bounces = 0, curve = 0, t = 0, end = 'rest', next = 0;
+    const path = [];
+    for (let s = 0; s < 120 * 30; s++) {
+      const hit = freeStep(b, DT, true); t += DT;
+      if (hit < 0) { end = 'over'; break; }
+      if (hit > 0) bounces++;
+      if (hang < 0 && b.y <= r + 1e-6) { hang = t; carry = Math.hypot(b.x - x0, b.z - z0); }
+      maxH = Math.max(maxH, b.y);
+      const side = (b.x - x0) * -dz + (b.z - z0) * dx; if (Math.abs(side) > Math.abs(curve)) curve = side;
+      if (o.samples && t >= next) { path.push([+t.toFixed(3), +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2)]); next += o.samples; }
+      if (!insideYard(b.x, b.z, 0)) { end = 'out'; break; }
+      if (b.stopped) break;
+    }
+    const bend = (b.x - x0) * -out.uz + (b.z - z0) * out.ux;
+    return Object.assign(res, { maxHeight: +maxH.toFixed(2), hang: +Math.max(0, hang).toFixed(2), carry: +Math.max(0, carry).toFixed(1), bounces, curve: +curve.toFixed(2), bend: +bend.toFixed(2),
+      distance: +Math.hypot(b.x - x0, b.z - z0).toFixed(1), restX: +b.x.toFixed(2), restZ: +b.z.toFixed(2), end, time: +t.toFixed(2), path: o.samples ? path : undefined });
+  }
+  // tracePitch(card, options): a pitch alone, from the middle of the circle at the plate (options: charge .7, look 0,
+  // aimX 0: where across the plate it is aimed). Returns how it leaves and how it arrives at the plate: speed, time,
+  // across (m off the plate's middle, + first-base side), height of its underside, bounces on the way, its spin.
+  function tracePitch(id, o) {
+    o = Object.assign({ charge: .7, look: 0, aimX: 0 }, o || {});
+    const Y = yard(), r = ballR(), b = plainBall({ x: 0, y: r, z: 0, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0 });
+    const pk = { x: Y.mound[0], z: Y.mound[1], yaw: Math.PI, pitch: o.look, in: { at: [o.aimX, r, 0] } };
+    const out = pitchOut(pk, b, CARD[id] ? id : '', o.charge), x0 = b.x;
+    let t = 0, bounces = 0, minSpeed = 99, across = 0;
+    for (let s = 0; s < 120 * 8; s++) {
+      if (freeStep(b, DT) > 0) bounces++; t += DT;
+      minSpeed = Math.min(minSpeed, Math.hypot(b.vx, b.vz)); across = Math.max(across, Math.abs(b.x - x0));
+      if (b.z >= 0 || b.stopped) break;
+    }
+    return { id, leaves: +out.speed.toFixed(2), hop: +out.hop.toFixed(2), atPlate: +Math.hypot(b.vx, b.vz).toFixed(2), time: +t.toFixed(2), reached: b.z >= 0, across: +b.x.toFixed(2), height: +(b.y - r).toFixed(2), vy: +b.vy.toFixed(2),
+      bounces, spin: [+b.wx.toFixed(1), +b.wy.toFixed(1), +b.wz.toFixed(1)], swayMax: +across.toFixed(2) };
+  }
+  // ==== RULES END ==============================================================================================
+
+  // ---- Dials --------------------------------------------------------------------------------------------------------
+  const deg = (v) => Math.round(v) + '°';
+  const DIALS = [
+    ['The match'],
+    ['level', 'Computer kids', 1, 10, 1, (v) => 'level ' + v],
+    ['innings', 'Innings', 1, 9, 1, (v) => String(v)],
+    ['path', 'Base path', 9, 16, .5, (v) => v + ' m'],
+    ['fence', 'Fence from home', 20, 45, 1, () => Math.round(yard().F) + ' m'],
+    ['The ball'],
+    ['ball', 'Ball size', 30, 48, 1, (v) => v + ' cm'],
+    ['bounce', 'Bounce off the ground', .5, .95, .01, (v) => Math.round(v * 100) + '%'],
+    ['drag', 'Air drag number', 0, .4, .01, (v) => v.toFixed(2)],
+    ['grav', 'Gravity', 6, 20, .1, (v) => v.toFixed(1) + ' m/s²'],
+    ['grip', 'Grip of the ground on its skin', .2, 1.2, .05, (v) => v.toFixed(2)],
+    ['bite', 'Spin off a bounce (how the rubber springs back)', 0, .95, .05, (v) => Math.round(v * 100) + '%'],
+    ['magnus', 'Pull of its spin in the air (bend, hang, dip)', 0, 1.2, .05, (v) => Math.round(v * 100) + '%'],
+    ['knuckle', 'Knuckle: how a ball with no spin swings', 0, 2, .05, (v) => Math.round(v * 100) + '%'],
+    ['The kick'],
+    ['kickTap', 'Tap kick (a bunt)', 3, 15, .5, (v) => v + ' m/s'],
+    ['kickFull', 'Full kick', 12, 40, .5, (v) => v + ' m/s'],
+    ['kickCharge', 'Time to wind up fully', .2, 1.2, .05, (v) => v.toFixed(2) + ' s'],
+    ['kickWin', 'How long the foot is live', .06, .4, .01, (v) => Math.round(v * 1000) + ' ms'],
+    ['reach', 'Foot reach', .6, 2, .05, (v) => v.toFixed(2) + ' m'],
+    ['lift', 'Kick rises above the look', 0, 35, 1, deg],
+    ['sweetOn', 'Sweet spot strength', 0, 1, .05, (v) => Math.round(v * 100) + '%'],
+    ['sweet', 'Sweet spot: in front of the kid', .2, .9, .01, (v) => v.toFixed(2) + ' m'],
+    ['sweetW', 'Sweet spot: width (how forgiving)', .2, 1.2, .01, (v) => v.toFixed(2) + ' m'],
+    ['weak', 'Weakest kick: share of its pace', .2, 1, .05, (v) => Math.round(v * 100) + '%'],
+    ['step', 'Step into it', 0, 1.5, .05, (v) => Math.round(v * 100) + '%'],
+    ['Cards'],
+    ['cardLimit', 'Card time limit', 0, 10, .5, (v) => v ? v.toFixed(1) + ' s' : 'none'],
+    ['The pitch'],
+    ['pitchSlow', 'Slow pitch (a tap)', 2, 8, .5, (v) => v + ' m/s'],
+    ['pitchFast', 'Fast pitch (full)', 6, 16, .5, (v) => v + ' m/s'],
+    ['pitchHop', 'Most bounce (looking up)', 0, 7, .1, (v) => v.toFixed(1) + ' m/s up'],
+    ['lane', 'Lane over the plate, each side', .4, 1.6, .05, (v) => v.toFixed(2) + ' m'],
+    ['Throw and catch'],
+    ['tap', 'Quick throw', 8, 30, .5, (v) => v + ' m/s'],
+    ['full', 'Full wind-up throw', 20, 100, .5, (v) => v + ' m/s'],
+    ['wind', 'Time to wind up fully', .2, 1.2, .05, (v) => v.toFixed(2) + ' s'],
+    ['catchWin', 'Catch: how long your hands are out', .08, .5, .01, (v) => Math.round(v * 1000) + ' ms'],
+    ['The kid'],
+    ['walk', 'Walk', 2.5, 7, .1, (v) => v.toFixed(1) + ' m/s'],
+    ['sprint', 'Sprint (shift held)', 5, 11, .1, (v) => v.toFixed(1) + ' m/s'],
+    ['jump', 'Jump height', .5, 2.4, .05, (v) => v.toFixed(2) + ' m'],
+    ['slide', 'Slide distance (low at a sprint)', 1, 6, .1, (v) => v.toFixed(1) + ' m'],
+    ['dive', 'Dive distance (low on the move)', 2, 7, .1, (v) => v.toFixed(1) + ' m'],
+    ['look', 'Look speed', .3, 3, .1, (v) => v.toFixed(1)],
+  ];
+  const S = { own: Object.assign({}, DEFAULTS), vote: '', note: '', db: null, uid: null, timer: 0, saving: Promise.resolve() };
+  function tune() { const was = P.path + ' ' + P.fence + ' ' + P.first + ' ' + P.practice; Object.assign(P, S.own); syncBall(); if (P.path + ' ' + P.fence + ' ' + P.first + ' ' + P.practice !== was) restart(); }
+
+  // ---- Drawing ------------------------------------------------------------------------------------------------------
+  const stage = $('stage'), canvas = $('view');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xfdeed6); scene.fog = new THREE.Fog(0xfdeed6, 60, 150);
+  const camera = new THREE.PerspectiveCamera(70, 1, .1, 320);
+  scene.add(new THREE.AmbientLight(0xffffff, .72));
+  const sun = new THREE.DirectionalLight(0xfff1d6, .55); sun.position.set(-6, 12, 4); scene.add(sun);
+  const COLOR = { home: 0xe8432e, away: 0x4f7cf0, skin: 0xf2c9a0, ball: 0xd8402c, live: 0xf2c230, chalk: 0xf7efd2, court: 0x3d3d47, yard: 0x6f6a70, ink: 0x17171a, shoe: 0x2b2b33, board: 0x8a5a44, post: 0x54545c };
+  const flatPaint = (color, more) => new THREE.MeshLambertMaterial(Object.assign({ color }, more));
+  const plain = (color, more) => new THREE.MeshBasicMaterial(Object.assign({ color }, more));
+  const add = (mesh, x, y, z, to) => { mesh.position.set(x, y, z); (to || scene).add(mesh); return mesh; };
+  let yardGroup = null;
+  function buildYard() {
+    if (yardGroup) scene.remove(yardGroup);
+    yardGroup = new THREE.Group(); scene.add(yardGroup);
+    const Y = yard(), g = yardGroup, d = Y.d;
+    const ground = add(new THREE.Mesh(new THREE.PlaneGeometry(400, 400), flatPaint(COLOR.yard)), 0, -.01, 0, g); ground.rotation.x = -Math.PI / 2;
+    const shape = new THREE.Shape(Y.pts.map((p) => new THREE.Vector2(p[0], -p[1])));
+    const slab = add(new THREE.Mesh(new THREE.ShapeGeometry(shape, 4), flatPaint(COLOR.court)), 0, 0, 0, g); slab.rotation.x = -Math.PI / 2;
+    // The infield, a shade lighter, as painted schoolyards have it.
+    const infield = new THREE.Shape([[0, .9], [d + .9, -d], [0, -2 * d - .9], [-d - .9, -d]].map((p) => new THREE.Vector2(p[0], -p[1])));
+    const inf = add(new THREE.Mesh(new THREE.ShapeGeometry(infield), plain(COLOR.chalk, { transparent: true, opacity: .05, depthWrite: false })), 0, .003, 0, g); inf.rotation.x = -Math.PI / 2;
+    const line = (x1, z1, x2, z2, w) => { const l = Math.hypot(x2 - x1, z2 - z1), m = add(new THREE.Mesh(new THREE.PlaneGeometry(w || .08, l), plain(COLOR.chalk)), (x1 + x2) / 2, .008, (z1 + z2) / 2, g); m.rotation.set(-Math.PI / 2, Math.atan2(x2 - x1, z2 - z1), 0, 'YXZ'); return m; };
+    const foul = Y.F / Math.SQRT2 - .3;
+    line(0, 0, foul, -foul, .1); line(0, 0, -foul, -foul, .1);      // the foul lines, out to the fence
+    line(d, -d, 0, -2 * d); line(0, -2 * d, -d, -d);      // the base path round the back of the diamond
+    const ring = add(new THREE.Mesh(new THREE.RingGeometry(T.circle - .07, T.circle, 40), plain(COLOR.chalk)), Y.mound[0], .009, Y.mound[1], g); ring.rotation.x = -Math.PI / 2;
+    for (let n = 1; n < 4; n++) { const p = Y.bases[n], m = add(new THREE.Mesh(new THREE.BoxGeometry(.46, .06, .46), flatPaint(COLOR.chalk)), p[0], .03, p[1], g); m.rotation.y = Math.PI / 4; }
+    const plate = new THREE.Shape([[-.22, 0], [.22, 0], [.22, -.22], [0, -.44], [-.22, -.22]].map((p) => new THREE.Vector2(p[0], p[1])));
+    const pm = add(new THREE.Mesh(new THREE.ShapeGeometry(plate), plain(COLOR.chalk)), 0, .012, -.22, g); pm.rotation.x = -Math.PI / 2;
+    // The fence: a low kickboard, chain-link above it on posts, a rail along the top.
+    const mesh = plain(COLOR.post, { transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide }), post = flatPaint(COLOR.post), board = flatPaint(COLOR.board);
+    for (const e of Y.edges) {
+      const cx = (e.ax + e.bx) / 2, cz = (e.az + e.bz) / 2, ang = Math.atan2(e.bx - e.ax, e.bz - e.az);
+      const b = add(new THREE.Mesh(new THREE.BoxGeometry(.16, BT.board, e.len + .1), board), cx - e.nx * .08, BT.board / 2, cz - e.nz * .08, g); b.rotation.y = ang;
+      const m = add(new THREE.Mesh(new THREE.PlaneGeometry(e.len, e.tall - BT.board), mesh), cx - e.nx * .08, BT.board + (e.tall - BT.board) / 2, cz - e.nz * .08, g); m.rotation.y = ang + Math.PI / 2;
+      const rail = add(new THREE.Mesh(new THREE.BoxGeometry(.06, .06, e.len), post), cx - e.nx * .08, e.tall, cz - e.nz * .08, g); rail.rotation.y = ang;
+      const posts = Math.max(1, Math.round(e.len / 3.5));
+      for (let n = 0; n < posts; n++) { const t = n / posts; add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, e.tall, 6), post), lerp(e.ax, e.bx, t) - e.nx * .08, e.tall / 2, lerp(e.az, e.bz, t) - e.nz * .08, g); }
+    }
+  }
+  const blob = () => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), plain(COLOR.ink, { transparent: true, opacity: .28, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); return m; };
+
+  // A kid: body, head, two arms and two legs, each limb a rod from a joint to a hand or a foot (the reference lab's
+  // kid). `tilt` turns the whole body about its middle (a slide lays it back, a hit spins it).
+  const UP = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), D4 = new THREE.Quaternion();
+  let kidViews = [], ballView = null, marker = null;
+  function makeKid(k) {
+    const node = new THREE.Group(), tilt = new THREE.Group(), body = new THREE.Group();
+    scene.add(node); node.add(tilt); tilt.add(body); tilt.position.y = .7; body.position.y = -.7;
+    const see = { transparent: k.id !== 0 }, paint = flatPaint(k.team ? COLOR.away : COLOR.home, see), skin = flatPaint(COLOR.skin, see), shoe = flatPaint(COLOR.shoe, see);
+    const rod = (r, mat) => add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 8), mat), 0, 0, 0, body);
+    const knob = (r, mat) => add(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat), 0, 0, 0, body);
+    const v = { node, tilt, body, mats: [paint, skin, shoe], torso: add(new THREE.Mesh(new THREE.CylinderGeometry(.25, .27, .56, 14), paint), 0, .8, 0, body), head: knob(T.head, skin),
+      arms: [rod(.07, paint), rod(.07, paint)], hands: [knob(.095, skin), knob(.095, skin)], legs: [rod(T.leg, shoe), rod(T.leg, shoe)], feet: [knob(.11, shoe), knob(.11, shoe)],
+      at: [new THREE.Vector3(.36, .8, 0), new THREE.Vector3(-.36, .8, 0), new THREE.Vector3(.14, 0, 0), new THREE.Vector3(-.14, 0, 0)], shadow: blob(), ring: null };
+    if (k.id === 0) { v.ring = add(new THREE.Mesh(new THREE.TorusGeometry(.48, .05, 8, 28), plain(COLOR.live)), 0, .03, 0); v.ring.rotation.x = Math.PI / 2; }
+    return v;
+  }
+  function limb(mesh, ax, ay, az, to) {
+    A.set(ax, ay, az); const len = A.distanceTo(to);
+    mesh.position.copy(A).add(to).multiplyScalar(.5); mesh.scale.set(1, Math.max(.01, len), 1);
+    mesh.quaternion.setFromUnitVectors(UP, D.copy(to).sub(A).normalize());
+  }
+  function buildCast() {
+    for (const v of kidViews) { scene.remove(v.node); scene.remove(v.shadow); if (v.ring) scene.remove(v.ring); }
+    if (ballView) { scene.remove(ballView.node); scene.remove(ballView.shadow); scene.remove(ballView.trail); }
+    if (marker) scene.remove(marker);
+    kidViews = G.kids.map(makeKid);
+    // The ball: red rubber with one dark seam that wanders round it (as a tennis ball's does), so that every spin, whichever
+    // way it turns, can be seen. It squashes where it is struck and pops back with a wobble (a heavy ball sinks in and
+    // hardly springs), and it stretches along its way when it flies fast. node: where it is; shape: the squash, along
+    // its own line; body: its turn, kept in the world's frame under the squash.
+    const node = new THREE.Group(), shape = new THREE.Group(), paint = flatPaint(COLOR.ball), body = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), paint);
+    scene.add(node); node.add(shape); shape.add(body);
+    const seamPath = new THREE.Curve();
+    seamPath.getPoint = (t, out) => { const a = t * Math.PI * 2, x = Math.cos(a) + .42 * Math.cos(3 * a), y = Math.sin(a) - .42 * Math.sin(3 * a), z = 1.15 * Math.sin(2 * a), l = Math.hypot(x, y, z) / 1.006; return (out || new THREE.Vector3()).set(x / l, y / l, z / l); };
+    body.add(new THREE.Mesh(new THREE.TubeGeometry(seamPath, 160, .045, 5, true), plain(COLOR.ink)));
+    const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 10 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: COLOR.live, transparent: true, opacity: .8 }));
+    trail.frustumCulled = false; scene.add(trail);
+    ballView = { node, shape, body, paint, trail, past: [], shadow: blob(), spin: new THREE.Quaternion(), sq: { t: 9, amt: 0, tau: .085, om: 37, ax: new THREE.Vector3(0, 1, 0), ground: false } };
+    // The one sign for the base you are running to: a pin over it.
+    marker = new THREE.Mesh(new THREE.ConeGeometry(.22, .5, 16), plain(COLOR.live)); marker.rotation.x = Math.PI; marker.visible = false; scene.add(marker);
+  }
+  const inBody = (v, p) => v.body.worldToLocal(B.set(p[0], p[1], p[2])).clone();
+  function pose(k, v, quick) {
+    const crouch = k.duck, air = k.y > .05, slide = lying(k), dive = slide && k.lie === 'dive', hit = k.state === 'hit', pace = Math.hypot(k.vx, k.vz), stride = Math.min(1, pace / 3), ph = k.ph, g = gaitOf(pace);      // g: 0 at a walk, 1 at a sprint
+    const hip = lerp(.52, .3, crouch), R = ballR(), b = G.ball, holding = b.state === 'held' && b.holder === k.id;
+    let rx = -crouch * .3, twist = 0, lift = 0, turn = -k.yaw;
+    if (k.winding && k.what === 'throw') { rx += .32 * k.charge; twist = -.6 * k.charge; }      // leaning back, the throwing shoulder drawn round
+    else if (k.winding && k.what === 'kick') { rx += .3 * k.charge; twist = -.4 * k.charge; }      // leaning back over the standing leg, the kicking hip drawn round
+    else if (k.winding && k.what === 'pitch') { rx -= .22 * k.charge; }      // bent forward to roll it
+    else if (k.throwT > 0) { const t = k.throwT / T.throwRest; if (k.throwWhat === 'pitch') rx -= .3 * t; else { rx -= .5 * t; twist = .55 * t; } }
+    if (k.follow > 0 && !k.winding) rx += .22 * (k.follow / .4);
+    if (k.catchT > 0) rx -= .18; else if (k.catchCd > .15 && !holding) rx -= .28;
+    if (!slide && !hit && !air && !k.winding) rx -= .3 * g * stride;      // a sprint leans forward; a walk is upright
+    if (dive) { rx = -1.45; lift = -.4; turn = -Math.atan2(k.dx, -k.dz); }      // flat, head first
+    else if (slide) { rx = 1.32; lift = -.42; turn = -Math.atan2(k.dx, -k.dz); }      // flat on its back, feet first
+    if (hit) { rx = k.turn; lift = -.25; turn = -Math.atan2(k.hx, -k.hz); }
+    const sway = !slide && !hit && !air && pace < .3 && !k.winding ? Math.sin(G.t * 1.9 + k.id * 1.3) * .035 : 0;      // standing, a kid shifts its weight a little
+    v.node.position.set(k.x, k.y + lift, k.z); v.node.rotation.set(0, turn, 0); v.tilt.rotation.set(rx, twist, sway, 'YXZ');
+    v.torso.position.y = hip + .32; v.head.position.set(0, lerp(1.13, .53, crouch), -lerp(0, .22, crouch));
+    v.node.updateMatrixWorld(true);
+    // Walking: short steps, arms swinging low. Sprinting: long strides with the knees up, arms bent and pumping.
+    const arm = (.2 + .32 * g) * stride, step = (.2 + .26 * g) * stride, knee = (.1 + .3 * g) * stride, sn = Math.sin(ph);
+    const want = [[.36 - .06 * g, hip + .3 + .16 * g * Math.max(0, sn), -sn * arm], [-.36 + .06 * g, hip + .3 + .16 * g * Math.max(0, -sn), sn * arm],
+      [.14, Math.max(0, Math.cos(ph)) * knee, sn * step], [-.14, Math.max(0, -Math.cos(ph)) * knee, -sn * step]];
+    if (air && !slide && !hit) { want[2] = [.14, .32, .1]; want[3] = [-.14, .38, -.06]; want[0][1] += .3; want[1][1] += .3; }
+    if (dive) { want[0] = [.2, 1.78, -.05]; want[1] = [-.2, 1.78, -.05]; want[2] = [.12, -.08, .04]; want[3] = [-.12, -.08, .04]; }      // reaching ahead (the dodgeball lab's dive)
+    else if (slide) { want[0] = [.25, 1.55, .1]; want[1] = [-.25, 1.55, .1]; want[2] = [.13, -.05, -.05]; want[3] = [-.13, .05, -.1]; }
+    if (hit) { const w = G.t * 22; want[0] = [.62, 1 + Math.sin(w) * .3, .1]; want[1] = [-.62, 1 - Math.sin(w) * .3, -.1]; want[2] = [.3, .05 + Math.cos(w) * .2, .25]; want[3] = [-.3, .05 - Math.cos(w) * .2, -.25]; }
+    else if (k.winding && k.what === 'kick') { const c = k.charge; want[2] = [.16 + .3 * c, .12 + .42 * c, .2 + .3 * c]; want[3] = [-.14, 0, -.08]; want[0] = [.42, hip + .18, .3 * c]; want[1] = [-.52, hip + .42, -.25 * c]; }      // the kicking leg drawn back and up, arms out for balance
+    else if ((k.kickT > 0 || k.follow > .2) && !k.winding && k.id === G.kicker) { const f = Math.min(1, (k.follow - .2) / .2 + .3); want[2] = [.13, .28 + .42 * f, -.62]; want[0] = [.5, hip + .36, .1]; want[1] = [-.46, hip + .34, -.18]; }      // swung through
+    else if (holdsFan(k)) { want[0] = [.4, hip + .66, -.46]; want[1] = [.14, hip + .66, -.48]; }      // holding its fan of cards up
+    else if (holding) {
+      const L = inBody(v, [b.x, b.y, b.z]);
+      if (k.winding && k.what === 'pitch') { want[0] = [L.x, L.y, L.z]; }
+      else want[0] = [L.x + R * .2, L.y - R * .55, L.z + R * .55];
+      if (!k.winding) want[1] = [L.x - R * .9, L.y - R * .1, L.z + R * .3];
+    } else if (k.catchT > 0) { const L = inBody(v, handsAt(k)); want[0] = [L.x + .18, L.y, L.z]; want[1] = [L.x - .18, L.y, L.z]; }
+    else if (k.throwT > 0 && k.throwWhat === 'pitch') want[0] = [.12, hip - .12, -.7];
+    else if (k.throwT > 0) want[0] = [.02, hip + .2, -.8];
+    else if (k.catchCd > .15) { want[0][1] = hip + .05; want[1][1] = hip + .05; }
+    for (let n = 0; n < 4; n++) v.at[n].lerp(B.set(want[n][0], want[n][1], want[n][2]), quick);
+    for (let n = 0; n < 2; n++) {
+      const side = n ? -1 : 1;
+      limb(v.arms[n], side * .27, hip + .52, 0, v.at[n]); v.hands[n].position.copy(v.at[n]);
+      limb(v.legs[n], side * .13, hip, 0, v.at[n + 2]); v.feet[n].position.copy(v.at[n + 2]);
+    }
+  }
+
+  // Rings that burst where something happened: a hit, a catch (the reference lab's).
+  const bursts = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(.42, .5, 28), plain(COLOR.live, { transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.visible = false; scene.add(m); return { m, t: 0 }; });
+  function burst(x, y, z, color) { const f = bursts.reduce((a, c) => (c.t < a.t ? c : a)); f.t = .3; f.m.position.set(x, y, z); f.m.material.color.setHex(color); f.m.visible = true; }
+  function paintBursts(dt) { for (const f of bursts) { if (f.t <= 0) continue; f.t -= dt; const a = 1 - f.t / .3; f.m.scale.setScalar(.6 + a * 3); f.m.material.opacity = Math.max(0, 1 - a); f.m.lookAt(camera.position); if (f.t <= 0) f.m.visible = false; } }
+
+  // ---- The cards: big comic cards the kicker and the pitcher hold. Both hands are dealt at once; each kid looks across
+  // its fan and slaps one down with the click. The faces point at the kid holding them, so everyone else sees the backs.
+  // The played kick card stands propped by the plate, the pitch card by the mound, backs out; the kick card turns over at
+  // the kick, the pitch card when the ball reaches the plate.
+  const FAM_INK = { power: '#ff6a3d', bend: '#f2c230', ground: '#8fc7a4', pace: '#ff6a3d', bounce: '#8fc7a4' };
+  // Each card's one drawn mark: its flight, drawn in a 48 x 36 box, left to right (and the ball, where the ball is the point).
+  const MARKS = {
+    boot: ['M4 33 Q 22 -10 44 24'], liner: ['M4 20 L42 18 M42 18 L35 12 M42 18 L35 24'], moon: ['M8 35 C 10 -14, 38 -14, 40 35'],
+    cannon: ['M4 31 Q 18 14 31 28', [38, 27, 6.5]], hook: ['M30 35 C 47 21, 37 3, 7 4'], slice: ['M18 35 C 1 21, 11 3, 41 4'],
+    wobbler: ['M4 32 Q 8 18 14 22 T 24 12 T 34 14 T 44 6'], chip: ['M8 33 Q 22 4 36 33', [40, 31, 3.2]],
+    skitter: ['M4 28 L11 21 L17 31 L24 20 L30 31 L37 21 L44 28'], worm: ['M4 33 L44 33 M10 26 L28 26 M16 19 L32 19'],
+    dead: ['M4 33 Q 16 0 28 31 M37 21 L37 36', [28, 31, 3.6]], hopper: ['M4 33 Q 10 10 16 33 Q 22 10 28 33 Q 34 10 40 33 L46 33'],
+    roller: ['M4 31 L35 31', [41, 28, 4.5]], heater: ['M16 18 L46 18 M4 11 L18 11 M4 25 L18 25 M6 18 L11 18'],
+    change: ['M4 18 L24 18 M30 18 L34 18 M39 18 L41 18', [45, 18, 2.6]], bouncer: ['M4 33 Q 11 2 18 33 Q 25 2 32 33 Q 39 2 46 33'],
+    latehop: ['M4 33 L27 33 Q 36 0 45 33'], stall: ['M4 30 L26 30 M30 30 L32 30 M45 19 L45 35', [38, 27, 4.5]],
+    jitter: ['M4 27 L10 22 L16 30 L22 22 L28 30 L34 22 L40 29 L46 25'], incurve: ['M4 6 C 32 6, 42 12, 43 34'], outcurve: ['M4 30 C 32 30, 42 24, 43 2'],
+    spinner: ['M4 32 L22 32 M31 10 A 11 11 0 1 1 22 15 M31 10 L32 17 M31 10 L25 9', [33, 21, 4.5]],
+  };
+  const CW = .44, CH = .62, BIG = { kick: 2.4, pitch: 2.5 };      // a card held up; a played card stands this many times bigger, propped, so it reads from far off (the pitch card is seen from the plate, 10 m away)
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  function drawFace(cv, id) {
+    const C = CARD[id], m = MARKS[id] || ['M4 18 L44 18'], g = cv.getContext('2d'), ink = '#17171a';
+    g.clearRect(0, 0, 256, 360);
+    g.fillStyle = ink; rr(g, 0, 0, 256, 360, 22); g.fill();
+    g.fillStyle = '#f7efd2'; rr(g, 10, 10, 236, 340, 16); g.fill();
+    g.save(); rr(g, 22, 22, 212, 316, 10); g.clip(); g.fillStyle = FAM_INK[C.fam]; g.fillRect(22, 22, 212, 22); g.restore();      // the family's band
+    g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(22, 44); g.lineTo(234, 44); g.stroke(); rr(g, 22, 22, 212, 316, 10); g.stroke();
+    g.save(); g.translate(128 - 24 * 4, 84); g.scale(4, 4); g.strokeStyle = ink; g.lineWidth = 4.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(new Path2D(m[0]));
+    if (m[1]) { g.fillStyle = ink; g.beginPath(); g.arc(m[1][0], m[1][1], m[1][2], 0, Math.PI * 2); g.fill(); }
+    g.restore();
+    const font = (px) => { g.font = '700 ' + px + 'px "Space Grotesk", "Segoe UI", sans-serif'; };
+    g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const words = C.word.split(' ');
+    let px = 44; font(px);
+    if (words.length > 1 && g.measureText(C.word).width > 200) {      // two words that do not fit go on two lines
+      while (px > 24 && Math.max(...words.map((w) => g.measureText(w).width)) > 200) font(px -= 2);
+      g.fillText(words[0], 128, 276); g.fillText(words.slice(1).join(' '), 128, 276 + px * 1.02);
+    } else {
+      while (px > 22 && g.measureText(C.word).width > 200) font(px -= 2);
+      g.fillText(C.word, 128, 294);
+    }
+  }
+  function backCanvas(color) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 360; const g = c.getContext('2d');
+    g.fillStyle = '#17171a'; rr(g, 0, 0, 256, 360, 22); g.fill();
+    g.fillStyle = color; rr(g, 10, 10, 236, 340, 16); g.fill();
+    g.save(); rr(g, 10, 10, 236, 340, 16); g.clip(); g.strokeStyle = 'rgba(247,239,210,.28)'; g.lineWidth = 12;
+    for (let x = -360; x < 300; x += 34) { g.beginPath(); g.moveTo(x, 360); g.lineTo(x + 360, 0); g.stroke(); }
+    g.restore();
+    g.fillStyle = '#f7efd2'; g.strokeStyle = '#17171a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 180, 54, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = color; g.beginPath(); g.arc(128, 180, 30, 0, Math.PI * 2); g.fill();
+    return c;
+  }
+  const tex = (c) => { const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
+  const FACE_CV = {}, FACE_TEX = {}, FACE_URL = {};
+  for (const id in CARD) { const c = document.createElement('canvas'); c.width = 256; c.height = 360; drawFace(c, id); FACE_CV[id] = c; FACE_TEX[id] = tex(c); FACE_URL[id] = c.toDataURL(); }
+  // The faces are drawn again once the page's lettering has loaded, so a first deal never shows a stand-in font.
+  if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Space Grotesk"').then(() => { for (const id in CARD) { drawFace(FACE_CV[id], id); FACE_TEX[id].needsUpdate = true; FACE_URL[id] = FACE_CV[id].toDataURL(); } }).catch(() => {});
+  const BACK_TEX = [tex(backCanvas('#e8432e')), tex(backCanvas('#4f7cf0'))];
+  const cardGeo = new THREE.BoxGeometry(CW, CH, .016), cardEdge = new THREE.MeshBasicMaterial({ color: COLOR.ink });
+  function makeCard() {
+    const face = new THREE.MeshBasicMaterial({ map: FACE_TEX.boot, transparent: true }), back = new THREE.MeshBasicMaterial({ map: BACK_TEX[0], transparent: true });
+    const mesh = new THREE.Mesh(cardGeo, [cardEdge, cardEdge, cardEdge, cardEdge, face, back]);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(CW + .07, CH + .07), new THREE.MeshBasicMaterial({ color: COLOR.live, side: THREE.DoubleSide })); glow.position.z = -.012; glow.visible = false; mesh.add(glow);
+    mesh.visible = false; mesh.renderOrder = 2; scene.add(mesh);
+    return { mesh, face, back, glow, lift: 0, pop: 0 };
+  }
+  const setCard = (c, id, team) => { c.face.map = FACE_TEX[id]; c.back.map = BACK_TEX[team]; c.face.needsUpdate = c.back.needsUpdate = true; };
+  function makeHand(role) { return { role, key: '', t: 0, delay: role === 'kick' ? .05 : .15, aim: 0, hover: 1, ids: [], cards: [makeCard(), makeCard(), makeCard()], played: makeCard(), landed: false, flip: 0, pulse: 0, root: new THREE.Object3D() }; }
+  const fans = { kick: makeHand('kick'), pitch: makeHand('pitch') }, flying = [];
+  const sparesFly = [makeCard(), makeCard(), makeCard(), makeCard(), makeCard(), makeCard()];
+  const Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3();
+  const roleKid = (role) => G.kicker < 0 ? null : role === 'kick' ? G.kids[G.kicker] : pitcherOf(1 - G.bat);
+  const beatOf = (role) => { if (!P.cards || G.phase !== 'pitch' || !G.cards.stage || G.cards[role].pick >= 0) return false; const k = roleKid(role); return !!k && k.state === 'in'; };
+  const myRole = () => G.auto ? '' : beatOf('kick') && G.kicker === 0 ? 'kick' : beatOf('pitch') && roleKid('pitch') === G.kids[0] ? 'pitch' : '';
+  const myBeat = () => !!myRole();
+  const holdsFan = (k) => (beatOf('kick') && k.id === G.kicker && !k.run) || (beatOf('pitch') && roleKid('pitch') === k);
+  let push = 0;
+  // Where card n of a fan of `count` sits in the holder's own frame (x right, y up, -z ahead): fanned about the hands,
+  // leaning back toward the holder's eyes; the one it is on lifts and tilts toward it.
+  function fanPose(n, count, lift, sway, out) {
+    const m = n - (count - 1) / 2, a = -m * .26 + sway * .05, h = .3 + .1 * lift;
+    out.pos.set(.3 - Math.sin(a) * h + m * .27, .98 + Math.cos(a) * h + .08 * lift, -.5 + .14 * lift - Math.abs(m) * .04);      // held up in front of the right shoulder, clear of the head
+    E.set(-.42 - .22 * lift, 0, a, 'YXZ'); out.quat.setFromEuler(E);
+    return out;
+  }
+  const tmpPose = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() };
+  function worldPose(root, local, out) { out.pos.copy(local.pos).applyMatrix4(root.matrixWorld); out.quat.copy(local.quat).premultiply(root.quaternion); return out; }      // (Lab 04 copied the turn over the card's own tilt here, which turned a fan facing home to face the wrong way)
+  // Where a played card stands: the kick card by the plate on the third-base side (off the kicker's way to first), its back to the field; the pitch card
+  // in front of the mound on the first-base side, its back to the plate (clear of the kicker, who stands left of the plate); each leaning back so it reads from far off. Turning over,
+  // it stands up, spins round and leans back face out.
+  function playedPose(role, flip, out) {
+    const h = CH * BIG[role], over = flip * Math.PI, tilt = .6 * Math.cos(over);
+    if (role === 'kick') out.pos.set(-2.4, 0, .7); else out.pos.set(2.4, 0, -yard().d + 2);
+    out.pos.y = h / 2 * Math.cos(tilt) + Math.sin(over) * .45;
+    E.set(tilt, (role === 'kick' ? 0 : Math.PI) + over, 0, 'YXZ'); out.quat.setFromEuler(E);
+    return out;
+  }
+  function paintHands(dt) {
+    push = clamp(push + (myBeat() ? 1 : -1) * dt * 5, 0, 1);
+    paintHand(fans.kick, dt); paintHand(fans.pitch, dt);
+    paintFlying(dt);
+    paintSplash(dt);
+  }
+  function paintHand(h, dt) {
+    const beat = beatOf(h.role), k = roleKid(h.role), mine = !!k && k.id === 0 && !G.auto;
+    if (beat) {
+      const key = G.matchNo + ':' + G.atBat + ':' + G.cards.shown.toFixed(3);
+      if (key !== h.key) {      // a fresh deal
+        h.key = key; h.t = 0; h.aim = 0; h.ids = G.cards[h.role].hand.slice(); h.hover = Math.min(1, h.ids.length - 1); h.flip = 0; h.landed = false;
+        h.cards.forEach((c, n) => { if (n < h.ids.length) setCard(c, h.ids[n], k.team); c.lift = n === h.hover ? 1 : 0; c.pop = 0; });
+      }
+      h.t += dt;
+      h.root.position.set(k.x, k.y, k.z); h.root.rotation.set(0, -k.yaw, 0); h.root.scale.setScalar(mine ? 1 : 1.7); h.root.updateMatrixWorld(true);      // another kid's fan is drawn bigger, so it reads from far off
+      if (!mine) h.hover = clamp(Math.round((h.ids.length - 1) / 2 + Math.sin(G.t * 2.1 + k.id) * .9), 0, h.ids.length - 1);      // a computer's eyes wander across its cards
+    }
+    h.cards.forEach((c, n) => {
+      const shown = beat && n < h.ids.length && h.t >= h.delay + n * .1;
+      if (shown && c.pop === 0) { c.pop = .001; thump(1500, 1100, .03, mine ? .22 : .06, 'square'); }      // each card snaps in
+      c.mesh.visible = shown; c.glow.visible = shown && n === h.hover && mine;
+      if (!shown) return;
+      c.pop = Math.min(1, c.pop + dt / .09);
+      c.lift += ((n === h.hover ? 1 : 0) - c.lift) * Math.min(1, dt * 16);
+      fanPose(n, h.ids.length, c.lift, Math.sin(G.t * 1.7), tmpPose); worldPose(h.root, tmpPose, tmpPose);
+      const s = (.55 + .45 * (1 - Math.pow(1 - c.pop, 3))) * h.root.scale.x;
+      c.mesh.position.copy(tmpPose.pos).addScaledVector(V.set(0, -.25 * (1 - c.pop), 0), 1); c.mesh.quaternion.copy(tmpPose.quat); c.mesh.scale.setScalar(s);
+    });
+    // The played card, standing where everyone sees it, until the next deal.
+    const p = h.played, on = h.landed && !!G.cards[h.role].card;
+    p.mesh.visible = on;
+    if (!on) return;
+    h.flip = h.flip > 0 ? Math.min(1, h.flip + dt / .32) : 0; h.pulse = Math.max(0, h.pulse - dt / .25);
+    playedPose(h.role, h.flip * h.flip * (3 - 2 * h.flip), tmpPose);
+    p.mesh.position.copy(tmpPose.pos); p.mesh.quaternion.copy(tmpPose.quat); p.mesh.scale.set(BIG[h.role] * (1 + .14 * h.pulse), BIG[h.role] * (1 - .1 * h.pulse), 1);
+  }
+  // Cards in the air: the slapped one thrown down to where it stands, the others flicked away over the shoulder.
+  function paintFlying(dt) {
+    for (let n = flying.length - 1; n >= 0; n--) {
+      const f = flying[n]; f.t += dt;
+      if (f.kind === 'slap') {
+        const u = Math.min(1, f.t / .34), e = u * u;
+        f.c.mesh.position.lerpVectors(f.from, f.to, e); f.c.mesh.position.y += Math.sin(u * Math.PI) * .8;
+        f.c.mesh.quaternion.copy(f.q0).slerp(f.q1, Math.min(1, u * 1.2)); f.c.mesh.scale.setScalar(lerp(f.s0, BIG[f.h.role], e));
+        if (u >= 1) {      // it lands with a smack, a puff and, for your own, a beat of freeze
+          f.c.mesh.visible = false; flying.splice(n, 1); f.h.landed = true; f.h.pulse = 1; burst(f.to.x, .1, f.to.z, COLOR.chalk);
+          const k = G.kids[f.seat], mine = f.seat === 0 && !G.auto, loud = k ? clamp(1 - Math.hypot(k.x - G.kids[0].x, k.z - G.kids[0].z) / 40, .2, 1) : .5;
+          thump(160, 55, .13, (mine ? .9 : .5) * loud); thump(2200, 900, .03, (mine ? .4 : .15) * loud, 'square');
+          if (mine) { freeze = .05; shake.t = .3; shake.size = .12; } else { shake.t = .3; shake.size = .035; }
+        }
+      } else {
+        f.v.y -= 9.8 * dt; f.c.mesh.position.addScaledVector(f.v, dt); f.c.mesh.rotateX(f.spin * dt); f.c.mesh.rotateZ(f.spin * .6 * dt);
+        f.c.face.opacity = f.c.back.opacity = Math.max(0, 1 - f.t / .45);
+        if (f.t > .45) { f.c.mesh.visible = false; f.c.face.opacity = f.c.back.opacity = 1; flying.splice(n, 1); }
+      }
+    }
+  }
+  // The slap, on a card event, whoever played it: the picked card flies to where it stands; the others flick away.
+  function slapCard(e) {
+    const h = fans[e.role], k = G.kids[e.seat]; if (!h || !k) return;
+    setCard(h.played, e.card, k.team); h.flip = 0; h.landed = false;
+    let thrown = false;
+    h.cards.forEach((c, n) => {
+      if (!c.mesh.visible) return;
+      const spare = sparesFly.find((s) => !s.mesh.visible && !flying.some((f) => f.c === s)) || sparesFly[0];
+      spare.face.map = c.face.map; spare.back.map = c.back.map; spare.face.needsUpdate = spare.back.needsUpdate = true; spare.mesh.visible = true; spare.glow.visible = false;
+      spare.mesh.position.copy(c.mesh.position); spare.mesh.quaternion.copy(c.mesh.quaternion); spare.mesh.scale.copy(c.mesh.scale);
+      c.mesh.visible = false; c.pop = -1;
+      if (n === e.pick) {
+        playedPose(e.role, 0, tmpPose); thrown = true;
+        flying.push({ kind: 'slap', h, seat: e.seat, c: spare, t: 0, from: spare.mesh.position.clone(), to: tmpPose.pos.clone(), q0: spare.mesh.quaternion.clone(), q1: tmpPose.quat.clone(), s0: spare.mesh.scale.x });
+      } else {
+        const side = n < e.pick ? -1 : 1, bx = Math.cos(k.yaw), bz = Math.sin(k.yaw), fx = Math.sin(k.yaw), fz = -Math.cos(k.yaw);
+        flying.push({ kind: 'flick', c: spare, t: 0, v: new THREE.Vector3(bx * side * 1.6 - fx * 2.6, 3.4, bz * side * 1.6 - fz * 2.6), spin: side * 14 });
+      }
+    });
+    if (!thrown) h.landed = true;      // picked before the card was in the hand: it is simply down
+    h.t = -10;
+  }
+  // The reveal: the played card turns over where it stands, and one comic splash shows its face for a moment. A pitch
+  // card and a kick card turned over together share the splash.
+  const splash = { el: null, t: 0, at: new THREE.Vector3() };
+  function revealCard(role, x, y, z) {
+    const h = fans[role], id = G.cards[role].card; if (!id || h.flip > 0) return;
+    h.landed = true; h.flip = .001;
+    if (!splash.el) { splash.el = document.createElement('div'); splash.el.className = 'splash'; $('words').append(splash.el); }
+    const img = '<img alt="" src="' + FACE_URL[id] + '">';
+    if (splash.t > 0 && splash.t < .4) splash.el.innerHTML += img; else { splash.el.innerHTML = img; splash.t = .001; splash.at.set(x, y + 1.4, z); }
+    thump(900, 1300, .04, .35, 'triangle');      // a flip
+  }
+  function paintSplash(dt) {
+    if (!splash.el) return;
+    if (splash.t <= 0) { splash.el.style.opacity = 0; return; }
+    splash.t += dt; if (splash.t > .9) { splash.t = 0; splash.el.style.opacity = 0; return; }
+    W.copy(splash.at).project(camera);
+    const w = stage.clientWidth, h = stage.clientHeight, x = clamp((W.x * .5 + .5) * w, 120, w - 120), y = clamp((-W.y * .5 + .5) * h, 110, h - 40);
+    const pop = splash.t < .1 ? .6 + splash.t / .1 * .6 : splash.t < .2 ? 1.2 - (splash.t - .1) / .1 * .2 : 1;
+    splash.el.style.opacity = clamp((.9 - splash.t) / .15, 0, 1);
+    splash.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%) rotate(-5deg) scale(' + pop.toFixed(3) + ')';
+  }
+
+  // The comic words: over the kid or the ball each belongs to, for a moment.
+  const words = [];
+  function say(text, big, x, y, z, stay) {
+    const el = document.createElement('div'); el.className = 'word' + (big ? ' big' : ''); el.textContent = text; $('words').append(el);
+    words.push({ el, x, y, z, t: 0, stay: stay || 1.1, tilt: (words.length % 2 ? -1 : 1) * (4 + (text.length % 3)) });
+    while (words.length > 6) words.shift().el.remove();
+  }
+  const W = new THREE.Vector3();
+  function paintWords(dt) {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (let n = words.length - 1; n >= 0; n--) {
+      const o = words[n]; o.t += dt;
+      if (o.t > o.stay) { o.el.remove(); words.splice(n, 1); continue; }
+      W.set(o.x, o.y + o.t * .5, o.z).project(camera);
+      const behind = W.z > 1, sx = clamp((W.x * .5 + .5) * w, 60, w - 60), sy = clamp((-W.y * .5 + .5) * h, 40, h - 30);
+      const pop = o.t < .12 ? 1.5 - o.t / .12 * .5 : 1, fade = clamp((o.stay - o.t) / .25, 0, 1);
+      o.el.style.opacity = behind ? 0 : fade;
+      o.el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%) rotate(' + o.tilt + 'deg) scale(' + pop.toFixed(3) + ')';
+    }
+  }
+
+  const look = { yaw: 0, pitch: 0 }, shake = { t: 0, size: 0 }, VIEW = { fov: 70 }, seat = new THREE.Vector3(), aimAt = new THREE.Vector3(0, .5, -8);
+  function draw(dt) {
+    const Y = yard(), me = G.kids[0], quick = clamp((dt || .016) * 22, .2, 1), R = ballR(), b = G.ball;
+    G.kids.forEach((k, n) => {
+      const v = kidViews[n];
+      v.node.visible = v.shadow.visible = true; if (v.ring) v.ring.visible = k.state !== 'hit';
+      pose(k, v, quick);
+      v.shadow.position.set(k.x, .012, k.z); v.shadow.scale.setScalar((lying(k) ? .55 : .4) * (1 - Math.min(.5, k.y * .3)));
+      if (v.ring) v.ring.position.set(k.x, .03, k.z);
+    });
+    const v = ballView, live = b.state === 'kicked' || b.state === 'thrown';
+    v.node.visible = v.shadow.visible = b.state !== 'gone';
+    // Squash where it was last struck, popping back past round and settling; with nothing to show, a stretch along its way.
+    const sq = v.sq, sp = speedOf(b); sq.t += dt || .016;
+    let amt = b.state === 'held' ? 0 : sq.amt * Math.exp(-sq.t / sq.tau) * Math.cos(sq.om * sq.t), axis = sq.ax, onGround = sq.ground;
+    if (Math.abs(amt) < .03 && sp > 7 && b.state !== 'held') { amt = -Math.min(.2, (sp - 7) * .007); axis = V.set(b.vx / sp, b.vy / sp, b.vz / sp); onGround = false; }
+    let y = b.y;
+    if (b.state === 'held' && G.phase === 'pitch' && G.cards.stage && G.cards.pitch.pick >= 0 && spotOf(G.kids[b.holder]) === 0) {      // its card down, the pitcher bounces the ball while the kicker picks (it squashes on the ground)
+      const c = Math.abs(Math.cos(G.t * 4.2)); y = R + (b.y - R) * c; amt = .22 * Math.max(0, 1 - c * 7); axis = UP; onGround = true;
+    }
+    v.shape.quaternion.setFromUnitVectors(UP, axis); v.shape.scale.set(1 + .5 * amt, 1 - amt, 1 + .5 * amt);
+    v.node.position.set(b.x, y - (onGround && amt > 0 ? R * amt : 0), b.z); v.node.scale.setScalar(R);
+    const spin = Math.hypot(b.wx, b.wy, b.wz); if (spin > .01 && b.state !== 'held') v.spin.premultiply(D4.setFromAxisAngle(D.set(b.wx / spin, b.wy / spin, b.wz / spin), spin * (dt || .016)));
+    v.body.quaternion.copy(v.shape.quaternion).invert().multiply(v.spin);
+    if (live || b.state === 'pitched') { v.past.unshift([b.x, b.y, b.z]); if (v.past.length > 10) v.past.length = 10; } else v.past.length = 0;
+    v.trail.visible = v.past.length > 1 && live;
+    if (v.trail.visible) { const p = v.trail.geometry.attributes.position; for (let i = 0; i < 10; i++) { const q = v.past[Math.min(i, v.past.length - 1)]; p.setXYZ(i, q[0], q[1], q[2]); } p.needsUpdate = true; }
+    v.shadow.visible = b.state !== 'held' && b.state !== 'gone'; v.shadow.position.set(b.x, .014, b.z); v.shadow.scale.setScalar(R * (1.1 - Math.min(.5, b.y * .12)));
+    // The pin over the base you are making for, only while you are a runner.
+    const r = me.run;
+    marker.visible = !!r && me.state === 'in' && G.phase === 'play';
+    if (marker.visible) { const p = baseAt(r.free ? r.start : r.last + 1); marker.position.set(p[0], 2.7 + Math.sin(G.t * 5) * .08, p[1]); }      // well above the head of a fielder standing on it
+
+    // Seen from behind and above the kid, along its own line of sight: the dot in the middle is what a kick, pitch or throw goes to.
+    if (G.auto && me.state === 'in') { look.yaw += wrap(me.yaw - look.yaw) * .1; look.pitch += (me.pitch - look.pitch) * .1; }
+    const fov = VIEW.fov - (me.winding ? 4 * me.charge : 0) + (me.state === 'in' && !lying(me) && me.y <= 0 ? 6 * gaitOf(Math.hypot(me.vx, me.vz)) : 0);      // the view opens a little at a sprint (as the dodgeball lab's does for its dive)
+    if (Math.abs(camera.fov - fov) > .05) { camera.fov = lerp(camera.fov, fov, .25); camera.updateProjectionMatrix(); }
+    if (me.state === 'in') {
+      // Over the shoulder; while you choose your cards, pushed in close so the fan fills the lower middle, the pitcher beyond it.
+      const ck = push * push * (3 - 2 * push), ghost = { x: me.x, y: me.y, z: me.z, yaw: look.yaw, pitch: lerp(look.pitch, -.2, ck) }, s = sight(ghost);
+      const back = lerp(T.camBack, 1.5, ck), up = lerp(T.camUp, .62, ck), rt = lerp(T.camRight, .56, ck);
+      const p = [me.x - s[0] * back + Math.cos(look.yaw) * rt, Math.max(.3, me.y * .6 + T.eye + up - s[1] * back), me.z - s[2] * back + Math.sin(look.yaw) * rt];
+      seat.set(p[0], p[1], p[2]); camera.position.copy(seat); camera.lookAt(p[0] + s[0] * 20, p[1] + s[1] * 20, p[2] + s[2] * 20);
+    } else if (me.state === 'hit') { camera.position.copy(seat); camera.lookAt(me.x, me.y + .6, me.z); }      // watching yourself go
+    else {      // waiting to kick: from behind home, watching the play
+      seat.lerp(B.set(0, 5.6, Y.back + 3), .06);
+      const tx = b.state === 'gone' ? 0 : lerp(0, b.x, .55), tz = b.state === 'gone' ? -Y.d : lerp(-Y.d, b.z, .55);
+      aimAt.lerp(B.set(tx, .6, tz), .05); camera.position.copy(seat); camera.lookAt(aimAt);
+    }
+    if (shake.t > 0) { const a = shake.size * shake.t / .3; camera.position.x += (Math.random() - .5) * a; camera.position.y += (Math.random() - .5) * a; camera.rotateZ((Math.random() - .5) * a * .12); }
+    G.kids.forEach((k, n) => {      // a kid close to the camera fades, so it does not fill the view
+      if (!n) return;
+      const v = kidViews[n], see = clamp((Math.hypot(k.x - camera.position.x, k.z - camera.position.z) - 1.8) / 2.2, 0, 1);
+      for (const m of v.mats) { m.opacity = .12 + .88 * see; m.depthWrite = see > .99; }
+    });
+    paintBursts(dt || .016);
+    renderer.render(scene, camera);
+    paintWords(dt || .016);
+    paintHands(dt || .016);
+    paintHud(me);
+  }
+  const NAMES = ['you', 'red 2', 'red 3', 'red 4', 'blue 1', 'blue 2', 'blue 3', 'blue 4'];
+  function paintHud(me) {
+    $('score').textContent = 'RED ' + G.runs[0] + '  ·  BLUE ' + G.runs[1];
+    const pip = (n, of) => '<i>' + Array.from({ length: of }, (_, i) => '<span' + (i < n ? '' : ' class="o"') + '>●</span>').join('') + '</i>';
+    $('pips').innerHTML = (P.practice ? 'PRACTICE' : 'INNING ' + G.inning) + ' &nbsp; B ' + pip(G.balls, 2) + ' &nbsp; S ' + pip(G.strikes, 2) + ' &nbsp; O ' + pip(G.outs, 2);
+    $('sight').style.visibility = me.state === 'in' ? 'visible' : 'hidden';
+  }
+  function hintLine() {
+    const me = G.kids[0], Y = yard();
+    if (G.phase === 'over') return G.winner === 0 ? 'Red win' : 'Blue win';
+    const role = myRole(); if (role) return role === 'kick' ? 'Pick your kick' : 'Pick your pitch';
+    if (me.team === G.bat) {
+      if (me.state === 'hit') return 'Sent flying';
+      if (me.id === G.kicker && !me.run) return 'Your kick';
+      if (me.run) return '';
+      let ahead = 0; for (let n = 0; n < 4; n++) { const k = kidOf(G.bat, (G.next[G.bat] + n) % 4); if (k === me) break; if (!k.run && k.id !== G.kicker) ahead++; }
+      return 'Waiting to kick' + (ahead ? ' · ' + ahead + ' before you' : ' · you are next');
+    }
+    return 'Fielding · ' + Y.names[spotOf(me)];
+  }
+
+  // ---- Sound: short made-up thumps, no recordings, no music ---------------------------------------------------------
+  let audio = null;
+  function wakeSound() { if (audio) return; try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; } }
+  function thump(f0, f1, dur, gain, type) {
+    if (!audio || !$('sound').checked) return;
+    try {
+      const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+      g.gain.setValueAtTime(clamp(gain, 0, 1) * .5, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + .02);
+    } catch (e) {}
+  }
+
+  // ---- What happened, told to the player ---------------------------------------------------------------------------
+  let freeze = 0;
+  // The ball squashes along the line it was struck on (ground: it keeps its underside on the ground), by this much; a
+  // heavy one sinks in deeper and slower and hardly springs back. A bigger squash still showing is not cut short.
+  function squashBall(amt, x, y, z, ground, heavy) {
+    const q = ballView.sq, l = Math.hypot(x, y, z) || 1;
+    if (q.t < .06 && Math.abs(q.amt) > amt) return;
+    Object.assign(q, { t: 0, amt: heavy ? Math.min(.5, amt * 1.3) : amt, ground, tau: heavy ? .14 : .085, om: 2 * Math.PI / (heavy ? .9 : .17) }); q.ax.set(x / l, y / l, z / l);
+  }
+  function react(e) {
+    const me = G.kids[0], near = (x, z) => clamp(1 - Math.hypot(x - me.x, z - me.z) / 40, .2, 1), k = e.seat !== undefined ? G.kids[e.seat] : null, mine = e.seat === 0;
+    if (e.type === 'kick') {
+      const q = e.q === undefined ? 1 : e.q;      // a clean kick lands with weight; a scuffed one is a dull tap
+      thump(lerp(260, 140, q), lerp(150, 40, q), lerp(.07, .16, q), (mine ? lerp(.35, 1, q) : lerp(.2, .55, q)) * near(e.x, e.z)); shake.t = .3; shake.size = (mine ? .26 : .09) * lerp(.15, 1, q * q); freeze = (mine ? .075 : .035) * lerp(.2, 1, q * q);
+      if (e.perfect) say('PERFECT', true, e.x, e.y + .8, e.z);      // how clean; what kind of kick it was, the cards' flip says
+      if (P.cards && e.ktype !== 'plain') revealCard('kick', e.x, e.y, e.z);
+      squashBall(clamp(e.speed / 45, .12, .45) * lerp(.5, 1, q), e.vx, e.vy, e.vz, false, e.heavy);      // flattened against the foot, then off
+    }
+    else if (e.type === 'card') { slapCard(e); thump(700, 300, .08, (mine ? .3 : .12) * near(k.x, k.z), 'triangle'); }      // a whoosh as it goes; the smack is where it lands
+    else if (e.type === 'reveal') revealCard('pitch', 0, .2, 0);
+    else if (e.type === 'hit') { const b = G.ball; squashBall(.35, b.vx, b.vy, b.vz, false, false); thump(620, 160, .2, near(e.x, e.z), 'triangle'); burst(e.x, e.y, e.z, COLOR.live); say('BONK!', true, e.x, e.y + 1, e.z); shake.t = .3; shake.size = mine ? .5 : .18; freeze = mine ? .1 : .08; }
+    else if (e.type === 'caught') { thump(440, 300, .08, near(e.x, e.z)); const h = handsAt(k); burst(h[0], h[1], h[2], 0x8fc7a4); say(diving(k) ? 'DIVING CATCH!' : 'CAUGHT IT!', true, e.x, diving(k) ? 1.4 : e.y, e.z); if (e.seat === 0) { shake.t = .3; shake.size = .15; freeze = .08; } }
+    else if (e.type === 'catch' || e.type === 'pickup') thump(380, 260, .06, .5 * near(k.x, k.z));
+    else if (e.type === 'out' && e.why !== 'hit' && e.why !== 'caught' && e.why !== 'strikes') say('OUT!', false, e.x, e.y, e.z);      // a third strike already said so
+    else if (e.type === 'safe') say('SAFE!', false, e.x, e.y, e.z);
+    else if (e.type === 'foul') { say('FOUL', false, e.x, e.y, e.z); thump(220, 140, .1, .4); }
+    else if (e.type === 'hr') { say('HOME RUN!', true, e.x, e.y, e.z, 1.8); thump(330, 660, .3, .6); }
+    else if (e.type === 'two') { const b = G.ball; say('TWO BASES', false, b.x, 2.5, b.z); }
+    else if (e.type === 'strike') say(e.last ? 'STRIKE THREE' : 'STRIKE', false, e.x, e.y, e.z);
+    else if (e.type === 'ball' && !e.last) say('BALL', false, e.x, e.y, e.z, .8);      // the third is told as WALK
+    else if (e.type === 'walk') say('WALK', false, e.x, e.y, e.z);
+    else if (e.type === 'score') { say('RUN!', false, e.x, e.y, e.z); thump(520, 780, .14, .45); }
+    else if (e.type === 'bounce') { squashBall(clamp(e.speed / 16, .05, .42), 0, 1, 0, true, e.heavy); thump(e.heavy ? 95 : 170, e.heavy ? 40 : 90, e.heavy ? .14 : .07, clamp(e.speed / (e.heavy ? 8 : 14), .05, .6) * near(e.x, e.z)); }      // a heavy ball lands with a thud
+    else if (e.type === 'fence') { squashBall(clamp(e.speed / 16, .05, .4), e.nx || 0, 0, e.nz || 0, false, e.heavy); thump(120, 70, .1, clamp(e.speed / 20, .05, .5)); }
+    else if (e.type === 'deflect') squashBall(clamp(e.speed / 30, .1, .35), e.nx, e.ny, e.nz, false, e.heavy);
+    else if (e.type === 'throw') thump(900, 500, .06, .25 * near(k.x, k.z), 'triangle');
+    else if (e.type === 'pitch') { squashBall(.12, e.vx, e.vy, e.vz, false, false); thump(260, 180, .06, .3 * near(k.x, k.z)); }
+    else if (e.type === 'thud') thump(110, 60, .1, .4 * near(k.x, k.z));
+    else if (e.type === 'half') {
+      const Yd = yard(), meField = G.bat !== 0;
+      say(P.practice ? 'THREE OUTS' : (G.bat === 0 ? 'RED KICK' : 'BLUE KICK'), false, 0, 3.2, -Yd.d, 1.6);
+      if (meField && !P.practice) look.yaw = Math.atan2(-me.x, me.z), look.pitch = -.12;
+    }
+    else if (e.type === 'up' && e.seat === 0) { look.yaw = 0; look.pitch = -.06; }
+    else if (e.type === 'match') say(e.team === 0 ? 'RED WIN' : 'BLUE WIN', true, 0, 3, -yard().d, 3.5);
+  }
+  const stats = () => ({ plays: 0, pitches: 0, kicks: { bunt: 0, grounder: 0, liner: 0, fly: 0 }, perfect: 0, fouls: 0, hr: 0, two: 0, walks: 0, strikes: 0, ballsCalled: 0,
+    outs: { caught: 0, force: 0, tag: 0, hit: 0, strikes: 0 }, runs: [0, 0], matches: 0, playTime: 0, atBats: 0, atBatTime: 0, wait: 0, waits: [], waitNow: 0,
+    gap: { n: 0, safe: 0 }, at: { n: 0, out: 0, kickerOut: 0 }, mid: { n: 0, safe: 0 }, flies: { n: 0, caught: 0 }, caught: {}, playN: 0, reachable: { n: 0, safe: 0 }, unreachable: { n: 0, safe: 0 }, quality: { clean: 0, fair: 0, scuffed: 0 }, types: {}, kq: {}, pc: {}, knocks: 0, seat0: { swings: 0, fairSwings: 0, connects: 0, kicks: 0, within10: 0, quality: { clean: 0, fair: 0, scuffed: 0 } }, lastUp: 0 });
+  let tallyTo = stats();
+  function tally(e) {
+    const st = tallyTo;
+    const pcOf = (id) => st.pc[id] || (st.pc[id] = { n: 0, kicked: 0, q: 0, strikes: 0, balls: 0 });
+    if (e.type === 'kick') { const kq = st.kq[e.ktype] || (st.kq[e.ktype] = { n: 0, clean: 0, q: 0, perfect: 0, speed: 0 }); kq.n++; kq.q += e.q; kq.speed += e.speed; if (e.q > .8) kq.clean++; if (e.perfect) kq.perfect++; if (e.pcard) { const p = pcOf(e.pcard); p.kicked++; p.q += e.q; } }
+    if (e.type === 'pitch' && e.card) pcOf(e.card).n++;
+    if ((e.type === 'strike' || e.type === 'ball') && G.cards.pitch.card) pcOf(G.cards.pitch.card)[e.type === 'ball' ? 'balls' : 'strikes']++;
+    if (e.type === 'hit' && e.knock) st.knocks++;
+    if (e.type === 'kick') { st.plays++; st.kicks[e.kind]++; if (e.perfect) st.perfect++; const qb = e.q > .8 ? 'clean' : e.q >= .3 ? 'fair' : 'scuffed'; st.quality[qb]++; if (e.seat === 0) st.seat0.quality[qb]++; if (e.kind === 'fly') st.flies.n++; if (e.seat === 0) { st.seat0.kicks++; if (e.lookOff <= 10 * Math.PI / 180) st.seat0.within10++; } }
+    else if (e.type === 'caught') { st.caught[e.kind] = (st.caught[e.kind] || 0) + 1; const ct = st.types[e.ktype || 'normal'] || (st.types[e.ktype || 'normal'] = { n: 0, safe: 0, caught: 0, dist: 0 }); ct.caught++; if (e.kind === 'fly') st.flies.caught++; }
+    else if (e.type === 'end' && e.kicked) { st.playTime += e.since; st.playN++; }
+    else if (e.type === 'pitch') st.pitches++;
+    else if (e.type === 'foul') st.fouls++;
+    else if (e.type === 'hr') st.hr++;
+    else if (e.type === 'two') st.two++;
+    else if (e.type === 'walk') st.walks++;
+    else if (e.type === 'strike') st.strikes++;
+    else if (e.type === 'ball') st.ballsCalled++;
+    else if (e.type === 'out') st.outs[e.why] = (st.outs[e.why] || 0) + 1;
+    else if (e.type === 'score') st.runs[e.team]++;
+    else if (e.type === 'match') st.matches++;
+    else if (e.type === 'result') { const ty = st.types[e.type2 || 'normal'] || (st.types[e.type2 || 'normal'] = { n: 0, safe: 0, caught: 0, dist: 0 }); ty.n++; if (e.safe) ty.safe++; ty.dist += e.dist || 0; const o = e.reach ? st.reachable : st.unreachable; o.n++; if (e.safe) o.safe++; if (e.cls === 'gap') { st.gap.n++; if (e.safe) st.gap.safe++; } else if (e.cls === 'at') { st.at.n++; if (e.playOut) st.at.out++; if (!e.safe) st.at.kickerOut++; } else { st.mid.n++; if (e.safe) st.mid.safe++; } }
+    else if (e.type === 'up') { if (st.lastUp && e.t > st.lastUp) { st.atBats++; st.atBatTime += e.t - st.lastUp; } st.lastUp = e.t; }
+    else if (e.type === 'half') st.lastUp = 0;
+  }
+  // Seat 0's waiting: the time its kid stands by the bench while its side kicks.
+  function waitTally() {
+    const st = tallyTo, me = G.kids[0], waiting = me.team === G.bat && me.state !== 'in' && me.state !== 'hit' && G.phase !== 'over';
+    if (waiting) { st.wait += DT; st.waitNow += DT; } else if (st.waitNow > 0) { st.waits.push(st.waitNow); st.waitNow = 0; }
+  }
+  function drain(loud) { for (const e of G.events) { tally(e); if (loud) react(e); } G.events.length = 0; }
+
+  // ---- Hands on: mouse, keys, controller -------------------------------------------------------------------------
+  const keys = {}, press = { main: false, hands: false, jump: false, again: false, picks: [] };
+  let playing = false, locked = false, loose = false, mouseMain = false, mouseHands = false, driver = null;
+  function aimFan(d) {      // the look moves across your own fan; a rising flick as a card lifts
+    const h = fans[myRole()]; if (!h || !h.ids.length) return;
+    const mid = (h.ids.length - 1) / 2; h.aim = clamp(h.aim + d, -mid - .3, mid + .3);
+    const n = clamp(Math.round(h.aim + mid), 0, h.ids.length - 1); if (n !== h.hover) { h.hover = n; thump(480, 960, .06, .24); }
+  }
+  const cover = $('cover');
+  function begin() {
+    wakeSound(); if (audio && audio.state === 'suspended') audio.resume();
+    playing = true; cover.hidden = true;
+    if (!locked && canvas.requestPointerLock) {
+      try { const asked = canvas.requestPointerLock(); if (asked && asked.catch) asked.catch(() => { loose = true; }); } catch (e) { loose = true; }
+      setTimeout(() => { if (!locked) loose = true; }, 500);
+    } else if (!canvas.requestPointerLock) loose = true;
+  }
+  function pauseNow() { playing = false; cover.hidden = false; mouseMain = mouseHands = false; for (const k in keys) keys[k] = false; }
+  cover.addEventListener('click', begin);
+  document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; if (locked) loose = false; else if (playing && !loose) pauseNow(); });
+  document.addEventListener('pointerlockerror', () => { loose = true; });
+  stage.addEventListener('mousemove', (e) => {
+    if (!playing || !(locked || loose)) return;
+    if (myBeat()) { aimFan((e.movementX || 0) * .0045 * P.look); return; }      // during your card beat the look moves across the fan, not the camera
+    look.yaw += (e.movementX || 0) * .0022 * P.look; look.pitch = clamp(look.pitch - (e.movementY || 0) * .0022 * P.look, -1.1, 1.1);
+  });
+  stage.addEventListener('mousedown', (e) => {
+    if (!playing) return;
+    if (e.button === 0) { mouseMain = true; press.main = true; } else if (e.button === 2) { mouseHands = true; press.hands = true; }
+  });
+  window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseMain = false; else if (e.button === 2) mouseHands = false; });
+  stage.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('keydown', (e) => {
+    if (e.target && /TEXTAREA|INPUT/.test(e.target.tagName) && e.target.type !== 'range') return;
+    if (e.code === 'Escape' && playing) { if (locked) document.exitPointerLock(); pauseNow(); return; }
+    if (!playing) return;
+    if (!keys[e.code]) { if (e.code === 'Space') press.jump = true; else if (e.code === 'KeyR') restart(); }
+    keys[e.code] = true;
+    // Low is on Control, so the browser's own Control shortcuts on the game's keys are switched off while playing.
+    if (/Space|Arrow|Control|Shift|Key[WASDR]/.test(e.code)) e.preventDefault();
+  });
+  window.addEventListener('beforeunload', (e) => { if (playing) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  window.addEventListener('blur', () => { if (playing) pauseNow(); });
+  const held = { main: false, hands: false, jump: false, sprint: false, low: false };
+  const padWas = { stick: -1 }; let padBoost = 0;
+  function readInput(dt) {
+    const i = G.kids[0].in, pad = (navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null);
+    let strafe = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    held.main = mouseMain; held.hands = mouseHands; held.jump = !!keys.Space; held.sprint = !!(keys.ShiftLeft || keys.ShiftRight); held.low = !!keys.ControlLeft;
+    if (pad) {
+      const round = (x, y) => { const push = Math.hypot(x, y), amount = clamp((push - .15) / .8, 0, 1); return amount <= 0 ? [0, 0, 0] : [x / push * amount, y / push * amount, amount]; };
+      const mv = round(pad.axes[0], pad.axes[1]), lk = round(pad.axes[2], pad.axes[3]);
+      strafe += mv[0]; fwd -= mv[1];
+      padBoost = lk[2] >= 1 ? Math.min(1, padBoost + dt / .25) : Math.max(0, padBoost - dt / .1);
+      const turn = Math.pow(lk[2], 1.4) * (1 + .7 * padBoost) / (lk[2] || 1);
+      if (!myBeat()) { look.yaw += lk[0] * turn * 3.6 * P.look * dt; look.pitch = clamp(look.pitch - lk[1] * turn * 2.6 * P.look * dt, -1.1, 1.1); }
+      const Bn = (n) => !!(pad.buttons[n] && pad.buttons[n].pressed), edge = (name, down) => { if (down && !padWas[name]) press[name] = true; padWas[name] = down; return down; };
+      held.main = edge('main', Bn(7) || Bn(2)) || held.main; held.hands = edge('hands', Bn(6) || Bn(3)) || held.hands;
+      held.jump = edge('jump', Bn(0) || Bn(5)) || held.jump; held.sprint = held.sprint || Bn(4) || Bn(10); held.low = held.low || Bn(1) || Bn(11);
+      edge('again', Bn(8)); if (press.again) { press.again = false; restart(); }
+      if (myBeat()) { const x = Math.abs(pad.axes[2]) > Math.abs(pad.axes[0]) ? pad.axes[2] : pad.axes[0]; if (Math.abs(x) > .25) aimFan(x * dt * 4); }      // either stick across the fan
+    }
+    const s = Math.sin(look.yaw), c = Math.cos(look.yaw);
+    i.wx = c * strafe + s * fwd; i.wz = s * strafe - c * fwd; i.yaw = look.yaw; i.pitch = look.pitch; i.at = null;
+  }
+
+  let bank = 0, lastFrame = 0, forceShown = '';
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.1, (now - lastFrame) / 1000 || 0); lastFrame = now;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
+      renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h);
+      VIEW.fov = clamp(2 * Math.atan(Math.tan(42 * Math.PI / 180) / camera.aspect) * 180 / Math.PI, 50, 80); camera.fov = VIEW.fov; camera.updateProjectionMatrix();
+    }
+    if (playing) {
+      if (!G.auto && !driver) readInput(dt);
+      shake.t = Math.max(0, shake.t - dt);
+      if (freeze > 0) freeze -= dt; else bank += dt;
+      while (bank >= DT && freeze <= 0) { bank -= DT; oneStep(true); }
+      $('hint').textContent = hintLine();
+    }
+    if (forceShown !== G.force.kick + G.force.pitch) { forceShown = G.force.kick + G.force.pitch; paintPanel(); }      // a forced card has been dealt
+    draw(dt);
+  }
+  // One step of the match with a person (or, for checks, a script or the computer) in seat 0. A click that came and
+  // went between two steps still counts as down for one step and then up for one.
+  let quick = false;
+  function oneStep(loud) {
+    const me = G.kids[0], i = me.in;
+    if (!driver && !G.auto && myBeat() && press.main) { press.picks.push(fans[myRole()].hover); press.main = false; quick = false; }      // the click slaps the card you are on
+    if (driver) driver(i, me, G);
+    else if (G.auto) think(me, G.auto);
+    else { i.main = (held.main || press.main) && !quick; quick = press.main && !held.main; i.hands = held.hands || press.hands; i.jump = held.jump || press.jump; i.low = held.low; i.sprint = held.sprint; i.at = null; i.pick = press.picks.length ? press.picks.shift() : -1; }
+    for (const k of G.kids) if (k !== me) think(k, P.level / 10);
+    step();
+    press.main = press.hands = press.jump = false; if (press.picks.length > 2) press.picks.length = 0;      // taps queue one a step; a pile-up is dropped
+    waitTally();
+    drain(loud);
+  }
+  function restart() {
+    newMatch((Math.random() * 0x7fffffff) | 0); buildYard(); buildCast(); G.events.length = 0; tallyTo = stats();
+    for (const f of flying) f.c.mesh.visible = false; flying.length = 0; for (const r in fans) { fans[r].key = ''; fans[r].landed = false; }      // no card left in the air from the last match
+    for (const o of words) o.el.remove(); words.length = 0;
+    const me = G.kids[0]; look.yaw = me.team === G.bat ? 0 : Math.atan2(-me.x, me.z); look.pitch = -.08;
+    seat.set(0, 5.6, yard().back + 3); aimAt.set(0, .6, -yard().d);
+  }
+
+  // ---- The panel: who kicks first, marks, dials, saving ---------------------------------------------------------------
+  const VOTES = { yes: 'Yes, this', maybe: 'Getting there', no: 'No' };
+  const SIDES = [[0, 'You kick first'], [1, 'You field first']];
+  function paintPanel() {
+    for (const b of $('sides').children) b.setAttribute('aria-pressed', String(+b.dataset.n === P.first));
+    for (const b of $('vote').children) b.setAttribute('aria-pressed', String(S.vote === b.dataset.v));
+    $('practice').setAttribute('aria-pressed', String(!!P.practice));
+    $('cardsBtn').setAttribute('aria-pressed', String(!!P.cards)); $('cardsBtn').textContent = 'Cards: ' + (P.cards ? 'on' : 'off');
+    for (const id in CARD) { $('in-' + id).checked = !P.bankOff[id]; $('next-' + id).setAttribute('aria-pressed', String(G.force[CARD[id].role] === id)); }
+    for (const [key, , , , , show] of DIALS) if (show) { $('dial-' + key).value = P[key]; $('out-' + key).textContent = show(+P[key]); }
+  }
+  function body() { return { vote: S.vote, note: S.note, own: S.own, bankOff: Object.keys(P.bankOff).filter((id) => P.bankOff[id]), lab: 6, updated: new Date().toISOString() }; }
+  function changed() {
+    try { localStorage.setItem('kickball-lab-02', JSON.stringify(body())); } catch (e) {}
+    if (!S.db) return;
+    clearTimeout(S.timer);
+    S.timer = setTimeout(() => {
+      S.saving = S.saving.then(() => S.db.doc('kickball02/' + S.uid).set(body()))
+        .then(() => { $('saved').textContent = 'Saved. Claude can read your marks and dial settings.'; })
+        .catch(() => { $('saved').textContent = 'Could not save online; your marks are kept in this browser.'; });
+    }, 900);
+  }
+  function restore(data, only) {
+    if (!data || !data.own) return;
+    for (const key of only || Object.keys(S.own)) if (typeof data.own[key] === 'number' && key in DEFAULTS) S.own[key] = data.own[key];
+    if (!only) { S.vote = data.vote || ''; S.note = data.note || ''; $('note').value = S.note; }
+    if (!only && Array.isArray(data.bankOff)) { P.bankOff = {}; for (const id of data.bankOff) if (CARD[id]) P.bankOff[id] = true; }
+    tune(); paintPanel();
+  }
+  // The bank in the panel: kicks, then pitches, each family together.
+  for (const [title, list] of [['Kick cards', KICKS], ['Pitch cards', PITCHES]]) {
+    const h = document.createElement('h3'); h.textContent = title; $('bank').append(h);
+    for (const c of list) {
+      const row = document.createElement('div'); row.className = 'card-row';
+      const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'in-' + c.id; box.title = 'In the deal';
+      const fam = document.createElement('span'); fam.className = 'fam'; fam.style.background = FAM_INK[c.fam];
+      const name = document.createElement('label'); name.htmlFor = box.id; name.innerHTML = '<b>' + c.word + '</b> <small>' + c.job + '</small>';
+      const next = document.createElement('button'); next.type = 'button'; next.id = 'next-' + c.id; next.textContent = 'Next';
+      box.addEventListener('change', () => { if (box.checked) delete P.bankOff[c.id]; else P.bankOff[c.id] = true; paintPanel(); changed(); });
+      next.addEventListener('click', () => { const role = CARD[c.id].role; G.force[role] = G.force[role] === c.id ? '' : c.id; paintPanel(); next.blur(); });
+      row.append(box, fam, name, next); $('bank').append(row);
+    }
+  }
+  for (const [n, label] of SIDES) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.textContent = label;
+    b.addEventListener('click', () => { S.own.first = n; tune(); paintPanel(); changed(); b.blur(); });
+    $('sides').append(b);
+  }
+  for (const v in VOTES) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = VOTES[v];
+    b.addEventListener('click', () => { S.vote = S.vote === v ? '' : v; paintPanel(); changed(); });
+    $('vote').append(b);
+  }
+  $('note').addEventListener('input', () => { S.note = $('note').value; changed(); });
+  $('again').addEventListener('click', () => { restart(); $('again').blur(); });
+  $('cardsBtn').addEventListener('click', () => { S.own.cards = P.cards ? 0 : 1; tune(); paintPanel(); changed(); $('cardsBtn').blur(); });
+  $('practice').addEventListener('click', () => { S.own.practice = P.practice ? 0 : 1; tune(); paintPanel(); changed(); $('practice').blur(); });
+  $('reset').addEventListener('click', () => { const keep = { first: S.own.first, practice: S.own.practice }; S.own = Object.assign({}, DEFAULTS, keep); tune(); restart(); paintPanel(); changed(); $('reset').blur(); });
+  for (const [key, label, min, max, stepSize] of DIALS) {
+    if (label === undefined) { const h = document.createElement('h3'); h.textContent = key; $('dials').append(h); continue; }
+    const row = document.createElement('div'); row.className = 'dial';
+    const name = document.createElement('label'); name.textContent = label; name.htmlFor = 'dial-' + key;
+    const out = document.createElement('output'); out.id = 'out-' + key;
+    const input = document.createElement('input'); input.type = 'range'; input.id = 'dial-' + key; input.min = min; input.max = max; input.step = stepSize;
+    input.addEventListener('input', () => { S.own[key] = +input.value; tune(); if (key === 'path' || key === 'fence') { buildYard(); } paintPanel(); changed(); });
+    row.append(name, out, input); $('dials').append(row);
+  }
+
+  restart();
+  try { restore(JSON.parse(localStorage.getItem('kickball-lab-02') || 'null')); } catch (e) {}
+  paintPanel();
+  requestAnimationFrame(frame);
+
+  // Saving marks online, only if the page has been given a place to save them. Play never waits on it, and nothing
+  // here can stop the page: any failure leaves the marks in this browser only.
+  (async function connect() {
+    try {
+      if (!window.claude || typeof window.claude.use !== 'function') return;
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')].map((p) => Promise.resolve(p).catch(() => null)));
+      if (!db || !user || typeof db.doc !== 'function') return;
+      const uid = await user.id();
+      if (!uid || (await user.can('data.write')) === false) return;
+      const mine = await db.doc('kickball02/' + uid).get();
+      if (mine && mine.exists && mine.data()) restore(mine.data());
+      Object.assign(S, { db, uid });
+      $('saved').textContent = 'Your marks and dial settings save as you go. Claude can read them.';
+    } catch (e) { S.db = null; }
+  })().catch(() => {});
+
+  // For checking the lab without a person: every kid played by the computer, as fast as the machine will go.
+  function simulate(seconds, options) {
+    const o = Object.assign({ seed: 12345, level: P.level }, options), was = { auto: G.auto, level: P.level, driver };
+    P.level = o.level; G.auto = (o.mine || o.level) / 10; driver = null; newMatch(o.seed); tallyTo = stats();
+    for (let n = 0; n < seconds * 120; n++) oneStep(false);
+    const st = tallyTo; if (st.waitNow > 0) st.waits.push(st.waitNow);
+    const end = JSON.stringify({ t: G.t, runs: G.runs, inning: G.inning, half: G.half, outs: G.outs, phase: G.phase, kids: G.kids.map((k) => [k.x.toFixed(4), k.z.toFixed(4), k.state]), ball: [G.ball.x.toFixed(4), G.ball.y.toFixed(4), G.ball.z.toFixed(4), G.ball.state] });
+    const out = { seconds, plays: st.plays, pitches: st.pitches, kicks: st.kicks, perfect: st.perfect, fouls: st.fouls, homeRuns: st.hr, twoBases: st.two, walks: st.walks, outs: st.outs, runs: st.runs, matches: st.matches,
+      quality: st.quality, byType: Object.fromEntries(Object.entries(st.types).map(([t, v]) => [t, { kicks: v.n, kickerOnBase: v.n ? +(v.safe / v.n).toFixed(2) : null, caughtInAir: v.n ? +(v.caught / v.n).toFixed(2) : null, meanDistance: v.n ? +(v.dist / v.n).toFixed(1) : null, clean: st.kq[t] ? +(st.kq[t].clean / st.kq[t].n).toFixed(2) : null, meanQ: st.kq[t] ? +(st.kq[t].q / st.kq[t].n).toFixed(2) : null, meanSpeed: st.kq[t] ? +(st.kq[t].speed / st.kq[t].n).toFixed(1) : null }])),
+      byPitch: Object.fromEntries(Object.entries(st.pc).map(([t, v]) => [t, { pitches: v.n, kicked: v.kicked, meanQ: v.kicked ? +(v.q / v.kicked).toFixed(2) : null, strikes: v.strikes, balls: v.balls }])), knocks: st.knocks, caughtByKind: st.caught, secondsPerKickPlay: st.playN ? +(st.playTime / st.playN).toFixed(2) : 0, secondsPerAtBat: st.atBats ? +(st.atBatTime / st.atBats).toFixed(2) : 0,
+      seat0Waiting: { total: +st.wait.toFixed(1), share: +(st.wait / seconds).toFixed(2), spans: st.waits.length, longest: +(Math.max(0, ...st.waits)).toFixed(1), mean: st.waits.length ? +(st.waits.reduce((a, b) => a + b, 0) / st.waits.length).toFixed(1) : 0 },
+      kickerOnBase: st.gap.n + st.mid.n + st.at.n ? +((st.gap.safe + st.mid.safe + st.at.n - st.at.out) / (st.gap.n + st.mid.n + st.at.n)).toFixed(2) : null,
+      outOfReachOnBase: st.unreachable.n ? +(st.unreachable.safe / st.unreachable.n).toFixed(2) : null, outOfReachKicks: st.unreachable.n, inReachOut: st.reachable.n ? +(1 - st.reachable.safe / st.reachable.n).toFixed(2) : null, inReachKicks: st.reachable.n,
+      gapKicksOnBase: st.gap.n ? +(st.gap.safe / st.gap.n).toFixed(2) : null, gapKicks: st.gap.n, atFielderOut: st.at.n ? +(st.at.out / st.at.n).toFixed(2) : null, atFielderKickerOut: st.at.n ? +(st.at.kickerOut / st.at.n).toFixed(2) : null, atFielderKicks: st.at.n,
+      fliesCaught: st.flies.n ? +(st.flies.caught / st.flies.n).toFixed(2) : null, end };
+    G.auto = was.auto; P.level = was.level; driver = was.driver; restart();
+    return out;
+  }
+  window.kbLab = {
+    set(key, value) { if (key in S.own) { S.own[key] = value; tune(); paintPanel(); } else { P[key] = value; syncBall(); } },
+    autoplay(level) { G.auto = level === true ? .6 : (level || 0) / 10; },
+    drive(fn) { driver = typeof fn === 'function' ? fn : null; },
+    simulate, start: begin, restart,
+    traceKick: (id, options) => traceKick(id, options), tracePitch: (id, options) => tracePitch(id, options),
+    stats: () => tallyTo,
+    raw: { G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
+  };
+})();
+</script>
