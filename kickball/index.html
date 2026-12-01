@@ -24,6 +24,10 @@
   #pips .o { opacity: .35; }
   #sight { top: 50%; left: 50%; right: auto; width: 8px; height: 8px; margin: -4px 0 0 -4px; padding: 0; border-radius: 50%; background: var(--chalk); box-shadow: 0 0 0 2px var(--ink); }
   #hint { bottom: 12px; font: 600 12px/1.4 var(--body); letter-spacing: .05em; text-transform: uppercase; }
+  #clock { top: 10px; text-align: left; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
+  #clock.heavy { color: var(--gold); }
+  #cover .clock-toggle { pointer-events: auto; cursor: pointer; margin-top: 8px; font: 600 14px var(--body); color: var(--chalk); background: var(--slab); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+  #cover .clock-toggle[aria-pressed='true'] { color: var(--ink); background: var(--gold); border-color: var(--gold); }
   /* The comic words: over the kid or the ball they belong to. */
   #words { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   .word { position: absolute; left: 0; top: 0; font: 700 30px/1 var(--display); letter-spacing: .03em; white-space: nowrap; color: var(--chalk);
@@ -77,6 +81,7 @@
     <div id="words"></div>
     <div class="hud" id="sight"></div>
     <div class="hud" id="hint"></div>
+    <div class="hud" id="clock">Clock: HOUSE</div>
     <div id="cover">
       <h1>Kickball, four a side</h1>
       <p>You are the red kid with the gold ring, the whole match. Your side kicks in turn and runs the bases; three outs and you take the field. Most runs after three innings wins.</p>
@@ -85,16 +90,18 @@
       <p><b>Move:</b> you walk; <b>hold Shift to sprint</b>. Left Ctrl is one low move: a <b>slide</b> at a sprint, a <b>dive</b> on the move (hands out), a duck standing still.</p>
       <p><b>Run:</b> you run the bases yourself. On a base you are safe. Off one, a throw that hits you puts you out and sends you flying: <b>jump it, slide under it, or dive back to the base</b>.</p>
       <p><b>Field:</b> stand under a fly and you catch it — that is an out. Click (or RT) while a fly is near you to reach for it; it is not a throw until you are holding the ball. Right click still puts your hands out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
-      <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look &nbsp; <kbd>click</kbd> kick, throw (when holding), pitch, catch a fly &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>esc</kbd> pause</p>
+      <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look &nbsp; <kbd>click</kbd> kick, throw (when holding), pitch, catch a fly &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>H</kbd> clock &nbsp; <kbd>esc</kbd> pause</p>
       <p>Controller: left stick move, right stick look, <kbd>RT</kbd> kick / throw (when holding) / pitch / catch a fly, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
+      <p><button type="button" class="clock-toggle" id="clockBtn" aria-pressed="false">Clock: house</button> &nbsp; <kbd>H</kbd> also flips it. Off is the Lab 06.4 house clock; on is a heavier, snappier clock (same places, shorter hang).</p>
       <p style="color:var(--chalk);font-weight:600">Click to play</p>
     </div>
   </div>
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.4 · 30 Nov 2026</h2>
-      <p id="version">Lab 06.4 · 30 Nov 2026</p>
+      <h2>Lab 06.5 · 1 Dec 2026</h2>
+      <p id="version">Lab 06.5 · 1 Dec 2026</p>
+      <p><b>New in 06.5:</b> a heavier clock, off by default (this play is still Lab 06.4). Press <kbd>H</kbd>, use the pause-menu toggle, or open with <code>?clock=heavy</code>. Gravity goes to 20, the way four square is clocked; kicks, pitches and throws are scaled so they still come down in the same places, and hang for less time. The HUD says which clock you are on.</p>
       <p><b>New in 06.4:</b> stand under a fly and you catch it — that is an out. Click (or RT) while a fly is near you to reach for it; it is not a throw until you are holding the ball. Right click still puts your hands out.</p>
       <p><b>New in 06.3:</b> you name a curve from your side. When you pitch, an in-curve breaks right on your screen (toward your throwing hand); an out-curve breaks left. When you kick, an in-curve breaks left (toward your body); an out-curve breaks right.</p>
 <p><b>New in 06.1:</b> after you slap your pitch card, you still roll it yourself: hold click, let go to pitch. It goes where you look. Hold too long and it goes wild.</p>
@@ -220,9 +227,16 @@
   const P = Object.assign({}, DEFAULTS);
   P.bankOff = {};      // cards switched out of the deal in the panel (by id)
   const BT = KB.makeTune();      // the ball's tune: its defaults, with the dials copied over them
-  function syncBall() { for (const key in BT) if (typeof P[key] === 'number') BT[key] = P[key]; BT.bendPitch = BEND_PITCH; }      // copy the dials into the ball's tune (called whenever they change)
+  // Lab 06.5: clock is session-only and off (house) by default, so a fresh load is exactly Lab 06.4.
+  // ?clock=heavy turns it on; it is not saved with the dials.
+  let clockMode = (typeof location !== 'undefined' && /(?:^|[?&])clock=heavy(?:&|$)/i.test(location.search)) ? 'heavy' : 'house';
+  function syncBall() {
+    for (const key in BT) if (typeof P[key] === 'number') BT[key] = P[key];
+    BT.bendPitch = BEND_PITCH;
+    KB.applyClock(BT, clockMode);      // house leaves the copied dials; heavy overwrites grav, drag and the launch scale
+  }
   const ballR = () => P.ball / 200;
-  const air = () => .5 * 1.2 * Math.PI * ballR() * ballR() / BT.mass * P.drag;      // the air's push against the house ball over its weight, per (m/s) squared
+  const air = () => .5 * 1.2 * Math.PI * ballR() * ballR() / BT.mass * BT.drag;      // the air's push against the house ball over its weight, per (m/s) squared
   const catchR = () => .14 + ballR();      // a ball whose middle comes this near the hands is caught (a timed reach still uses this as well as the bigger cylinder)
   const flyBall = (b) => b.state === 'kicked' && b.fly;      // still in the air: a catch is an out
   // Lab 06.4: the volume a fielder can take a fly in. Standing under one uses the auto cylinder; a timed reach (hands or click) is a little bigger.
@@ -1118,7 +1132,7 @@
   // The quickest a throw can be on its way and across `d` metres: the wind-up against the speed it buys.
   function throwTime(d) {
     let best = 9, charge = 0;
-    for (const c of [0, .2, .4, .6, .8, 1]) { const v = P.tap + (P.full - P.tap) * c, k = Math.max(1e-4, air()), t = c * P.wind + (Math.exp(Math.min(8, k * d)) - 1) / (k * v); if (t < best) { best = t; charge = c; } }
+    for (const c of [0, .2, .4, .6, .8, 1]) { const v = (P.tap + (P.full - P.tap) * c) * (BT.speedScale || 1), k = Math.max(1e-4, air()), t = c * P.wind + (Math.exp(Math.min(8, k * d)) - 1) / (k * v); if (t < best) { best = t; charge = c; } }
     return { t: best, charge };
   }
   // Who on the fielding side goes for the ball, and who covers which base (read again ten times a second).
@@ -1318,7 +1332,7 @@
     if (b.state === 'held') { const f = G.kids[b.holder]; if (f.team === G.bat) return 9; const d = Math.hypot(f.x - pt[0], f.z - pt[1]); return Math.min(d / P.sprint, .2 + throwTime(d).t); }
     let get = 9;
     for (const f of field) get = Math.min(get, Math.hypot(f.x - b.x, f.z - b.z) / P.sprint + .15);
-    if (b.state === 'kicked' && b.fly) get = Math.max(get, (b.vy + Math.sqrt(Math.max(0, b.vy * b.vy + 2 * P.grav * b.y))) / P.grav);
+    if (b.state === 'kicked' && b.fly) get = Math.max(get, (b.vy + Math.sqrt(Math.max(0, b.vy * b.vy + 2 * BT.grav * b.y))) / BT.grav);
     return get + .2 + throwTime(Math.hypot(b.x - pt[0], b.z - pt[1])).t;
   }
   function fielder(k, skill) {
@@ -1455,7 +1469,7 @@
     ai.mem.push({ n: G.n, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, state: b.state, holder: b.holder, phase: G.phase });
     while (ai.mem.length > lag + 1) ai.mem.shift();
     const seen = ai.mem[0], age = (G.n - seen.n) * DT;
-    const guess = (t) => { const s = age + t, y = seen.state === 'held' ? seen.y : Math.max(r, seen.y + seen.vy * s - .5 * P.grav * s * s); return [seen.x + seen.vx * s, y, seen.z + seen.vz * s]; };
+    const guess = (t) => { const s = age + t, y = seen.state === 'held' ? seen.y : Math.max(r, seen.y + seen.vy * s - .5 * BT.grav * s * s); return [seen.x + seen.vx * s, y, seen.z + seen.vz * s]; };
     const dotOn = (to) => { let yaw = k.yaw, pitch = k.pitch; for (let m = 0; m < 5; m++) { const c = camAt({ x: k.x, y: k.y, z: k.z, yaw, pitch }); yaw = Math.atan2(to[0] - c[0], -(to[2] - c[2])); pitch = Math.atan2(to[1] - c[1], Math.hypot(to[0] - c[0], to[2] - c[2])); } i.yaw = yaw; i.pitch = pitch; };
     i.main = i.hands = i.jump = i.low = i.sprint = false; i.wx = i.wz = 0; i.at = null; i.pick = -1;
     if (k.state !== 'in' || !(G.phase === 'pitch' || G.phase === 'pitched' || G.phase === 'play')) { ai.kick = null; return; }
@@ -1492,7 +1506,7 @@
     if (G.phase !== 'play' || seen.state === 'held') { ai.hold = 0; return; }
     // The ball: go to where it is coming down (as it looks from its late view) and put the hands on it.
     let land = guess(0);
-    for (let t = 0; t < 4; t += 1 / 30) { const g = guess(t); land = g; if (g[1] <= 1.1 && seen.vy - P.grav * (age + t) < 0) break; }
+    for (let t = 0; t < 4; t += 1 / 30) { const g = guess(t); land = g; if (g[1] <= 1.1 && seen.vy - BT.grav * (age + t) < 0) break; }
     goTo(k, land[0], land[2]); i.sprint = Math.hypot(land[0] - k.x, land[2] - k.z) > 1;
     const now = guess(0), c = chest(k), d = Math.hypot(now[0] - k.x, now[2] - k.z);
     i.yaw = Math.atan2(now[0] - k.x, -(now[2] - k.z)); i.pitch = Math.asin(clamp((now[1] - c[1]) / T.handLift, -1, 1));
@@ -2064,11 +2078,22 @@
     paintHud(me);
   }
   const NAMES = ['you', 'red 2', 'red 3', 'red 4', 'blue 1', 'blue 2', 'blue 3', 'blue 4'];
+  function paintClock() {
+    const heavy = clockMode === 'heavy';
+    const el = $('clock'); if (el) { el.textContent = heavy ? 'Clock: HEAVY' : 'Clock: HOUSE'; el.classList.toggle('heavy', heavy); }
+    const btn = $('clockBtn'); if (btn) { btn.setAttribute('aria-pressed', String(heavy)); btn.textContent = heavy ? 'Clock: heavy' : 'Clock: house'; }
+  }
+  function setClock(id) {
+    clockMode = id === 'heavy' || id === true || id === 1 ? 'heavy' : 'house';
+    syncBall();
+    paintClock();
+  }
   function paintHud(me) {
     $('score').textContent = 'RED ' + G.runs[0] + '  ·  BLUE ' + G.runs[1];
     const pip = (n, of) => '<i>' + Array.from({ length: of }, (_, i) => '<span' + (i < n ? '' : ' class="o"') + '>●</span>').join('') + '</i>';
     $('pips').innerHTML = (P.practice ? 'PRACTICE' : 'INNING ' + G.inning) + ' &nbsp; B ' + pip(G.balls, 2) + ' &nbsp; S ' + pip(G.strikes, 2) + ' &nbsp; O ' + pip(G.outs, 2);
     $('sight').style.visibility = me.state === 'in' ? 'visible' : 'hidden';
+    paintClock();
   }
   function hintLine() {
     const me = G.kids[0], Y = yard();
@@ -2198,7 +2223,8 @@
     } else if (!canvas.requestPointerLock) loose = true;
   }
   function pauseNow() { playing = false; cover.hidden = false; mouseMain = mouseHands = false; for (const k in keys) keys[k] = false; }
-  cover.addEventListener('click', begin);
+  cover.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#clockBtn')) return; begin(); });
+  if ($('clockBtn')) $('clockBtn').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setClock(clockMode === 'heavy' ? 'house' : 'heavy'); });
   document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; if (locked) loose = false; else if (playing && !loose) pauseNow(); });
   document.addEventListener('pointerlockerror', () => { loose = true; });
   stage.addEventListener('mousemove', (e) => {
@@ -2215,11 +2241,12 @@
   window.addEventListener('keydown', (e) => {
     if (e.target && /TEXTAREA|INPUT/.test(e.target.tagName) && e.target.type !== 'range') return;
     if (e.code === 'Escape' && playing) { if (locked) document.exitPointerLock(); pauseNow(); return; }
+    if (e.code === 'KeyH' && !e.repeat) { setClock(clockMode === 'heavy' ? 'house' : 'heavy'); e.preventDefault(); return; }
     if (!playing) return;
     if (!keys[e.code]) { if (e.code === 'Space') press.jump = true; else if (e.code === 'KeyR') restart(); }
     keys[e.code] = true;
     // Low is on Control, so the browser's own Control shortcuts on the game's keys are switched off while playing.
-    if (/Space|Arrow|Control|Shift|Key[WASDR]/.test(e.code)) e.preventDefault();
+    if (/Space|Arrow|Control|Shift|Key[WASDRH]/.test(e.code)) e.preventDefault();
   });
   window.addEventListener('beforeunload', (e) => { if (playing) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -2359,6 +2386,7 @@
 
   restart();
   try { restore(JSON.parse(localStorage.getItem('kickball-lab-02') || 'null')); } catch (e) {}
+  paintClock();
   paintPanel();
   requestAnimationFrame(frame);
 
@@ -2524,7 +2552,7 @@
     set(key, value) { if (key in S.own) { S.own[key] = value; tune(); paintPanel(); } else { P[key] = value; syncBall(); } },
     autoplay(level) { G.auto = level === true ? .6 : (level || 0) / 10; },
     drive(fn) { driver = typeof fn === 'function' ? fn : null; },
-    simulate, pitchTry, start: begin, restart, viewerSide, curveLabel, curveRoleCheck, screenDirOf,
+    simulate, pitchTry, start: begin, restart, viewerSide, curveLabel, curveRoleCheck, screenDirOf, setClock, clock: () => clockMode,
     traceKick: (id, options) => traceKick(id, options), tracePitch: (id, options) => tracePitch(id, options),
     stats: () => tallyTo,
     raw: { G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, flyBall, catchBox, flyNear, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },

@@ -28,6 +28,10 @@
  * a desired exit direction; bendAim(ref,b,U,az,el,tech,foot,ux,uz,tune) aims
  * for the first landing on the look line. Both return [swingYaw,swingElevation].
  * ref is the expected incoming velocities/spin/mass. tech = {a,d,bs,bu,tw}.
+ * Clock modes (applyClock(tune, 'house'|'heavy')): house is Lab 06.4 (g 9.8,
+ * drag 0.18, scale 1). Heavy uses g 20 (four square's clock), the same drag,
+ * and scales kick, pitch and throw speeds by sqrt(20/9.8) so a flight keeps
+ * its place and peak while hanging for less time. Default tune is house.
  * thrown(from,ux,uz,rise,speed,tune) returns position, velocity and backspin
  * for a throw along a horizontal unit direction. solve(from,to,speed,h,tune)
  * returns the same launch fields after fitting elevation with trial flights.
@@ -51,6 +55,7 @@
   var PI = Math.PI;
   var defaults = {
     ball: 48, mass: .40, shell: 2 / 3, grav: 9.8, drag: .18, magnus: .35,
+    clock: 'house', speedScale: 1,
     spinBack: .06, spinFade: .08, spinAir: .012, knuckle: 1, knuckleS: .035, knuckleC: .4,
     knuckleT: 1, knuckleOn: .3, knuckleUp: .35, bounce: .8, soft: 40,
     grip: .8, bite: .65, roll: .5, pivot: .8, board: .3, boardKeep: .6, fenceKeep: .25,
@@ -93,6 +98,31 @@
     return target;
   }
   function makeTune(overrides) { return assign(assign({}, defaults), overrides); }
+  // Lab 06.5: a heavier clock behind a switch. House (the default) is exactly
+  // Lab 06.4. Heavy takes four square's g = 20 and keeps this ball's drag, then
+  // scales every launch speed by sqrt(g_heavy / g_house). In the air, gravity
+  // and quadratic drag then scale together, so the path stays put and hang drops.
+  var HOUSE_SPIN_FADE = defaults.spinFade;
+  var CLOCKS = {
+    house: { id: 'house', label: 'House clock', grav: 9.8, drag: .18, scale: 1 },
+    heavy: { id: 'heavy', label: 'Heavy clock', grav: 20, drag: .18, scale: Math.sqrt(20 / 9.8) }
+  };
+  function clockOf(id) { return CLOCKS[id] || CLOCKS.house; }
+  function applyClock(t, id) {
+    t = t || defaults;
+    var clock = clockOf(id);
+    t.clock = clock.id;
+    t.speedScale = clock.scale;
+    if (clock.id === 'heavy') {
+      t.grav = clock.grav;
+      t.drag = clock.drag;
+      t.spinFade = HOUSE_SPIN_FADE * clock.scale;
+    } else {
+      t.spinFade = HOUSE_SPIN_FADE;
+    }
+    return t;
+  }
+  function speedOfTune(t) { return (t && t.speedScale) || 1; }
   function length2(x, y) { return Math.sqrt(x * x + y * y); }
   function length3(x, y, z) { return Math.sqrt(x * x + y * y + z * z); }
   function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
@@ -310,6 +340,7 @@
   }
   function thrown(from, ux, uz, rise, speed, t) {
     t = t || defaults;
+    speed = speed * speedOfTune(t);
     var back = t.spinBack * speed / (t.ball / 200), horizontal = Math.cos(rise) * speed;
     return { x: from[0], y: from[1], z: from[2], vx: ux * horizontal, vy: Math.sin(rise) * speed,
       vz: uz * horizontal, wx: -uz * back, wy: 0, wz: ux * back };
@@ -399,7 +430,7 @@
     var run = clamp((k.vx || 0) * ux + (k.vz || 0) * uz, -t.walk, t.sprint) * t.step;
     var base = t.kickTap + (tap ? 0 : (t.kickFull - t.kickTap) * clamp(charge || 0, 0, 1));
     var speedScale = 1 + t.sweetOn * (t.weak + (1.1 - t.weak) * q - 1);
-    var U = Math.max(1.5, (base + run) * speedScale * c.pace / ((1 + t.footE) * t.footM / (t.footM + t.mass)));
+    var U = Math.max(1.5, (base + run) * speedScale * c.pace / ((1 + t.footE) * t.footM / (t.footM + t.mass))) * speedOfTune(t);
     var key = Math.round(U * 100) * 7 + Math.round(q * 1000), turn = c.flip && k.hand === -1 ? -1 : 1;
     var tech = { a: (c.a || 0) * turn, d: c.d || 0, bs: (c.bs || 0) * turn, bu: c.bu || 0, tw: (c.tw || 0) * turn };
     var ref = { vx: b.vx, vy: 0, vz: b.vz, wx: b.vz / r, wy: 0, wz: -b.vx / r, m: b.m };
@@ -429,12 +460,13 @@
     t = t || defaults;
     var c = profile(PITCHES, card, plainPitch), r = t.ball / 200, direction = aim(k, k.x, k.z, .5);
     var ux = direction.x, uz = direction.z;
-    var speed = (t.pitchSlow + (t.pitchFast - t.pitchSlow) * clamp(charge || 0, 0, 1)) * c.speed;
+    var scale = speedOfTune(t);
+    var speed = (t.pitchSlow + (t.pitchFast - t.pitchSlow) * clamp(charge || 0, 0, 1)) * c.speed * scale;
     var up = clamp(((k.pitch || 0) + .25) / .6, 0, 1);
     var x0 = k.x + ux * .55, z0 = k.z + uz * .55, far = clamp(direction.distance - .55, 3, 24);
     var key = Math.round(speed * 100) * 5 + Math.round(x0 * 100), turn = k.hand === -1 ? 1 : -1;
-    var hop = t.pitchHop * up * c.hop + (c.up || 0), top = c.top === undefined ? 1 - up : c.top;
-    var gyro = (c.gyro || 0) * turn, side = (c.side || 0) * turn;
+    var hop = (t.pitchHop * up * c.hop + (c.up || 0)) * scale, top = c.top === undefined ? 1 - up : c.top;
+    var gyro = (c.gyro || 0) * turn * scale, side = (c.side || 0) * turn * scale;
     function put(f, v, topspin, axial, angle) {
       var co = Math.cos(angle || 0), si = Math.sin(angle || 0);
       var dx = ux * co - uz * si, dz = uz * co + ux * si;
@@ -482,7 +514,7 @@
   }
 
   var api = {
-    DT: DT, makeTune: makeTune, makeT: makeTune, KICKS: KICKS, PITCHES: PITCHES,
+    DT: DT, makeTune: makeTune, makeT: makeTune, KICKS: KICKS, PITCHES: PITCHES, CLOCKS: CLOCKS, clockOf: clockOf, applyClock: applyClock,
     plainBall: plainBall, fly: fly, bounce: bounce, groundHit: groundHit, roll: roll,
     fenceHit: fenceHit, freeStep: freeStep, copyBall: copyBall, footHit: footHit,
     aimFoot: aimFoot, bendAim: bendAim, thrown: thrown, solve: solve, kickOut: kickOut, pitchOut: pitchOut
