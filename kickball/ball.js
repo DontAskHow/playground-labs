@@ -48,7 +48,8 @@
  * kickOut returns {q,qe,speed,elev,ux,uz,turn,key,a,d,U,paceIn,spinIn};
  * pitchOut returns {speed,hop,ux,uz}. Capture game events in the caller.
  * Lab 06.6: withHeight(id,'ground'|'medium'|'high'[,tap]) and withSpeed(id,'slow'|
- * 'medium'|'fast') return a record for kickOut / pitchOut (HEIGHTS, SPEEDS).
+ * 'medium'|'fast') return a record for kickOut / pitchOut (HEIGHTS, SPEEDS). Lab 06.7: a
+ * speed sets the pitch's time to the plate (bands that never overlap; SPEED_PLACE).
  */
 (function () {
   'use strict';
@@ -103,9 +104,9 @@
   // Its swing is the card's pace times h.paces[card] where a card needs its own
   // (a fly must come down inside the yard). With h.keep, a card whose own band
   // is already under this one keeps its own (SKITTER and HOPPER are chopped
-  // down). A SPEED (the pitcher's) scales the pitch card's share of the charged
-  // pace, up to s.top (a FAST card already quick, a HEATER or a CHANGE-UP, is
-  // capped there so it can still be read). Neither given: exactly Lab 06.5.
+  // down). A SPEED (the pitcher's) sets the pitch's time to the plate (Lab 06.7,
+  // at SPEEDS, below; Lab 06.6 scaled the card's pace by 0.7 / 1 / 1.3, capped).
+  // Neither given: exactly Lab 06.5.
   // Lab 06.6 part 2 (the bigger yard: 20 m bases, a 50 m fence): a full kick
   // (not a tap) at MEDIUM or HIGH is swung harder still, by h.far[card], so a
   // full BOOT reaches the deep field; HIGH is centred lower (at; a tap keeps the
@@ -121,10 +122,23 @@
       paces: { boot: .92, chip: 1.3, dead: 1.32, skitter: 1.22 },
       far: { boot: 1.6, liner: 1.45, moon: 1.4, cannon: 1.12, hook: 1.4, slice: 1.4, wobbler: 1.35, chip: 1.2, skitter: 1.35, worm: 1.35, dead: 1.21, hopper: 1.35 } }
   ];
+  // Lab 06.7: a SPEED sets the TIME the pitch takes to the plate, which is what a kicker feels. Each speed owns a band
+  // of times (s, a full hold aimed at the plate's middle, look level, house clock, the 14.1 m circle), and each card sits
+  // at its own place in every band (PLACE: 0 the quickest end, 1 the slowest; a HEATER is always the quickest, a STALL
+  // the slowest), so time = band[0] x (band[1] / band[0]) ^ place. The bands never overlap: the slowest FAST beats
+  // the quickest MEDIUM, and so on. `paces` is each card's full-hold pace (a share of the charged pitch, in place of the
+  // card's own `speed`), fitted with kbLab.tracePitch to those times; a card not listed is scaled by `speed`. `hop`
+  // scales the card's own hop and the look's hop, so a quicker pitch still bounces about as often on its shorter way
+  // in. A STALL brakes to `creep` m/s `stall` m short of the plate (Lab 06.6's 1.6 m/s, 1.8 m short could not reach
+  // the plate inside any band). A tap or partial hold is softer, scaled as ever (pitchSlow to pitchFast).
+  var PLACE = { heater: 0, bouncer: .2, roller: .3, jitter: .4, incurve: .5, outcurve: .5, spinner: .55, change: .7, latehop: .9, stall: 1 };
   var SPEEDS = [
-    { id: 'slow', speed: .7 },
-    { id: 'medium', speed: 1 },
-    { id: 'fast', speed: 1.3, top: 1.65 }
+    { id: 'slow', band: [1.85, 2.9], speed: .62, hop: 1, stall: .9, creep: 2.2, lob: 2,
+      paces: { roller: 0.802, heater: 0.929, change: 1.379, bouncer: 0.68, latehop: 1.034, stall: 1.436, jitter: 0.745, incurve: 0.911, outcurve: 0.911, spinner: 0.759 } },
+    { id: 'medium', band: [1, 1.4], speed: 1.3, hop: 1, stall: .4, creep: 4,
+      paces: { roller: 1.472, heater: 1.634, change: 2.044, bouncer: 1.329, latehop: 1.504, stall: 1.969, jitter: 1.412, incurve: 1.672, outcurve: 1.672, spinner: 1.375 } },
+    { id: 'fast', band: [.55, .75], speed: 2.4, hop: .5, tops: { latehop: .05 },
+      paces: { roller: 2.739, heater: 2.988, change: 2.937, bouncer: 2.44, latehop: 2.626, stall: 2.74, jitter: 2.607, incurve: 3.043, outcurve: 3.043, spinner: 2.486 } }
   ];
   function withHeight(card, height, tap) {
     var id = card && typeof card === 'object' ? card.id : card;
@@ -142,7 +156,11 @@
     var base = findCard(PITCHES, id), s = findCard(SPEEDS, speed);
     if (!base || !s) return card;
     var c = assign(assign({}, base), typeof card === 'object' ? card : null);
-    c.speed = Math.min(c.speed * s.speed, Math.max(c.speed, s.top || Infinity));
+    c.speed = s.paces && s.paces[c.id] !== undefined ? s.paces[c.id] : c.speed * s.speed;
+    if (s.hop !== undefined) { c.hop = (c.hop || 0) * s.hop; if (c.up) c.up *= s.hop; }
+    if (c.stall && s.stall) { c.stall = s.stall; c.creep = s.creep; }
+    if (s.tops && s.tops[c.id] !== undefined) c.top = s.tops[c.id];
+    if (c.lob && s.lob) c.lob = s.lob;
     c.speedCard = s.id;
     return c;
   }
@@ -546,7 +564,7 @@
         var f = put({}, hop, spin, gyro);
         for (var i = 0; i < 900; i++) {
           freeStep(f, DT, null, t);
-          if (length2(f.vx, f.vz) < 1.6 || f.stopped) break;
+          if (length2(f.vx, f.vz) < (c.creep || 1.6) || f.stopped) break;
         }
         return along(f) - (far - c.stall);
       });
@@ -572,7 +590,7 @@
     plainBall: plainBall, fly: fly, bounce: bounce, groundHit: groundHit, roll: roll,
     fenceHit: fenceHit, freeStep: freeStep, copyBall: copyBall, footHit: footHit,
     aimFoot: aimFoot, bendAim: bendAim, thrown: thrown, solve: solve, kickOut: kickOut, pitchOut: pitchOut,
-    HEIGHTS: HEIGHTS, SPEEDS: SPEEDS, withHeight: withHeight, withSpeed: withSpeed
+    HEIGHTS: HEIGHTS, SPEEDS: SPEEDS, SPEED_PLACE: PLACE, withHeight: withHeight, withSpeed: withSpeed
   };
   if (typeof window !== 'undefined') window.KickballBall = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

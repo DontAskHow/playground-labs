@@ -99,8 +99,9 @@
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.6.1 · 1 Dec 2026</h2>
-      <p id="version">Lab 06.6.1 · 1 Dec 2026</p>
+      <h2>Lab 06.7 · 1 Dec 2026</h2>
+      <p id="version">Lab 06.7 · 1 Dec 2026</p>
+      <p><b>New in 06.7:</b> the three pitch speeds are now far apart, and FAST is very fast.</p>
       <p><b>New in 06.6.1:</b> an idle tab (hidden, paused, or nothing moving on screen) stops drawing, so it no longer holds your GPU. Play itself looks the same.</p>
       <p><b>New in 06.6:</b> a second card each. After your kick card you pick a <b>height</b> (ground, medium, high); after your pitch card, a <b>speed</b> (slow, medium, fast). Look across them or use <kbd>A</kbd>/<kbd>D</kbd>.</p>
       <p><b>Also new in 06.6:</b> catching is harder, in a bigger yard. Line up under a fly and <b>click as it arrives</b>; only a lazy pop-up is caught by standing under it. The bases are 20 m apart and the fence 50 m out, and the computer's fielders misjudge a deep fly the way people do.</p>
@@ -327,7 +328,7 @@
   const CARD = {}; for (const c of KICKS) CARD[c.id] = Object.assign({ role: 'kick' }, c); for (const c of PITCHES) CARD[c.id] = Object.assign({ role: 'pitch' }, c);
   // Lab 06.6: the second card. Once its first card is down, each role picks again from a fixed three, low to high and slow
   // to fast: the kicker how HIGH the ball goes (it sets the band a clean kick leaves in; the kick card still says how the
-  // foot strikes it), the pitcher how FAST it rolls (it scales the pitch card's pace at a full hold). Their physics is the
+  // foot strikes it), the pitcher how FAST it rolls (Lab 06.7: it sets the time to the plate at a full hold). Their physics is the
   // module's (KB.HEIGHTS, KB.SPEEDS); these are the faces.
   const HEIGHTS = [
     { id: 'h-ground', height: 'ground', word: 'GROUND', fam: 'height', line: 'skips and rolls' },
@@ -336,8 +337,8 @@
   ];
   const SPEEDS = [
     { id: 's-slow', pace: 'slow', word: 'SLOW', fam: 'speed', line: 'gentle: comes in late' },
-    { id: 's-medium', pace: 'medium', word: 'MEDIUM', fam: 'speed', line: "the card's own pace" },
-    { id: 's-fast', pace: 'fast', word: 'FAST', fam: 'speed', line: 'hard: on you sooner' },
+    { id: 's-medium', pace: 'medium', word: 'MEDIUM', fam: 'speed', line: 'steady: in between' },
+    { id: 's-fast', pace: 'fast', word: 'FAST', fam: 'speed', line: 'very fast: on you at once' },
   ];
   for (const c of HEIGHTS) CARD[c.id] = Object.assign({ role: 'height' }, c); for (const c of SPEEDS) CARD[c.id] = Object.assign({ role: 'speed' }, c);
   const SECOND = { kick: HEIGHTS.map((c) => c.id), pitch: SPEEDS.map((c) => c.id) };
@@ -694,8 +695,8 @@
   // fast for a full hold, and looking up lobs it. The hand puts a spin on it (with cards, the card's): that is the module's
   // pitchOut (ball.js), given the pitch card's id ('plain' with cards off). Pure: it changes only the ball it is given.
   // Lab 06.1: `turn` (radians, + to the pitcher's right) swings the aim about the pitcher, for a pitch held too long.
-  // Lab 06.6: `speed` (the pitcher's second card: 'slow', 'medium' or 'fast'; none is Lab 06.5) scales the card's pace at a full
-  // hold (the module's withSpeed). MEDIUM is the card's own pace, exactly Lab 06.5.
+  // Lab 06.6: `speed` (the pitcher's second card: 'slow', 'medium' or 'fast'; none is Lab 06.5) sets how long the pitch takes to
+  // the plate at a full hold (the module's withSpeed, Lab 06.7: three bands of time that never overlap).
   function pitchOut(k, b, id, charge, turn, speed) {
     const C = id ? CARD[id] : null, a = actorOf(k), pid = C && C.role === 'pitch' ? id : 'plain';
     if (turn) { const at = a.in.at, dx = at[0] - k.x, dz = at[2] - k.z, c = Math.cos(turn), s = Math.sin(turn); a.in = { at: [k.x + dx * c - dz * s, at[1], k.z + dz * c + dx * s] }; }
@@ -1556,7 +1557,8 @@
     }
     if (P.cards && G.cards.pitch.card && !p.card) {      // how it rolls the card it played: a flat one flat, a fast one hard, a curve aimed to the other side so it bends in
       const C = CARD[p.card = G.cards.pitch.card];
-      if (C.speed > 1.2) p.charge = .75 + .25 * rng(); else if (C.stall || C.bend) p.charge = .5 + .5 * rng();
+      if (paceOf(G.cards.pitch.card2)) p.charge = .85 + .15 * rng();      // Lab 06.7: its speed card says how fast, so it rolls it at nearly a full hold (a hold of 0.2 to 1 moved the pace as much as the card did)
+      else if (C.speed > 1.2) p.charge = .75 + .25 * rng(); else if (C.stall || C.bend) p.charge = .5 + .5 * rng();
       if (!C.up && C.id !== 'roller') p.hop = 0;
       if (C.bend) p.side -= C.bend * BEND_PITCH;
       p.wait = Math.max(.05, .65 + rng() * .15 - p.charge * P.wind);
