@@ -93,9 +93,10 @@
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.1 · 30 Nov 2026</h2>
-      <p id="version">Lab 06.1 · 30 Nov 2026</p>
-      <p><b>New in 06.1:</b> after you slap your pitch card, you still roll it yourself: hold click, let go to pitch. It goes where you look. Hold too long and it goes wild.</p>
+      <h2>Lab 06.2 · 30 Nov 2026</h2>
+      <p id="version">Lab 06.2 · 30 Nov 2026</p>
+      <p><b>New in 06.2:</b> an in-curve breaks in at the kicker, toward the body (left from the kicker's view, third-base side). An out-curve breaks away (right from the kicker, first-base side).</p>
+<p><b>New in 06.1:</b> after you slap your pitch card, you still roll it yourself: hold click, let go to pitch. It goes where you look. Hold too long and it goes wild.</p>
       <p><b>New:</b> the ball is a lively rubber playground ball, and each kick card is a different way of striking it, so each one flies and bounces its own way. Watch the seam for its spin.</p>
       <p>One hand of three kick cards, dealt from a bank of twelve kinds of kick (one from each family: <b style="color:#ff6a3d">power</b>, <b style="color:#f2c230">bend</b>, <b style="color:#8fc7a4">ground</b>). The kick goes where you look, as without cards. The pitcher is dealt three pitch cards from a bank of ten at the same moment; nothing is pitched until both cards are down.</p>
       <p>The kick card turns over at the kick; the pitch card stands face down by the mound and turns over when the ball reaches the plate, so read the ball. A fast pitch met clean comes off harder; a slow one gives nothing back. The trickier the card, the tighter its sweet spot.</p>
@@ -274,8 +275,8 @@
     { id: 'latehop', word: 'LATE HOP', fam: 'bounce', job: 'lobbed: lands short, hops up' },
     { id: 'stall', word: 'STALL', fam: 'bounce', job: 'backspin: dies short' },
     { id: 'jitter', word: 'JITTER', fam: 'bounce', job: 'spun across: jinks each bounce' },
-    { id: 'incurve', word: 'IN-CURVE', fam: 'bend', job: 'spun: breaks in at the kicker' },
-    { id: 'outcurve', word: 'OUT-CURVE', fam: 'bend', job: 'spun: breaks away' },
+    { id: 'incurve', word: 'IN-CURVE', fam: 'bend', job: 'spun: breaks in at the kicker, toward the body (left / third)' },
+    { id: 'outcurve', word: 'OUT-CURVE', fam: 'bend', job: 'spun: breaks away from the kicker (right / first)' },
     { id: 'spinner', word: 'SPINNER', fam: 'bend', job: 'spins like a top: kicks off sideways' },
   ].map((c) => Object.assign({}, KB.PITCHES.find((p) => p.id === c.id), c));      // the release's physical record, from ball.js
   const FAMS = { kick: ['power', 'bend', 'ground'], pitch: ['pace', 'bounce', 'bend'] };
@@ -1748,7 +1749,7 @@
     roller: ['M4 31 L35 31', [41, 28, 4.5]], heater: ['M16 18 L46 18 M4 11 L18 11 M4 25 L18 25 M6 18 L11 18'],
     change: ['M4 18 L24 18 M30 18 L34 18 M39 18 L41 18', [45, 18, 2.6]], bouncer: ['M4 33 Q 11 2 18 33 Q 25 2 32 33 Q 39 2 46 33'],
     latehop: ['M4 33 L27 33 Q 36 0 45 33'], stall: ['M4 30 L26 30 M30 30 L32 30 M45 19 L45 35', [38, 27, 4.5]],
-    jitter: ['M4 27 L10 22 L16 30 L22 22 L28 30 L34 22 L40 29 L46 25'], incurve: ['M4 6 C 32 6, 42 12, 43 34'], outcurve: ['M4 30 C 32 30, 42 24, 43 2'],
+    jitter: ['M4 27 L10 22 L16 30 L22 22 L28 30 L34 22 L40 29 L46 25'], incurve: ['M4 6 C 32 6, 42 12, 43 34'], outcurve: ['M4 30 C 32 30, 42 24, 43 2'],      // Lab 06.2: same marks (flight left to right, first-base toward the top): IN ends down toward third / the kicker; OUT ends up toward first / away. Not flipped: the break already matched the names.
     spinner: ['M4 32 L22 32 M31 10 A 11 11 0 1 1 22 15 M31 10 L32 17 M31 10 L25 9', [33, 21, 4.5]],
   };
   const CW = .44, CH = .62, BIG = { kick: 2.4, pitch: 2.5 };      // a card held up; a played card stands this many times bigger, propped, so it reads from far off (the pitch card is seen from the plate, 10 m away)
