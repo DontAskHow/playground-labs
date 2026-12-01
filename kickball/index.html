@@ -84,17 +84,18 @@
       <p><b>Cards:</b> before each pitch you are dealt three kinds of kick. Look across them, click to slap one down; the kick still goes where you look. On the mound you get three pitches the same way. <b>Nothing is pitched until both cards are down; then you roll it yourself.</b></p>
       <p><b>Move:</b> you walk; <b>hold Shift to sprint</b>. Left Ctrl is one low move: a <b>slide</b> at a sprint, a <b>dive</b> on the move (hands out), a duck standing still.</p>
       <p><b>Run:</b> you run the bases yourself. On a base you are safe. Off one, a throw that hits you puts you out and sends you flying: <b>jump it, slide under it, or dive back to the base</b>.</p>
-      <p><b>Field:</b> right click puts your hands out for a moment; catch a kick before it lands and the kicker is out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
-      <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look &nbsp; <kbd>click</kbd> kick, throw, pitch &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>esc</kbd> pause</p>
-      <p>Controller: left stick move, right stick look, <kbd>RT</kbd> kick / throw / pitch, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
+      <p><b>Field:</b> stand under a fly and you catch it — that is an out. Click (or RT) while a fly is near you to reach for it; it is not a throw until you are holding the ball. Right click still puts your hands out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
+      <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look &nbsp; <kbd>click</kbd> kick, throw (when holding), pitch, catch a fly &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>esc</kbd> pause</p>
+      <p>Controller: left stick move, right stick look, <kbd>RT</kbd> kick / throw (when holding) / pitch / catch a fly, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
       <p style="color:var(--chalk);font-weight:600">Click to play</p>
     </div>
   </div>
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.3 · 30 Nov 2026</h2>
-      <p id="version">Lab 06.3 · 30 Nov 2026</p>
+      <h2>Lab 06.4 · 30 Nov 2026</h2>
+      <p id="version">Lab 06.4 · 30 Nov 2026</p>
+      <p><b>New in 06.4:</b> stand under a fly and you catch it — that is an out. Click (or RT) while a fly is near you to reach for it; it is not a throw until you are holding the ball. Right click still puts your hands out.</p>
       <p><b>New in 06.3:</b> you name a curve from your side. When you pitch, an in-curve breaks right on your screen (toward your throwing hand); an out-curve breaks left. When you kick, an in-curve breaks left (toward your body); an out-curve breaks right.</p>
 <p><b>New in 06.1:</b> after you slap your pitch card, you still roll it yourself: hold click, let go to pitch. It goes where you look. Hold too long and it goes wild.</p>
       <p><b>New:</b> the ball is a lively rubber playground ball, and each kick card is a different way of striking it, so each one flies and bounces its own way. Watch the seam for its spin.</p>
@@ -193,6 +194,9 @@
     camBack: 4.6, camUp: .8, camRight: .6,        // where the kid is seen from: behind, above and a little to the right
     handOut: .55, handLift: 1,                    // the hands: this far in front of the chest, moved this far by a full look up or down
     catchRest: .45, throwRest: .3, pickup: .75, pickSpeed: 12,
+    catchAutoR: 1.45, catchAutoLo: .4, catchAutoHi: 2.6,      // Lab 06.4: a fielder roughly under a fly takes it when the ball is in this cylinder (m, around the kid; height is the ball's middle)
+    catchReachR: 1.95, catchReachLo: .28, catchReachHi: 3.1,    // a well-timed reach (click or hands) stretches a little further and higher
+    catchPose: .35,                                            // how long the hands stay up after a catch
     windSlow: .8, reachSlow: .6, kickRest: .2,
     tumble: 1.1,                                  // how long a struck kid tumbles
     kidGrip: .5, kidBite: .1,                     // a kid's body grips the ball like this (the share kept straight off each part is the part's own)
@@ -210,7 +214,7 @@
     kickTap: 7, kickFull: 24, kickCharge: .6, kickWin: .2, reach: 1.2, lift: 17, step: 1, sweet: .45, sweetW: .7, weak: .5, sweetOn: 1,
     cards: 1, cardLimit: 0,
     pitchSlow: 4.5, pitchFast: 11, pitchHop: 4, lane: .9,
-    tap: 21, full: 64, wind: .6, catchWin: .25,
+    tap: 21, full: 64, wind: .6, catchWin: .35,
     walk: 4.2, sprint: 8.4, jump: 1.6, slide: 3, dive: 4.5, look: 1,
   };
   const P = Object.assign({}, DEFAULTS);
@@ -219,7 +223,17 @@
   function syncBall() { for (const key in BT) if (typeof P[key] === 'number') BT[key] = P[key]; BT.bendPitch = BEND_PITCH; }      // copy the dials into the ball's tune (called whenever they change)
   const ballR = () => P.ball / 200;
   const air = () => .5 * 1.2 * Math.PI * ballR() * ballR() / BT.mass * P.drag;      // the air's push against the house ball over its weight, per (m/s) squared
-  const catchR = () => .14 + ballR();      // a ball whose middle comes this near the hands is caught
+  const catchR = () => .14 + ballR();      // a ball whose middle comes this near the hands is caught (a timed reach still uses this as well as the bigger cylinder)
+  const flyBall = (b) => b.state === 'kicked' && b.fly;      // still in the air: a catch is an out
+  // Lab 06.4: the volume a fielder can take a fly in. Standing under one uses the auto cylinder; a timed reach (hands or click) is a little bigger.
+  function catchBox(k) {
+    const go = k.catchT > 0;
+    return go ? { r: T.catchReachR, lo: T.catchReachLo, hi: T.catchReachHi } : { r: T.catchAutoR, lo: T.catchAutoLo, hi: T.catchAutoHi };
+  }
+  function flyNear(k, b) {      // close enough that a click is a reach, not a wasted press
+    if (!flyBall(b) || k.team === G.bat) return false;
+    return Math.hypot(b.x - k.x, b.z - k.z) <= T.catchReachR + .7 && b.y >= T.catchReachLo && b.y <= T.catchReachHi + 1.5;
+  }
 
   // ---- The cards (design/kickball/card-bank.md). Before every pitch the kicker and the pitcher are each dealt three, one
   // from each family, by the match's own seeded dice; each slaps one down; nothing is pitched until both are down. After
@@ -695,7 +709,7 @@
     const live = G.phase === 'pitch' || G.phase === 'pitched' || G.phase === 'play', air = k.y > 0 || k.vy > 0;
     let down = lying(k);
     const mine = b.state === 'held' && b.holder === k.id;
-    if (k.catchT > 0) { k.catchT -= DT; if (k.catchT <= 0) { k.catchT = 0; k.catchCd = T.catchRest; emit('whiff', { seat: k.id }); } }
+    if (k.catchT > 0) { k.catchT -= DT; if (k.catchT <= 0) { k.catchT = 0; if (!(G.ball.state === 'held' && G.ball.holder === k.id)) { k.catchCd = T.catchRest; emit('whiff', { seat: k.id }); } } }
     // The main button: hold to wind up, let go to kick, pitch or throw.
     const job = live && !down ? jobOf(k) : '';
     if (k.winding && k.what !== job) k.winding = false;
@@ -703,7 +717,9 @@
     if (k.winding) { k.age += DT; k.charge = Math.min(1, k.age / (k.what === 'kick' ? P.kickCharge : P.wind)); if (!i.main) release(k); }
     if (k.kickT > 0) { tryKick(k, k.kickT <= DT + 1e-9); k.kickT -= DT; if (k.kickT <= 0) { k.kickT = 0; if (!k.kickDone) missKick(k); } }
     // The other button: empty hands out, for a moment, where it looks.
-    if (live && !down && !mine && k.team !== G.bat && press.hands && k.catchT <= 0 && k.catchCd <= 0 && !k.winding) { k.catchT = P.catchWin; emit('reach', { seat: k.id }); }
+    if (live && !down && !mine && k.team !== G.bat && k.catchT <= 0 && k.catchCd <= 0 && !k.winding) {
+      if (press.hands || (press.main && flyNear(k, G.ball))) { k.catchT = P.catchWin; emit('reach', { seat: k.id, go: !!press.main }); }      // Lab 06.4: click (RT) while a fly is near is a reach, not a throw; throw only once holding. Right click still puts the hands out.
+    }
 
     const choosing = G.cards.stage && (k.id === G.kicker || mine);      // the kicker's and the pitcher's feet wait while the cards are out
     let wx = live && !choosing ? i.wx : 0, wz = live && !choosing ? i.wz : 0;
@@ -807,7 +823,7 @@
   }
   function catchBall(k, b) {
     const flyKick = b.state === 'kicked' && b.fly, was = b.state;
-    take(k, b); k.catchT = 0; k.catchCd = .12;
+    take(k, b); k.catchT = T.catchPose; k.catchCd = 0;      // Lab 06.4: hold the catch pose a moment; no whiff, no cooldown
     if (flyKick) {
       b.judged = b.judged || 'caught';
       const kicker = G.kids[b.by];
@@ -827,7 +843,11 @@
     for (const k of G.kids) {
       if (k.state !== 'in' || b.skip[k.id] > G.t) continue;
       const field = k.team !== G.bat, offer = (kind, hit, part) => { if (hit && (!first || hit[0] < first.hit[0])) first = { k, kind, hit, part }; };
-      if (field && k.catchT > 0 && (!lying(k) || diving(k))) { const h = handsAt(k); offer('catch', sweep([h[0], h[1], h[2], h[0], h[1], h[2], 0, 0], from, to, catchR()), null); }
+      if (field && flyBall(b) && (!lying(k) || diving(k))) {      // Lab 06.4: auto-catch when the ball is in reach and the fielder is roughly under it; a timed reach uses the bigger cylinder, and the hands still count
+        const box = catchBox(k);
+        offer('catch', sweep([k.x, k.y + box.lo, k.z, k.x, k.y + box.hi, k.z, box.r, 0], from, to, r), null);
+        if (k.catchT > 0) { const h = handsAt(k); offer('catch', sweep([h[0], h[1], h[2], h[0], h[1], h[2], 0, 0], from, to, catchR()), null); }
+      }
       if (field && b.state === 'thrown' && b.team === k.team && !lying(k) && standsSafe(k)) { const c = chest(k); offer('catch', sweep([c[0], c[1] - .35, c[2], c[0], c[1] + .45, c[2], .38, 0], from, to, r), null); }
       if (!field && b.state !== 'thrown') continue;      // a kicked or loose ball goes by a runner
       for (const part of parts(k)) offer(field ? 'body' : 'hit', sweep(part, from, to, r), part);
@@ -2099,7 +2119,7 @@
     else if (e.type === 'card') { slapCard(e); thump(700, 300, .08, (mine ? .3 : .12) * near(k.x, k.z), 'triangle'); }      // a whoosh as it goes; the smack is where it lands
     else if (e.type === 'reveal') revealCard('pitch', 0, .2, 0);
     else if (e.type === 'hit') { const b = G.ball; squashBall(.35, b.vx, b.vy, b.vz, false, false); thump(620, 160, .2, near(e.x, e.z), 'triangle'); burst(e.x, e.y, e.z, COLOR.live); say('BONK!', true, e.x, e.y + 1, e.z); shake.t = .3; shake.size = mine ? .5 : .18; freeze = mine ? .1 : .08; }
-    else if (e.type === 'caught') { thump(440, 300, .08, near(e.x, e.z)); const h = handsAt(k); burst(h[0], h[1], h[2], 0x8fc7a4); say(diving(k) ? 'DIVING CATCH!' : 'CAUGHT IT!', true, e.x, diving(k) ? 1.4 : e.y, e.z); if (e.seat === 0) { shake.t = .3; shake.size = .15; freeze = .08; } }
+    else if (e.type === 'caught') { thump(440, 300, .08, near(e.x, e.z)); const h = handsAt(k); burst(h[0], h[1], h[2], 0x8fc7a4); say(diving(k) ? 'DIVING CATCH — OUT!' : 'CAUGHT — OUT!', true, e.x, diving(k) ? 1.4 : e.y, e.z); if (e.seat === 0) { shake.t = .3; shake.size = .15; freeze = .08; } }
     else if (e.type === 'catch' || e.type === 'pickup') thump(380, 260, .06, .5 * near(k.x, k.z));
     else if (e.type === 'out' && e.why !== 'hit' && e.why !== 'caught' && e.why !== 'strikes') say('OUT!', false, e.x, e.y, e.z);      // a third strike already said so
     else if (e.type === 'safe') say('SAFE!', false, e.x, e.y, e.z);
@@ -2507,7 +2527,7 @@
     simulate, pitchTry, start: begin, restart, viewerSide, curveLabel, curveRoleCheck, screenDirOf,
     traceKick: (id, options) => traceKick(id, options), tracePitch: (id, options) => tracePitch(id, options),
     stats: () => tallyTo,
-    raw: { G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
+    raw: { G, P, T, S, KB, BT, look, state: G, step: (n) => { for (let s = 0; s < (n || 1); s++) oneStep(false); }, rulesStep: step, oneStep, kickBall, stepBall, quality, fans, CARD, KICKS, PITCHES, deal, bounce, roll, freeStep, kickOut, pitchOut, footHit, revealCard, slapCard, playedPose, drain, draw, newMatch, setupPitch, think, standIn, ahead, solve, aimPoint, camAt, handsAt, parts, sweep, fly, yard, flyBall, catchBox, flyNear, baseAt, baseIndexAt, fairAt, pastBases, insideYard, held, press, words, freshStats: () => (tallyTo = stats()), scene, camera, renderer, ballView: () => ballView, squashBall },
   };
 })();
 </script>
