@@ -50,6 +50,15 @@
  * Lab 06.6: withHeight(id,'ground'|'medium'|'high'[,tap]) and withSpeed(id,'slow'|
  * 'medium'|'fast') return a record for kickOut / pitchOut (HEIGHTS, SPEEDS). Lab 06.7: a
  * speed sets the pitch's time to the plate (bands that never overlap; SPEED_PLACE).
+ * Lab 06.8: the asteroid fall. A kicked ball (kickOut sets b.astro = 1) counts the
+ * seconds it has been falling in flight (b.fall, from the top of its arc); the pull
+ * on it is grav x fallG(b, tune) = 1 + (fallPull - 1) x smoothstep(fall / fallRamp),
+ * the ramp shortened by the clock's launch scale so the heavy clock keeps its path.
+ * fallPull 1 is Lab 06.7. The first ground contact makes it an ordinary ball again
+ * (freeStep; the page's own step does the same); off the fence or a kid its fall
+ * starts over (fall = 0). Throws and pitches never have it.
+ * dropTime(b, tune) and dropTrack(b, seconds, tune) read the fall with no air, for
+ * the quick reads that used the closed form with constant gravity.
  */
 (function () {
   'use strict';
@@ -65,7 +74,8 @@
     footM: 2, footE: .7, footBite: .15, footGrip: .6, buntE: .3, patch: .12,
     sideHit: 1.1, reachUnder: 1.2, hopUnder: 2, kickTap: 7, kickFull: 24,
     lift: 17, step: 1, sweet: .45, sweetSide: .2, sweetW: .7, weak: .5, sweetOn: 1,
-    walk: 4.2, sprint: 8.4, pitchSlow: 4.5, pitchFast: 11, pitchHop: 4, bendPitch: 1
+    walk: 4.2, sprint: 8.4, pitchSlow: 4.5, pitchFast: 11, pitchHop: 4, bendPitch: 1,
+    fallPull: 1, fallRamp: .6
   };
   var plainKick = { pace: 1, e0: 0, eL: 1, lo: -.2, hi: 1.25, d: -.18, w: 1 };
   var plainPitch = { speed: 1, hop: 1 };
@@ -213,7 +223,35 @@
     b.plain = false;
     b.card = null;
     b.stopped = false;
+    b.astro = 0; b.fall = 0;
     return b;
+  }
+
+  // Lab 06.8: how many times gravity pulls on this ball just now (1 unless it is a kicked ball falling in flight).
+  function fallG(b, t) {
+    t = t || defaults;
+    if (!b.astro || !(t.fallPull > 1)) return 1;
+    var u = clamp((b.fall || 0) * speedOfTune(t) / Math.max(.01, t.fallRamp), 0, 1);
+    return 1 + (t.fallPull - 1) * u * u * (3 - 2 * u);
+  }
+  // One step of the vertical fall alone, with no air: for the reads that used to take gravity as constant.
+  function dropStep(f, h, t) {
+    if (f.astro && f.vy < 0) f.fall += h;
+    f.vy -= t.grav * fallG(f, t) * h; f.y += f.vy * h;
+  }
+  // Seconds until a ball in flight is down (its middle at its radius), with no air.
+  function dropTime(b, t) {
+    t = t || defaults;
+    var r = t.ball / 200, f = { y: b.y, vy: b.vy, astro: b.astro, fall: b.fall || 0 }, s = 0;
+    while ((f.y > r || f.vy > 0) && s < 1800) { dropStep(f, DT, t); s++; }
+    return s * DT;
+  }
+  // The ball's height and climb every DT for `seconds`, with no air: [[y, vy], ...], starting now.
+  function dropTrack(b, seconds, t) {
+    t = t || defaults;
+    var f = { y: b.y, vy: b.vy, astro: b.astro, fall: b.fall || 0 }, out = [[f.y, f.vy]];
+    for (var s = 0; s < Math.ceil(seconds / DT); s++) { dropStep(f, DT, t); out.push([f.y, f.vy]); }
+    return out;
   }
 
   function fly(b, h, t) {
@@ -221,9 +259,10 @@
     var r = t.ball / 200, air = .5 * 1.2 * PI * r * r / (b.m || t.mass);
     var v = length3(b.vx, b.vy, b.vz), w = length3(b.wx, b.wy, b.wz);
     var age = b.age || 0, rot = b.rot || 0;
-    var drag = air * t.drag * v;
-    var ax = -drag * b.vx, ay = -t.grav - drag * b.vy, az = -drag * b.vz;
-    var clear = b.y > r + .01, spinRatio = v > .01 ? r * w / v : 0;
+    var drag = air * t.drag * v, clear = b.y > r + .01;
+    if (b.astro && clear && b.vy < 0) b.fall = (b.fall || 0) + h;      // Lab 06.8: falling in flight
+    var ax = -drag * b.vx, ay = -t.grav * fallG(b, t) - drag * b.vy, az = -drag * b.vz;
+    var spinRatio = v > .01 ? r * w / v : 0;
     if (clear && v > .01 && w > .01) {
       var lift = air * t.magnus * spinRatio / (.4 + 2.32 * spinRatio) * v / w;
       ax += lift * (b.wy * b.vz - b.wz * b.vy);
@@ -328,7 +367,7 @@
       b.x += e.nx * (r - s1); b.z += e.nz * (r - s1);
       var board = hy < t.board;
       var into = bounce(b, e.nx, 0, e.nz, board ? t.boardKeep : t.fenceKeep, board ? .2 : 0, board ? .6 : .3, t);
-      if (into > 0) hit = { into: into, x: b.x, y: hy, z: b.z, nx: e.nx, nz: e.nz };
+      if (into > 0) { hit = { into: into, x: b.x, y: hy, z: b.z, nx: e.nx, nz: e.nz }; b.fall = 0; }      // Lab 06.8: off the fence its fall starts over
     }
     return hit;
   }
@@ -343,7 +382,7 @@
     }
     var hit = 0;
     if (b.y < r) {
-      b.y = r;
+      b.y = r; b.astro = 0; b.fall = 0;      // Lab 06.8: down once, an ordinary ball
       if (b.vy < -1) hit = groundHit(b, t);
       else b.vy = 0;
     }
@@ -358,10 +397,10 @@
     t = t || defaults;
     var f = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz,
       wx: b.wx, wy: b.wy, wz: b.wz, m: b.m, keep: b.keep, dead: b.dead,
-      age: b.age, rot: b.rot, ph: b.ph, plain: b.plain, card: b.card && assign({}, b.card), stopped: b.stopped };
+      age: b.age, rot: b.rot, ph: b.ph, plain: b.plain, card: b.card && assign({}, b.card), stopped: b.stopped, astro: b.astro || 0, fall: b.fall || 0 };
     if (!know && b.card) {
       plainBall(f, t);
-      f.card = assign({}, b.card); f.age = b.age; f.plain = true;
+      f.card = assign({}, b.card); f.age = b.age; f.plain = true; f.astro = b.astro || 0; f.fall = b.fall || 0;      // the fall is the world's, not the card's
       var r = t.ball / 200, v = length2(b.vx, b.vz), spin = 0;
       if (b.y <= r + .02) spin = v / r;
       else if (b.card.role === 'kick' || findCard(KICKS, b.card.id)) spin = -.06 * length3(b.vx, b.vy, b.vz) / r;
@@ -438,7 +477,7 @@
     function landingSide(a) {
       var p = aimFoot(ref, U, a, el, tech, foot, t);
       var f = plainBall({}, t);
-      assign(f, ref); f.x = b.x; f.y = Math.max(b.y, r); f.z = b.z;
+      assign(f, ref); f.x = b.x; f.y = Math.max(b.y, r); f.z = b.z; f.astro = 1; f.fall = 0;      // a kick: it falls as one (Lab 06.8)
       footHit(f, U, p[0], p[1], tech.a, tech.d, tech.bs, tech.bu, foot, tech.tw, t);
       for (var s = 0; s < 720; s++) {
         fly(f, DT, t);
@@ -498,6 +537,7 @@
     var elev = clamp(c.e0 + c.eL * ((k.pitch || 0) + t.lift * PI / 180), c.lo, c.hi);
     var seam = (b.ph || 0) + (b.rot || 0);
     plainBall(b, t); assign(b, c.ball);
+    b.astro = 1; b.fall = 0;      // Lab 06.8: a kicked ball falls like an asteroid (fallPull)
     var foot = assign({ M: t.footM, e: tap ? t.buntE : t.footE, bite: t.footBite, mu: t.footGrip }, c.foot);
     var run = clamp((k.vx || 0) * ux + (k.vz || 0) * uz, -t.walk, t.sprint) * t.step;
     var base = t.kickTap + (tap ? 0 : (t.kickFull - t.kickTap) * clamp(charge || 0, 0, 1));
@@ -590,7 +630,8 @@
     plainBall: plainBall, fly: fly, bounce: bounce, groundHit: groundHit, roll: roll,
     fenceHit: fenceHit, freeStep: freeStep, copyBall: copyBall, footHit: footHit,
     aimFoot: aimFoot, bendAim: bendAim, thrown: thrown, solve: solve, kickOut: kickOut, pitchOut: pitchOut,
-    HEIGHTS: HEIGHTS, SPEEDS: SPEEDS, SPEED_PLACE: PLACE, withHeight: withHeight, withSpeed: withSpeed
+    HEIGHTS: HEIGHTS, SPEEDS: SPEEDS, SPEED_PLACE: PLACE, withHeight: withHeight, withSpeed: withSpeed,
+    fallG: fallG, dropTime: dropTime, dropTrack: dropTrack
   };
   if (typeof window !== 'undefined') window.KickballBall = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

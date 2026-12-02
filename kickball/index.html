@@ -89,7 +89,7 @@
       <p><b>Cards:</b> before each pitch you are dealt three kinds of kick. Look across them (or <kbd>A</kbd>/<kbd>D</kbd>, the arrow keys), click to slap one down. Then you pick a <b>height</b>: ground, medium or high. The kick still goes where you look. On the mound you get three pitches the same way, then a <b>speed</b>: slow, medium or fast. <b>Nothing is pitched until all the cards are down; then you roll it yourself.</b></p>
       <p><b>Move:</b> you walk; <b>hold Shift to sprint</b>. Left Ctrl is one low move: a <b>slide</b> at a sprint, a <b>dive</b> on the move (hands out), a duck standing still.</p>
       <p><b>Run:</b> you run the bases yourself. On a base you are safe. Off one, a throw that hits you puts you out and sends you flying: <b>jump it, slide under it, or dive back to the base</b>.</p>
-      <p><b>Field:</b> a fly caught before it lands is an out. Line up under it and <b>click (or RT) as it arrives</b> to reach for it: too early and your hands come back empty; a hard liner wants you right in its way, or a dive. A lazy pop-up you can just stand under. A click is never a throw until you are holding the ball. Right click still puts your hands out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
+      <p><b>Field:</b> a fly caught before it lands is an out. Line up under it and <b>click (or RT) as it arrives</b> to reach for it: too early and your hands come back empty; a hard liner wants you right in its way, or a dive. A little pop-up (a few metres high) you can just stand under; a real fly hangs, then comes down hard and fast, so be under it first. A click is never a throw until you are holding the ball. Right click still puts your hands out. Run onto a ball on the ground to pick it up. Hold click and let go to throw to <b>exactly what the dot is on</b>. <b>Pitch:</b> when it is your inning on the mound you pitch the way you kick and throw: hold click to wind up, let go to roll it to where you look. A tap rolls it soft and slow; a full hold is the card's full pace; hold on too long and your hand wanders and it goes wild.</p>
       <p><kbd>WASD</kbd> walk &nbsp; <kbd>shift</kbd> sprint &nbsp; <kbd>mouse</kbd> look (across the cards: also <kbd>A</kbd>/<kbd>D</kbd> or arrows) &nbsp; <kbd>click</kbd> kick, throw (when holding), pitch, catch a fly &nbsp; <kbd>right click</kbd> hands &nbsp; <kbd>space</kbd> jump &nbsp; <kbd>left ctrl</kbd> slide, dive or duck &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>H</kbd> clock &nbsp; <kbd>esc</kbd> pause</p>
       <p>Controller: left stick move, right stick look (either stick across the cards, <kbd>RT</kbd> slaps one), <kbd>RT</kbd> kick / throw (when holding) / pitch / catch a fly, <kbd>LT</kbd> hands, <kbd>LB</kbd> or <kbd>L3</kbd> sprint, <kbd>A</kbd> jump, <kbd>B</kbd> slide / dive / duck, <kbd>Select</kbd> restart.</p>
       <p><button type="button" class="clock-toggle" id="clockBtn" aria-pressed="false">Clock: house</button> &nbsp; <kbd>H</kbd> also flips it. Off is the Lab 06.4 house clock; on is a heavier, snappier clock (same places, shorter hang).</p>
@@ -99,8 +99,9 @@
 
   <aside id="panel">
     <div>
-      <h2>Lab 06.7 · 1 Dec 2026</h2>
-      <p id="version">Lab 06.7 · 1 Dec 2026</p>
+      <h2>Lab 06.8 · 1 Dec 2026</h2>
+      <p id="version">Lab 06.8 · 1 Dec 2026</p>
+      <p><b>New in 06.8:</b> a fly ball hangs at the top, then comes down like an asteroid, faster and faster: commit early to catch it. Dial: <b>Asteroid fall</b> (The ball).</p>
       <p><b>New in 06.7:</b> the three pitch speeds are now far apart, and FAST is very fast.</p>
       <p><b>New in 06.6.1:</b> an idle tab (hidden, paused, or nothing moving on screen) stops drawing, so it no longer holds your GPU. Play itself looks the same.</p>
       <p><b>New in 06.6:</b> a second card each. After your kick card you pick a <b>height</b> (ground, medium, high); after your pitch card, a <b>speed</b> (slow, medium, fast). Look across them or use <kbd>A</kbd>/<kbd>D</kbd>.</p>
@@ -229,6 +230,7 @@
   const DEFAULTS = {
     level: 5, innings: 3, path: 20, fence: 50, first: 0, practice: 0,      // Lab 06.6 part 2: a bigger yard, toward real kickball (bases 20 m apart, the outfield fence 50 m out; it was 12 and 30)
     ball: 48, bounce: .8, drag: .18, grav: 9.8, grip: .8, bite: .65, magnus: .35, knuckle: 1,
+    fallPull: 6, fallRamp: .6,      // Lab 06.8: a kicked ball, from the top of its arc, is pulled down harder and harder: fallPull times gravity once it has fallen fallRamp s (1 is Lab 06.7)
     kickTap: 7, kickFull: 24, kickCharge: .6, kickWin: .2, reach: 1.2, lift: 17, step: 1, sweet: .45, sweetW: .7, weak: .5, sweetOn: 1,
     cards: 1, cardLimit: 0,
     pitchSlow: 4.5, pitchFast: 11, pitchHop: 4, lane: .9,
@@ -915,7 +917,7 @@
     const cannon = b.state === 'kicked' && b.fly && b.card && b.card.id === 'cannon', bvx = b.vx, bvz = b.vz;      // a CANNONBALL in the air bowls over whoever catches it or is struck by it
     if (first.kind === 'catch') { catchBall(k, b); if (cannon) knock(k, bvx, bvz, speed); return; }
     if (first.kind === 'hit' && k.run && !k.run.free && baseIndexAt(k) < 0) return strike(k, b, speed, nx, ny, nz, first.part[7], hit);
-    bounce(b, nx, ny, nz, first.part[7], T.kidBite, T.kidGrip); b.skip[k.id] = G.t + .3;
+    bounce(b, nx, ny, nz, first.part[7], T.kidBite, T.kidGrip); b.skip[k.id] = G.t + .3; b.fall = 0;      // Lab 06.8: off a kid its fall starts over
     if (cannon && first.kind === 'body') knock(k, bvx, bvz, speed);
     if (first.kind === 'body' && b.state === 'kicked') touchedBy(b);      // off a fielder: still in the air, still a catch
     else if (b.state === 'thrown') b.state = 'loose';
@@ -940,7 +942,7 @@
     if (b.state === 'held') return;
     if (fence(b, from)) return;
     if (b.y < r) {      // the ground
-      b.y = r;
+      b.y = r; b.astro = 0; b.fall = 0;      // Lab 06.8: down once, it is an ordinary ball again (no asteroid fall off a bounce)
       if (b.vy < -1) emit('bounce', { speed: groundHit(b), x: b.x, z: b.z, heavy: !!(b.card && CARD[b.card.id].ball) }); else b.vy = 0;
       if (b.state === 'kicked') { b.fly = false; b.state = 'loose'; b.landed = [b.x, b.z]; if (pastBases(b.x, b.z)) judge(b, fairAt(b.x, b.z) ? 'fair' : 'foul'); }
       else if (b.state === 'thrown') b.state = 'loose';
@@ -1280,9 +1282,11 @@
   // Lab 06.6: where a computer kicker expects a clean full kick of each card to come down (a fly) or to be fielded (along the
   // ground), at each height, for finding room. Measured with traceKick (design/kickball/lab06-notes.md, Lab 06.6).
   // Lab 06.6 part 2: re-measured for the bigger yard and the harder full swing at MEDIUM and HIGH (about 0.92 of a full kick's carry).
+  // Lab 06.8: MEDIUM and HIGH scaled by each card's measured carry with the asteroid fall against without it (traceKick, looks
+  // -0.05 / 0.05 / 0.15, charge 0.85 and 1; HIGH comes down 0.81 to 0.87 as far, MEDIUM 0.82 to 0.93). GROUND is untouched.
   const HEIGHT_FAR = [{ any: 16 },
-    { any: 18, boot: 26, liner: 22, moon: 27, cannon: 21, hook: 18, slice: 18, wobbler: 17, chip: 16, skitter: 11, worm: 14, dead: 17, hopper: 13 },
-    { any: 22, boot: 31, liner: 29, moon: 26, cannon: 28, hook: 21, slice: 21, wobbler: 23, chip: 18, skitter: 18, worm: 23, dead: 18, hopper: 22 }];
+    { any: 16, boot: 23, liner: 20, moon: 24, cannon: 18, hook: 16, slice: 16, wobbler: 14, chip: 14, skitter: 10, worm: 13, dead: 15, hopper: 12 },
+    { any: 19, boot: 26, liner: 24, moon: 22, cannon: 23, hook: 18, slice: 18, wobbler: 20, chip: 15, skitter: 16, worm: 20, dead: 15, hopper: 19 }];
   // The kicker: picks a card and a gap, reads the pitch, runs up into it and lets go as it arrives.
   function kicker(k, skill) {
     const i = k.in, ai = k.ai, b = G.ball, Y = yard();
@@ -1414,7 +1418,7 @@
     if (b.state === 'held') { const f = G.kids[b.holder]; if (f.team === G.bat) return 9; const d = Math.hypot(f.x - pt[0], f.z - pt[1]); return Math.min(d / P.sprint, .2 + throwTime(d).t); }
     let get = 9;
     for (const f of field) get = Math.min(get, Math.hypot(f.x - b.x, f.z - b.z) / P.sprint + .15);
-    if (b.state === 'kicked' && b.fly) get = Math.max(get, (b.vy + Math.sqrt(Math.max(0, b.vy * b.vy + 2 * BT.grav * b.y))) / BT.grav);
+    if (b.state === 'kicked' && b.fly) get = Math.max(get, KB.dropTime(b, BT));      // Lab 06.8: with the asteroid fall (no air, as before)
     return get + .2 + throwTime(Math.hypot(b.x - pt[0], b.z - pt[1])).t;
   }
   function fielder(k, skill) {
@@ -1570,15 +1574,16 @@
   }
 
   // A stand-in for a person, for checks only. Its eyes are `lag` steps behind the game (it sees where the ball was,
-  // and carries it forward in a straight line under gravity: it does not foresee bounces or the air), and it puts its
+  // and carries it forward in a straight line under gravity, the asteroid fall included (Lab 06.8): it does not foresee bounces or the air), and it puts its
   // dot on what it aims at, as a person must. It names nothing.
   function standIn(k, lag) {
     const i = k.in, ai = k.ai, b = G.ball, Y = yard(), r = ballR();
     ai.mem = ai.mem || [];
-    ai.mem.push({ n: G.n, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, state: b.state, holder: b.holder, phase: G.phase });
+    ai.mem.push({ n: G.n, x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, astro: b.astro || 0, fall: b.fall || 0, state: b.state, holder: b.holder, phase: G.phase });
     while (ai.mem.length > lag + 1) ai.mem.shift();
     const seen = ai.mem[0], age = (G.n - seen.n) * DT;
-    const guess = (t) => { const s = age + t, y = seen.state === 'held' ? seen.y : Math.max(r, seen.y + seen.vy * s - .5 * BT.grav * s * s); return [seen.x + seen.vx * s, y, seen.z + seen.vz * s]; };
+    const track = seen.state === 'held' ? null : KB.dropTrack(seen, age + 4.1, BT), at = (s) => track[Math.min(track.length - 1, Math.round(s / DT))];      // Lab 06.8: its height and climb, the asteroid fall included
+    const guess = (t) => { const s = age + t, y = seen.state === 'held' ? seen.y : Math.max(r, at(s)[0]); return [seen.x + seen.vx * s, y, seen.z + seen.vz * s]; };
     const dotOn = (to) => { let yaw = k.yaw, pitch = k.pitch; for (let m = 0; m < 5; m++) { const c = camAt({ x: k.x, y: k.y, z: k.z, yaw, pitch }); yaw = Math.atan2(to[0] - c[0], -(to[2] - c[2])); pitch = Math.atan2(to[1] - c[1], Math.hypot(to[0] - c[0], to[2] - c[2])); } i.yaw = yaw; i.pitch = pitch; };
     i.main = i.hands = i.jump = i.low = i.sprint = false; i.wx = i.wz = 0; i.at = null; i.pick = -1;
     if (k.state !== 'in' || !(G.phase === 'pitch' || G.phase === 'pitched' || G.phase === 'play')) { ai.kick = null; return; }
@@ -1618,7 +1623,7 @@
     if (G.phase !== 'play' || seen.state === 'held') { ai.hold = 0; return; }
     // The ball: go to where it is coming down (as it looks from its late view) and put the hands on it.
     let land = guess(0);
-    for (let t = 0; t < 4; t += 1 / 30) { const g = guess(t); land = g; if (g[1] <= 1.1 && seen.vy - BT.grav * (age + t) < 0) break; }
+    for (let t = 0; t < 4; t += 1 / 30) { const g = guess(t); land = g; if (g[1] <= 1.1 && at(age + t)[1] < 0) break; }
     goTo(k, land[0], land[2]); i.sprint = Math.hypot(land[0] - k.x, land[2] - k.z) > 1;
     const now = guess(0), c = chest(k), d = Math.hypot(now[0] - k.x, now[2] - k.z);
     i.yaw = Math.atan2(now[0] - k.x, -(now[2] - k.z)); i.pitch = Math.asin(clamp((now[1] - c[1]) / T.handLift, -1, 1));
@@ -1707,6 +1712,8 @@
     ['bounce', 'Bounce off the ground', .5, .95, .01, (v) => Math.round(v * 100) + '%'],
     ['drag', 'Air drag number', 0, .4, .01, (v) => v.toFixed(2)],
     ['grav', 'Gravity', 6, 20, .1, (v) => v.toFixed(1) + ' m/s²'],
+    ['fallPull', 'Asteroid fall (how hard a fly is pulled down at the end, times gravity; 1 = off)', 1, 10, .1, (v) => v <= 1 ? 'off' : v.toFixed(1) + 'x'],
+    ['fallRamp', 'Asteroid fall: seconds from the top to full pull', .1, 1.5, .05, (v) => v.toFixed(2) + ' s'],
     ['grip', 'Grip of the ground on its skin', .2, 1.2, .05, (v) => v.toFixed(2)],
     ['bite', 'Spin off a bounce (how the rubber springs back)', 0, .95, .05, (v) => Math.round(v * 100) + '%'],
     ['magnus', 'Pull of its spin in the air (bend, hang, dip)', 0, 1.2, .05, (v) => Math.round(v * 100) + '%'],
